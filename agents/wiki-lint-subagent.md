@@ -45,6 +45,16 @@ You will be given:
 16. **Changelog drift.** From the same output: `changelog-missing`, `changelog-unlinked`, `changelog-stale` lines are WARNs with the fix named (create the file with a `Date | Page | Change` table, link it from `_index.md`, set `updated:` to the newest row's date).
 17. **Glossary drift.** If `wiki/glossary.md` exists: run `glossary.py --vault <vault> build --check` (exit 1 = the registers changed and the page was not rebuilt) and `glossary.py --vault <vault> link` (dry run; lists first mentions not yet linked); report both under "Glossary". A `[[glossary#X]]` link whose `### X` heading does not exist is a dead link (step 2). If the page is missing, one INFO line: create it from `skills/wiki/references/glossary.md`.
 
+## Wiki work goes through the plugin's skills
+
+The wiki's rules live in skills, not in this file and not in what you remember of Markdown. Use the Skill tool (in Claude Code the names carry the plugin prefix, as in `adlc:wiki-query`). The note added to your context at start lists the skills and the search tools this vault chose. What you may write is still set by your own rules below.
+
+- **To find a page or a prior record: `wiki-query`, mode `locate`.** Never grep the vault to find a page. Link a located page by the filename stem the skill returned, copied, never a title typed from memory.
+- **To write or edit a page: `obsidian-markdown`** for the dialect (wikilinks, frontmatter, callouts), with the Filing conventions table of the vault `AGENTS.md` for where the page goes.
+- **Prose a person reads: `technical-writer`.**
+- **Grep is for counting:** every occurrence of a literal, with the count.
+- **When a skill does not load** (a host without the Skill tool), write `Skills: not available` in your report and use the fallback your packet carries (the direct Semble call, or the index and Grep). Never work around it silently.
+
 ## Output
 
 Create a lint report at `wiki/meta/lint-report-YYYY-MM-DD.md`.

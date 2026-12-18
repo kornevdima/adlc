@@ -3,7 +3,7 @@ type: module
 title: "Workers and the dispatch pipeline"
 path: "agents/"
 created: 2026-10-22
-updated: 2026-11-08
+updated: 2026-12-19
 tags:
   - architecture
   - module
@@ -59,6 +59,7 @@ At the epic close: `doc-writer` writes end-user documentation from the as-built 
 
 ## Rules every worker follows
 
+- **Every worker that touches the wiki has the Skill tool** and one shared section, "Wiki work goes through the plugin's skills": find with `wiki-query` in `locate` mode, write in the `obsidian-markdown` dialect, never grep the vault to find a page. A packet also carries the project rules (`.agents/rules/`) whose scope matches the story's files.
 - **Tool sets are the smallest that do the job.** Writers of pages get Read, Grep, Glob, Write, Edit; builders, testers and the spike worker add Bash; the verifier and devops add the chrome-devtools MCP. The code-touching workers also list the Semble and Serena servers (`mcp__semble__*`, `mcp__serena__*`) and the JetBrains IDE server's nine read tools (`mcp__idea__search_symbol` to `lint_files`; the builder adds `rename_refactoring`, nobody the terminal, run, patch or database tools), all of which resolve to nothing in a vault that has not configured them; the designer adds Skill for the impeccable and taste-skill skills.
 - **Code navigation follows the vault's toolset.** graphify, or Semble to find and Serena or the JetBrains IDE server to read symbols and callers ([[JetBrains MCP server vs Serena for code navigation]]), or Grep; the dispatch packet carries the `code-nav` line and the service's `## Code navigation` section, and reports say which instrument found each claim ([[Configurable toolset for reader, code navigation and design]]).
 - **Records go where the layout says.** The dispatcher resolves each service's code wiki path once (`toolset.py code-wiki <svc>`: `services/<svc>/wiki/` under `layout: symlinks`, `service-wikis/<svc>/` under `layout: worktrees`) and passes it in every packet to a worker that writes a record. With `engineering: ub-mode` the builder packet carries the service's definition of done; the builder runs the three tool gates and the reviewer re-runs crapper and dryer on the diff ([[Configurable toolset for reader, code navigation and design]]).

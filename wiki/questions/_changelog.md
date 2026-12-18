@@ -12,6 +12,8 @@ Change history for pages in this folder. Pages show the current state only; hist
 
 | Date | Page | Change |
 |---|---|---|
+| 2026-12-19 | [[Wiki work through skills, Semble search and rules as files]] | Filed from the operator's three rulings and resolved in 1.3.2 |
+| 2026-12-19 | [[Integrate the wiki toolset into the ADLC workers]] | The mechanism for workers' wiki access is the Skill tool since 1.3.2; one line added under Remaining |
 | 2026-12-19 | [[Single plugin defects from a vault's occurrence table]] | Filed from the occurrence table of a co-located vault's ledger and resolved; shipped in 1.3.1 |
 | 2026-12-19 | [[Loop state read from roll-ups instead of the planning records]] | Filed from vault-f/UP-003 and resolved; shipped in 1.3.1 |
 | 2026-12-19 | [[BA workers copy commercial terms from a statement of work]] | Filed from vault-f/UP-002 and resolved; shipped in 1.3.1 |

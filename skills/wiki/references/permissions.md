@@ -44,6 +44,10 @@ Replace `<VAULT_PATH>` with the project root. Trim patterns the project does not
       "Bash(python3 *skills/adlc/scripts/build_snapshot.py *)",
       "Bash(python3 *skills/wiki/scripts/board.py *)",
       "Bash(python3 *skills/wiki/scripts/records_check.py *)",
+      "Bash(python3 *skills/wiki/scripts/toolset.py *)",
+      "Skill(adlc:wiki-query)",
+      "Skill(adlc:obsidian-markdown)",
+      "Skill(adlc:technical-writer)",
       "Bash(python3 *skills/wiki/scripts/commercial_check.py *)",
       "Task(ba-suite-subagent)",
       "Task(spike)",
@@ -119,6 +123,7 @@ Notes:
 - `upstream_redact_check.py` reads the files it is given and the vault's ledger frontmatter, prints hits and exits; it writes nothing. `/adlc upstream` runs it on every export before the operator sees it (`adlc-upstream.md` § Sending, step 1).
 - `glossary.py` writes only `wiki/glossary.md` (`build`) and first-mention links in wiki pages (`link --apply`; dry run by default). `page_history_check.py` writes nothing: it lists history kept inside pages and folders without a linked `_changelog.md` (`wiki-lint`, `wrap-up` step 6a). Both are in `allow` for the same reason as `relink.py`: the shipped script is the routine path, so auto mode never has to judge an ad-hoc rewrite.
 - **The hook command is anchored on `$CLAUDE_PROJECT_DIR`.** A cwd-relative `python3 .claude/hooks/guard_env.py` broke in one vault as soon as the session's working directory moved into a subdirectory: Python exited 2 ("can't open file"), Claude Code read exit 2 as a block, and every Bash, Read, Edit and Write call was refused, including the edit that would have fixed the settings. The `if … fi` form keeps a real block (exit 2 from the hook) and lets a missing hook file pass with a warning on stderr, because `if` returns the status of the last command it ran; stdin still reaches Python.
+- The three `Skill(...)` lines let the dispatcher and every worker load the wiki skills without a prompt (`toolset.md` § Wiki work goes through skills). `toolset.py` only reads, except `wiki-block --write`, which replaces the plugin's own marked section in an `AGENTS.md`.
 - `records_check.py` and `commercial_check.py` write nothing. The first compares the run ledgers, mission control, `hot.md` and recent log entries with the story pages (`/adlc` Step 2.8, `wrap-up` step 6); the second lists effort, staffing and rate figures copied from a statement of work into pages (the BA pass, `wrap-up` step 6c). A vault set up before 1.3.1 adds the two allow lines by hand.
 - `build_snapshot.py` is the dispatcher's build snapshot and tester footprint check (`/adlc` Step 2.3a / 2.4a). It writes only `refs/adlc/<story>/*` through a throwaway index, and `restore` touches only the paths it is given, so it is safe to allow; it never pushes.
 - `lsof -nP -iTCP` and `ps -p` are read-only: the hand-back check and `wrap-up` step 7c list what is still listening and who owns it. Stopping a process (`kill`, `docker compose stop`) is not allowed here, so it prompts.

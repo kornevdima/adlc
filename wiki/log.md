@@ -21,6 +21,13 @@ Append-only. New entries go at the TOP. Never edit past entries.
 
 Entry format: `## [YYYY-MM-DD] operation | Title`
 
+## [2026-12-19] release | 1.3.2, wiki work through skills, Semble search, rules as files
+- **Trigger:** the operator's review of 1.3.1: agents lose links because they grep; Semble and Serena are installed and never configured; `/project-profile` should review, write rules and configure tools. Three rulings in the session; record on [[Wiki work through skills, Semble search and rules as files]].
+- **Before it:** 1.3.1 committed on branch `release/1.3.1`, not pushed. This work is on `release/1.3.2`, uncommitted.
+- **Changed:** `wiki-query` (`locate` mode, index formats moved to `references/index-formats.md`); fifteen worker files (one shared section, the Skill tool on ten, Semble tools on three); `toolset.py` (`hint`, `wiki-block`, `allow`, `survey`); `hooks/hooks.json` (the hint at session start, a subagent-start hook); `project-profile` (review step, rule files, the code-navigation rule from probes, tool configuration, `tools` and `rule` modes); `/adlc` (skills for wiki work, rules and the code-navigation rule in packets, the allow check); `toolset.md`, `permissions.md`, the wiki scaffold and its template, `wiki-lint` 6d, `technical-planning.md`; the four manifests at 1.3.2; four architecture pages.
+- **Checked:** 99 Python tests green across eleven files (toolset 22, the rest as in 1.3.1); the two hook commands run by hand in a co-located vault (hint text, valid hook JSON) and outside a vault (no output); `wiki-block --check`, `allow` and `survey` read-only on that vault; a multi-folder Semble docs search; four Claude Code facts against the documentation.
+- **Not done:** no eval and no live dispatch; the Cursor and Copilot hook files are unchanged; no vault was migrated.
+
 ## [2026-12-19] release | 1.3.1, one vault's upstream ledger reviewed and fixed
 - **Trigger:** the operator pointed at a co-located vault's upstream ledger (`vault-f`) and asked to review it and fix; no evals today.
 - **Read:** three entries (two bugs, one improvement, all `proposed`), twelve single occurrences, and the hand-delivered report of the same vault that had waited in `.raw/upstream/`. The ledger was read directly, so every page and row was written in redacted form.

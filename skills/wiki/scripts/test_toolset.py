@@ -153,6 +153,75 @@ def test_fmt_block_round_trips():
     assert back == res
 
 
+def _res(text=BLOCK):
+    v = _vault(text)
+    (v / "wiki").mkdir()
+    values, found = toolset.parse_block(text or "")
+    return toolset.resolve(values, v)[0], v, found
+
+
+def test_hint_names_the_skills_and_the_chosen_search_tools():
+    res, _, found = _res()
+    text = toolset.hint_text(res, found)
+    assert "`wiki-query`, mode `locate`" in text and "obsidian-markdown" in text
+    assert "Semble finds by meaning" in text and "Serena reads and edits" in text
+    assert "never for finding a page" in text and ".agents/rules/_index.md" in text
+
+
+def test_hint_without_tools_keeps_grep_for_finding():
+    res, _, found = _res("# A vault\n\nMode: ADLC\n")
+    text = toolset.hint_text(res, found)
+    assert "Semble" not in text and "when no tool above is chosen" in text and "no Toolset block" in text
+
+
+def test_wiki_block_is_written_between_markers_and_user_text_is_kept():
+    res, v, _ = _res()
+    agents = v / "AGENTS.md"
+    before = agents.read_text(encoding="utf-8")
+    assert toolset.write_block(agents, toolset.wiki_block(res, v)) == "appended"
+    text = agents.read_text(encoding="utf-8")
+    assert text.startswith(before.rstrip("\n")) and text.count(toolset.BEGIN) == 1
+    assert "| Find a page, a prior record" in text and "`services/<service>/wiki/`" in text
+    # a second run changes nothing; a changed toolset replaces only the block
+    assert toolset.write_block(agents, toolset.wiki_block(res, v)) == "unchanged"
+    agents.write_text(text + "\n## Our own section\n\nKeep me.\n", encoding="utf-8")
+    res["code-nav"] = ["none"]
+    assert toolset.write_block(agents, toolset.wiki_block(res, v)) == "replaced"
+    text = agents.read_text(encoding="utf-8")
+    assert "Semble" not in text and "Keep me." in text and "Mode: ADLC" in text and text.count(toolset.END) == 1
+
+
+def test_wiki_block_for_a_service_names_its_code_wiki():
+    res, v, _ = _res()
+    assert "its code wiki, `wiki` from this folder" in toolset.wiki_block(res, v, "web")
+    res["layout"] = "worktrees"
+    assert "`../../service-wikis/web` from this folder" in toolset.wiki_block(res, v, "web")
+
+
+def test_allow_rules_follow_the_toolset():
+    res, _, _ = _res()
+    rules = toolset.allow_rules(res)
+    assert "Skill(adlc:wiki-query)" in rules and "mcp__semble__search" in rules
+    assert "mcp__serena__serena_repl" in rules and not any(r.startswith("mcp__idea__") for r in rules)
+    assert "Task(feature-designer)" in rules
+
+
+def test_settings_allow_reads_the_vault_settings():
+    _, v, _ = _res()
+    assert toolset.settings_allow(v) is None
+    (v / ".claude").mkdir()
+    (v / ".claude" / "settings.json").write_text('{"permissions": {"allow": ["mcp__semble__search"]}}', encoding="utf-8")
+    assert toolset.settings_allow(v) == {"mcp__semble__search"}
+
+
+def test_survey_counts_extensions_and_skips_dependency_folders():
+    v = _vault()
+    for rel in ("src/a.ts", "src/b.ts", "docs/x.md", "node_modules/m/i.js", "Makefile"):
+        (v / rel).parent.mkdir(parents=True, exist_ok=True)
+        (v / rel).write_text("x", encoding="utf-8")
+    assert toolset.survey(v) == {".ts": 2, ".md": 1, "(none)": 1}
+
+
 if __name__ == "__main__":
     failures = 0
     for name, fn in sorted(globals().items()):

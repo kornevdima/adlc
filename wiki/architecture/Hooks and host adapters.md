@@ -3,7 +3,7 @@ type: module
 title: "Hooks and host adapters"
 path: "hooks/, .claude-plugin/, .cursor-plugin/, .github/plugin/"
 created: 2026-10-22
-updated: 2026-10-22
+updated: 2026-12-19
 tags:
   - architecture
   - module
@@ -33,9 +33,13 @@ The plugin runs in three hosts from the same source, and two more can use its sk
 
 The version is bumped in all four manifest files at once ([[Release and upstream flow]]). Skill frontmatter carries `name` and `description` only, per the Agent Skills spec, so every host reads the same files. The repo's own `AGENTS.md` is read natively by Cursor and alongside the skill descriptions by Claude Code.
 
-## The two plugin hooks
+## The three plugin hooks
 
 **Session start** prints `wiki/hot.md` when it exists, so the agent has the vault's recent context before the first prompt. Claude Code runs it on `startup|resume`; Cursor and Copilot return it as additional context in their JSON shape. This is how the [[Hot Cache]] earns its name.
+
+In Claude Code it then prints the wiki hint (`toolset.py --vault . hint`): which skill does which wiki job, and how to search with the tools the vault's `Toolset:` block names. Outside a vault it prints nothing.
+
+**Subagent start** (Claude Code only) adds the same hint to every worker's context as the hook's `additionalContext`, so a worker knows the skills and the search tools before it reads its packet. Cursor and Copilot have no such event; there the dispatcher puts the hint in the packet (`/adlc` Step 1).
 
 **Stop** checks whether `wiki/` has uncommitted changes against `HEAD` and, if so, asks for the hot cache to be rewritten (under 500 words, the four sections, overwrite, a cache not a journal). When the vault has a `services/` folder it adds the ADLC hint: run the wrap-up so code changes reach the code wikis and the product wiki before the session ends. Claude Code's form is a shell one-liner; Cursor's and Copilot's are inline Python that return a follow-up message or a block with the same text, guarded against looping (`loop_count`, `stop_hook_active`).
 

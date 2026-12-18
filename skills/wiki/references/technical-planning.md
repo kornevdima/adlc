@@ -62,7 +62,7 @@ Workers ground their structural questions ("what's connected to X", "who calls Y
 - **Map, not territory.** The tool is for *finding* things, never for *asserting* them. Any claim that lands in a spec, review finding, or test must still be confirmed in the code (Read / Grep). If the tool and the code disagree, the code wins, and the worker reports the mismatch (for graphify, so the dispatcher refreshes the graph). Reports say which instrument found each claim.
 - **Freshness is the dispatcher's job (graphify only).** After each shipped feature (post-verify, pre-commit), run `/graphify-update` on the changed service so the graph and `wiki/code/` stay current for the next worker. A stale graph silently degrades every downstream dispatch; `wiki-lint` checks graph staleness against source files. Semble re-indexes on its own; Serena reads the live tree.
 
-The dispatch packet carries the `code-nav` line and, for Semble and Serena, the service `AGENTS.md`'s `## Code navigation` section (what each tool indexes or parses, the repo path to pass). For graphify it says "this service has `graphify-out/`, orient there first". Workers fall back to Grep when the packet names nothing.
+The dispatch packet carries the `code-nav` line and, for Semble and Serena, the service's code-navigation rule (`.agents/rules/code-navigation.md`): what each tool indexes or parses, the repo path to pass. For graphify it says "this service has `graphify-out/`, orient there first". Workers fall back to Grep when the packet names nothing.
 
 ### Design grounding (when the toolset names a design tool)
 

@@ -2,7 +2,7 @@
 type: synthesis
 title: "Integrate the wiki toolset into the ADLC workers"
 created: 2026-08-25
-updated: 2026-09-03
+updated: 2026-12-19
 tags:
   - agents
   - wiki
@@ -135,6 +135,7 @@ and make the lint report the denominator alongside the ratio.
 **Also landed from the same session's evidence**: `scope-analyst` wired into `/adlc` (Step 1a census, Step 8a reconcile), `permissions.md`, `modes.md`, `technical-planning.md`, wiki-faq, README, root AGENTS.md.
 
 **Remaining (open)**:
+- The mechanism for item 1 is the Skill tool since 1.3.2: every worker that touches the wiki calls `wiki-query` in `locate` mode and writes in the `obsidian-markdown` dialect, and a hook tells it so at start ([[Wiki work through skills, Semble search and rules as files]]). The prompt-level filing clause stays beside it. The first point below (a field check that workers follow it) now covers both.
 - Field-validate on the next delivery run that a worker dispatched from a vault root actually reads the filing table (the clause is prompt-level; nothing enforces it — a `wiki-lint` pass after the run is the check).
 - `wiki-query` budget for "query before you measure" — unanswered; the clause points workers at `hot.md` / `index.json` / prior records directly rather than at the skill.
 - Division-of-labour boundary: workers now read *vault records*; they still never read raw worker artefacts. Stated in the clause; watch for erosion.

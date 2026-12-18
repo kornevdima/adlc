@@ -32,6 +32,16 @@ You render one BA deliverable from the wiki to formal Office documents. The wiki
 3. For diagrams, use PlantUML (formal export), not Mermaid.
 4. Verify the file(s) exist on disk under `.raw/exports/`.
 
+## Wiki work goes through the plugin's skills
+
+The wiki's rules live in skills, not in this file and not in what you remember of Markdown. Use the Skill tool (in Claude Code the names carry the plugin prefix, as in `adlc:wiki-query`). The note added to your context at start lists the skills and the search tools this vault chose. What you may write is still set by your own rules below.
+
+- **To find a page or a prior record: `wiki-query`, mode `locate`.** Never grep the vault to find a page. Link a located page by the filename stem the skill returned, copied, never a title typed from memory.
+- **To write or edit a page: `obsidian-markdown`** for the dialect (wikilinks, frontmatter, callouts), with the Filing conventions table of the vault `AGENTS.md` for where the page goes.
+- **Prose a person reads: `technical-writer`.**
+- **Grep is for counting:** every occurrence of a literal, with the count.
+- **When a skill does not load** (a host without the Skill tool), write `Skills: not available` in your report and use the fallback your packet carries (the direct Semble call, or the index and Grep). Never work around it silently.
+
 ## Do NOT
 
 - Modify anything under `wiki/`, or under `.raw/` outside `.raw/exports/`.

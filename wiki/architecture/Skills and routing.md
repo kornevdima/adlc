@@ -3,7 +3,7 @@ type: module
 title: "Skills and routing"
 path: "skills/"
 created: 2026-10-22
-updated: 2026-11-04
+updated: 2026-12-19
 tags:
   - architecture
   - module
@@ -29,7 +29,7 @@ Twenty skills in `skills/<name>/SKILL.md`, following the cross-platform Agent Sk
 |---|---|---|---|
 | `wiki` | Set up and scaffold a vault (modes, concerns, the toolset, ADLC topology, the product and work layers, the How we work section); load context for work done by hand, a spike at the keyboard included; route to the sub-skills | `architecture-subagent`, `ba-suite-subagent` (ADLC initial pass) | `references/` (65 docs, shared), `scripts/` (9) |
 | `wiki-ingest` | File one source or a batch into pages, cross-reference, log | `wiki-ingest-subagent` (3+ sources) | none |
-| `wiki-query` | Answer from the wiki, hot cache first; large-vault mode with `index.json`; routes structural questions to the graph or to Semble, per the toolset | none | `build_index_json.py` |
+| `wiki-query` | The one entry point for search. `locate` mode finds pages without answering (one Semble docs search over every wiki when the toolset names Semble, the index and Grep otherwise) and is what the dispatcher and the workers call; the answering modes read the hot cache first, use large-vault mode with `index.json`, and route structural questions to the graph or to Semble, per the toolset | none | `build_index_json.py` |
 | `wiki-lint` | Health check: 28 numbered checks, from orphans and dead links to history markers, changelog and glossary drift, graph staleness (graphify only); a Dataview or Markdown dashboard per the reader | `wiki-lint-subagent` (vaults of 20+ pages) | `lint_graph.py` |
 | `save` | File the current conversation as a typed note | none | none |
 | `autoresearch` | Plan-driven research loop, one subagent per question, resumable plan | `research-subagent` | `program.md` |
@@ -53,7 +53,7 @@ Twenty skills in `skills/<name>/SKILL.md`, following the cross-platform Agent Sk
 | `product-management-layer` | Gate 0 governance: tool approval, buy-versus-build, compliance scoping | none | `reference.md`, its own eval runner |
 | `ba-export` | Render wiki deliverables to Office files and PlantUML | `ba-export-subagent` (one per deliverable) | none |
 | `technical-writer` | Documents for a human reader, translations kept in step, operator corrections recorded | none | none (method in the shared `writing-style.md`) |
-| `project-profile` | Build or refresh a repo's `AGENTS.md` from a config scan plus a short interview | `mechanical-scanner-subagent` | none |
+| `project-profile` | Review what a repo already has, build or refresh its `AGENTS.md` from a config scan plus a short interview, write one rule per file under `.agents/rules/`, and configure the toolset's tools for the flow (the code-navigation rule from probes, permission lines, local worker tool lists, the plugin's wiki section); `tools` and `rule` modes | `mechanical-scanner-subagent` | `toolset.py` |
 
 ## Routing rules worth knowing
 
@@ -61,6 +61,7 @@ Twenty skills in `skills/<name>/SKILL.md`, following the cross-platform Agent Sk
 - **Mode decides the ingest path.** In a Mode ADLC vault, `wiki-ingest` writes the source summary and then routes the structured deliverables to the BA and architecture workers instead of flattening them into entities and concepts.
 - **Skills own the logs.** Only the dispatching skill writes `log.md`, `hot.md` and the board; workers report paths.
 - **Orchestration never leaves the skill.** A skill that needs parallel or isolated work dispatches a worker; it does not call another skill's worker through a side channel.
+- **Wiki work goes through skills.** Each wiki job has one skill (`wiki-query` to find and answer, `obsidian-markdown` to write, `technical-writer` for prose). The list reaches the main session through the `SessionStart` hook, every worker through the `SubagentStart` hook and its own file, and any other agent through the section the plugin owns in `AGENTS.md` (`toolset.md` § Wiki work goes through skills).
 - **The toolset gates the tool-specific steps.** The vault's `Toolset:` block decides whether the graph skills run, whether `wiki-query` and the workers call graphify, Semble, Serena or the JetBrains IDE server, whether `wiki-lint` writes Dataview or Markdown, and whether the designer is dispatched ([[Configurable toolset for reader, code navigation and design]]).
 - **Every kind of work has one route.** Research goes to `autoresearch`, discovery to a spike story, architecture design to the architecture worker dispatched from the loop, environment setup to `AGENTS.md` or the machine file, a plugin complaint to the upstream route, bookkeeping to `wrap-up` or a shipped script (`skills/adlc/references/routes.md`). The loop never improvises a step for them.
 - **When to run which skill** is the subject of [[maintenance-triggers]].

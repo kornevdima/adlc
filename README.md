@@ -108,7 +108,7 @@ With `code-nav: semble, serena` or `idea` the workers and `wiki-query` call the 
 | `/product-management-layer` | Gate 0 governance: tool approval, buy-vs-build TCO, compliance scoping |
 | `/ba-export` | Render wiki BA deliverables to formal Office documents |
 | `/technical-writer` | Documents for a human reader: client briefs and question packs, help pages, the wording of stories and requirements, change reports; source and translation kept in step; an AI-tells pass with a checker (`tells_check.py`) on every page. Method: [`writing-style.md`](skills/wiki/references/writing-style.md), [`ai-tells.md`](skills/technical-writer/references/ai-tells.md) |
-| `/project-profile` | Scan a repo, generate/augment its AGENTS.md |
+| `/project-profile` | Review what a repo has, generate/augment its AGENTS.md, write its rules as files in `.agents/rules/`, configure the toolset's tools (`/project-profile tools`) |
 
 Non-engineers bring a need in by dropping a five-heading note (problem, outcome, who is affected, constraints, open questions) into `.raw/intake/`; the next ingest turns it into requirements and stories. Template: [`modes.md` § Intake for non-engineers](skills/wiki/references/modes.md#intake-for-non-engineers).
 
