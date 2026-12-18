@@ -70,6 +70,8 @@ if [ -z "$PYTHON" ]; then
 fi
 ```
 
+**One pin per project.** Run this step again for every project you update in a session: `PYTHON` is the interpreter pinned in that project's own `graphify-out/.graphify_python`, never the one resolved for the project before it. An interpreter set up for another codebase may not parse this one's languages, and the update then prunes the changed files and puts little back (seen 1×: a graph lost a fifth of its nodes and more than half of its edges after a release that added code). `update.py` prints the interpreter it ran under.
+
 `PLUGIN_ROOT` is reused in later steps. If `CLAUDE_PLUGIN_ROOT` is unset, the snippet locates the newest install under `~/.claude/plugins/cache/*/adlc/*/`.
 
 ### Step 2 — Detect what changed
@@ -80,6 +82,8 @@ SKILL_DIR="$PLUGIN_ROOT/skills/graphify-update"
 ```
 
 Show the output verbatim. It tells the user which files changed (counts only — file names go to `.update_changes.json`).
+
+The scan leaves out what git ignores (`.gitignore`, `.git/info/exclude`, the global excludes file) and a fixed list of folders that never hold the project's own source (`node_modules`, `Pods`, build output, test results); the `Left out:` line counts both, and a tracked file is always kept. Above 500 changed files it prints the folders they come from. Read that list before Step 3: a vendored or generated folder at the top means it is neither ignored nor on the list. Add it to `.gitignore` and run `detect.py` again; do not dispatch chunks for it.
 
 If detect prints "Nothing changed since last run" — stop. Tell the user there's nothing to do. Done.
 
@@ -123,6 +127,8 @@ Wait for all subagents. The chunk file existing on disk is the success signal. R
 ```bash
 "$PYTHON" "$SKILL_DIR/scripts/update.py" "$TARGET"
 ```
+
+**Exit 3 means the update was refused and nothing was written.** Before it writes, `update.py` compares the merged graph with the one on disk and stops when the loss is more than the change explains: changed files that had nodes and give none now, a tenth of the nodes gone with no deleted file behind them, or three tenths of the edges gone with nothing deleted. Report the printed reasons to the user. The usual cause is the interpreter (Step 1): repin for this project and run Step 4 again, or run `/graphify-ingest` for a full rebuild. Pass `--allow-shrink` only when the user confirms the loss is real (a large removal).
 
 This:
 1. Loads existing `graphify-out/graph.json`

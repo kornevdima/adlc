@@ -33,6 +33,21 @@ def test_without_the_flag_only_the_product_wiki_is_indexed():
     assert _paths(_vault()) == {"wiki/a.md"}
 
 
+def test_help_prints_usage_and_writes_nothing():
+    root = _vault()
+    out = subprocess.run([sys.executable, str(HERE / "build_index_json.py"), "--help"],
+                         cwd=root, capture_output=True, text=True)
+    assert out.returncode == 0 and "usage:" in out.stdout
+    assert not (root / "wiki" / "index.json").exists()
+
+
+def test_unknown_flag_stops_before_writing():
+    root = _vault()
+    out = subprocess.run([sys.executable, str(HERE / "build_index_json.py"), str(root), "--service"],
+                         capture_output=True, text=True)
+    assert out.returncode == 2 and not (root / "wiki" / "index.json").exists()
+
+
 if __name__ == "__main__":
     failures = 0
     for name, fn in sorted(globals().items()):

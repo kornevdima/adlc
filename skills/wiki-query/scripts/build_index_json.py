@@ -14,6 +14,7 @@ vault_root defaults to the current directory; it must contain wiki/.
 The output is a locator, not content: grep/jq it to find pages, then read
 the pages themselves. Records always win over the generated view.
 """
+import argparse
 import json
 import re
 import sys
@@ -79,9 +80,13 @@ def index_wiki(wiki_dir, root):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    include_services = "--services" in sys.argv
-    root = Path(args[0]).resolve() if args else Path.cwd()
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("vault_root", nargs="?", default=".", help="the directory holding wiki/ (default: .)")
+    ap.add_argument("--services", action="store_true", help="also index the code wikis")
+    args = ap.parse_args()  # --help and an unknown flag stop here, before anything is written
+    include_services = args.services
+    root = Path(args.vault_root).resolve()
     wiki = root / "wiki"
     if not wiki.is_dir():
         sys.exit(f"No wiki/ under {root}")

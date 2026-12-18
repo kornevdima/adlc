@@ -166,6 +166,8 @@ depends_on:
 caused_by: ""            # the bug page or verifier FAIL that opened a defect story
 ```
 
+**The story page is where a story's state lives.** Beside the frontmatter, the body carries the rulings that settled it (each with `decided_by`, `decided_on` and `evidence`) and, while anything is unsettled, an `## Open` section: one line per open point with what is needed and who answers. A line is deleted when its ruling is written. The run ledger, mission control, `hot.md` and `log.md` link this page and never restate what it waits for (`/adlc` Step 1, What the ledger may say); `scripts/records_check.py` lists a roll-up that has drifted from it.
+
 A spike (`kind: spike`) adds the fields of its own pipeline (`skills/adlc/references/routes.md` § Spikes):
 
 ```yaml

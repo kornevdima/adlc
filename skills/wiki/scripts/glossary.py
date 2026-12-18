@@ -24,11 +24,18 @@ word of a cell ("Partial" from "**Partial** - API …"), `{n:lower}` lowercases 
 
 `build` also writes one lookup table per family of pages that carry their ID in the filename
 (`FR-001.md`, `FEAT-003 Title.md`, `ADR-005-short-title.md`): those link to their own pages, not
-to the glossary. When two pages start with the same ID (`US-007 Sign-in.md` and
+to the glossary. An ID may have several parts, letters or numbers, as long as it ends in a
+number: `ADR-WEB-05 Title.md`, `US-012-004 Title.md` (a story numbered inside its epic),
+`TC-US-012-004-HP-001 Title.md` (a test case of that story). The whole ID is the page's ID, so
+the stories of one epic are never read as pages that share the ID `US-012`; one lookup table
+lists each letter prefix (`US`, `TC-US`). In the slug form (`ADR-005-404-page.md`) a part after
+the first number is read as part of the ID only when another page shares the first part with
+a different continuation. When two pages start with the same ID (`US-007 Sign-in.md` and
 `US-007 Census 2026-01-15.md`), the ID belongs to the one that sits in the same folder with the
 same frontmatter `type:` as most pages of its family; both commands print an `id-clash` line for
 every shared ID, and one that cannot be settled that way is left out and makes them exit 1. If `meta/adlc-upstream.md` exists, a "Plugin issues" section lists its UP-nnn
-entries. The page's `updated:` is set to today when the content changes.
+entries; the section is left out when git ignores that file (a private ledger does not belong
+on a shared page) or when the glossary frontmatter says `plugin_issues: false`. The page's `updated:` is set to today when the content changes.
 
 `link` turns the first mention of each known ID on a page into `[[glossary#ID|ID]]`, or into
 `[[Page stem|ID]]` for an own-page ID (`\\|` inside a table cell). It leaves alone: frontmatter,
@@ -43,9 +50,19 @@ import collections
 import datetime
 import pathlib
 import re
+import subprocess
 import sys
 
-OWN_PAGE_ID = re.compile(r"^([A-Z]{1,5}-\d{2,4})(?:(?:\s+|-)(.*))?$")
+# An ID is a letter prefix, then letter or number parts, ending in a number:
+# FR-001, ADR-WEB-05, US-012-004, TC-US-012-004-HP-001. OWN_PAGE_ID takes the longest such
+# run at the start of a filename; SHORT_ID stops at the first number (US-012, TC-US-012).
+OWN_PAGE_ID = re.compile(r"^([A-Z]{1,5}(?:-(?:[A-Z]{1,5}|\d{2,4}))*-\d{2,4})(?=\s|-|$)")
+SHORT_ID = re.compile(r"^((?:[A-Z]{1,5}-)+\d{2,4})")
+
+
+def family(ident):
+    """The letter prefix an ID family shares: US for US-012-004, TC-US for TC-US-012-004-HP-001."""
+    return re.match(r"^([A-Z]{1,5}(?:-[A-Z]{1,5})*)-\d", ident).group(1)
 OWNER_LINK = re.compile(r"\[\[([^\]|#\\]+)")
 SKIP_FILES = {"log.md", "glossary.md"}
 SKIP_GLOBS = ("log-archive*.md", "lint-report-*.md")
@@ -100,6 +117,7 @@ class Vault:
         if not self.glossary.is_file():
             fail(f"{self.glossary.relative_to(self.root)} not found; create it from the wiki skill's references/glossary.md")
         self._pages = None
+        self._ids = None
         self._own = None
 
     def pages(self):
@@ -131,6 +149,31 @@ class Vault:
         m = OWNER_LINK.search(owner_cell)
         return self.find_page(m.group(1)) if m else None
 
+    def page_ids(self):
+        """{page path: the ID its filename starts with}.
+
+        `US-012-004 Title.md` carries the whole ID. In the slug form (`ADR-005-404-page.md`)
+        the further number may be the first word of the title, so it counts as part of the ID
+        only when another page shares the short ID with a different long one: then the short
+        ID is a family prefix (the stories of one epic), not an ID two pages share.
+        """
+        if self._ids is None:
+            parsed = {}
+            for p in self.pages():
+                m = None if p.name.startswith("_") else OWN_PAGE_ID.match(p.stem)
+                if m:
+                    long_ = m.group(1)
+                    short = SHORT_ID.match(long_).group(1)
+                    slug = p.stem[len(long_):].startswith("-")
+                    parsed[p] = (short, long_, slug)
+            longs = collections.defaultdict(set)
+            for short, long_, _ in parsed.values():
+                if long_ != short:
+                    longs[short].add(long_)
+            self._ids = {p: (short if slug and len(longs[short]) < 2 else long_)
+                         for p, (short, long_, slug) in parsed.items()}
+        return self._ids
+
     def own_page_ids(self):
         """({ID: page path}, clashes) for pages whose filename starts with an ID.
 
@@ -139,20 +182,18 @@ class Vault:
         """
         if self._own is None:
             claims = collections.defaultdict(list)
-            for p in self.pages():
-                m = None if p.name.startswith("_") else OWN_PAGE_ID.match(p.stem)
-                if m:
-                    claims[m.group(1)].append(p)
+            for p, ident in self.page_ids().items():
+                claims[ident].append(p)
             home = collections.defaultdict(collections.Counter)
             for ident, paths in claims.items():
                 for p in paths:
-                    home[ident.rsplit("-", 1)[0]][(p.parent, page_type(p))] += 1
+                    home[family(ident)][(p.parent, page_type(p))] += 1
             own, clashes = {}, []
             for ident, paths in claims.items():
                 if len(paths) == 1:
                     own[ident] = paths[0]
                     continue
-                ranked = home[ident.rsplit("-", 1)[0]].most_common()
+                ranked = home[family(ident)].most_common()
                 top = [key for key, n in ranked if n == ranked[0][1]]
                 fits = [p for p in paths if (p.parent, page_type(p)) in top]
                 owner = fits[0] if len(top) == 1 and len(fits) == 1 else None
@@ -239,6 +280,19 @@ def render(template, ident, rest, cells):
     return re.sub(r"\s+", " ", FIELD.sub(sub, template)).strip()
 
 
+def plugin_issues_shown(vault, glossary_text, upstream):
+    """False when the glossary opts out, or when git ignores the upstream ledger."""
+    head = re.match(r"---\s*\n(.*?)\n---", glossary_text, re.S)
+    if head and re.search(r"^plugin_issues:\s*[\"']?(false|no|off)[\"']?\s*$", head.group(1), re.M | re.I):
+        return False
+    try:
+        ignored = subprocess.run(["git", "-C", str(vault.root), "check-ignore", "-q", str(upstream)],
+                                 capture_output=True).returncode == 0
+    except OSError:
+        ignored = False
+    return not ignored
+
+
 def build(vault, check):
     current = vault.glossary.read_text(encoding="utf-8")
     registers, head_end = parse_registers(current)
@@ -256,7 +310,7 @@ def build(vault, check):
             lines.append(f"### {ident}\n\n{render(reg['entry'], ident, rest, cells)}\n")
 
     upstream = vault.wiki / "meta" / "adlc-upstream.md"
-    if upstream.is_file():
+    if upstream.is_file() and plugin_issues_shown(vault, current, upstream):
         up_text = upstream.read_text(encoding="utf-8")
         ups = re.findall(r"^### (UP-\d{3}) (.+)$", up_text, re.M)
         if ups:
@@ -275,7 +329,7 @@ def build(vault, check):
     if own:
         families = collections.OrderedDict()
         for ident in sorted(own):
-            families.setdefault(ident.rsplit("-", 1)[0], []).append((ident, own[ident]))
+            families.setdefault(family(ident), []).append((ident, own[ident]))
         lines.append("## Pages with their own IDs\n\nThese have their own pages; link them directly, not here. "
                      "The tables list them for lookup.\n")
         for prefix, items in families.items():
@@ -338,9 +392,9 @@ def link(vault, apply):
             continue
         src = path.read_text(encoding="utf-8")
         seen = set(already.findall(src))
-        own_match = OWN_PAGE_ID.match(path.stem)
-        if own_match and own.get(own_match.group(1)) == path:
-            seen.add(own_match.group(1))
+        own_id = vault.page_ids().get(path)
+        if own_id and own.get(own_id) == path:
+            seen.add(own_id)
         out, in_frontmatter, in_code = [], False, False
         for n, line in enumerate(src.split("\n")):
             if n == 0 and line.strip() == "---":
@@ -376,7 +430,8 @@ def link(vault, apply):
                 else:
                     target = f"[[glossary#{ident}{bar}{ident}]]"
                 seen.add(ident)
-                counts[ident.rsplit("-", 1)[0] if "-" in ident else re.sub(r"\d.*", "", ident)] += 1
+                counts[family(ident) if ident in own else
+                       (ident.rsplit("-", 1)[0] if "-" in ident else re.sub(r"\d.*", "", ident))] += 1
                 return target
 
             parts, last = [], 0

@@ -83,6 +83,7 @@ Check whether each precondition is naturally met. If not, SKIP the scenario (not
 - **Never drive OAuth** — detect-and-stop.
 - **Report only what you re-observed.** Never claim a mutation happened without re-reading the row / file / page after the action — "claimed done, not actually done" records have poisoned production wikis.
 - **No commits.**
+- **Run tests with a command that exits.** Before you run a `test` script, read what it is in the package manifest: a watcher (`jest --watch` or `--watchAll`, `vitest` without `run`, `ng test` without `--watch=false`, a `nodemon` wrapper) never ends, and its log shows a pass while the process is still alive. Run the one-shot form (`CI=true npm test`, `npx jest --watchAll=false`, `npx vitest run`) and report that command. A result read from the log of a process that did not exit is not a pass: it has no exit code. (Seen 1×: a watch-mode run went to the background past the tool timeout and was reported green.)
 - **Leave nothing running.** Before handing back, stop every process you started (a dev server, `docker compose up`, a watcher, a wait loop, a browser page you opened), by PID or by the compose project you started. Never stop one you didn't start: `pkill -f <name>` also kills another repository's or the operator's server. The report says `Left running: none`, or what is still up and why.
 
 ## Tools

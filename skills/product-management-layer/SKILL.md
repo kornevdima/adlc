@@ -7,6 +7,8 @@ description: >
   triggers, buy-vs-build evaluation with a TCO artifact, per-use-case compliance scoping,
   and asset tracking with shelfware detection, then reports a portfolio status. Hands an
   approved intake down to shift-left Gate 1 with trace IDs.
+  Not the product or BA workflow: requirements, stories and the backlog are the wiki skill's
+  BA pass ("run the product workflow", "the BA pass").
   Triggers on: "should we use vendor X", "is this tool approved", "buy vs build",
   "we're paying for X and not using it", "compliance class for this use case",
   "vendor is shutting down", "vendor got acquired", "which tool should we standardize on",

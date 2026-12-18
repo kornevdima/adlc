@@ -1,7 +1,7 @@
 ---
 type: meta
 title: "Wiki Index"
-updated: 2026-11-08
+updated: 2026-12-19
 tags:
   - meta
   - index
@@ -50,6 +50,10 @@ Navigation: [[overview]] | [[log]] | [[hot]] | [[maintenance-triggers]] | [[arch
 - [[Workers write to logs the dispatcher owns]] — vault-a/UP-021: a reviewer created `log.md` in a code wiki that keeps none, a verifier wrote the product log. Fix: workers write their record and report its path; the dispatcher logs it. Unreleased (status: resolved 2026-10-20)
 - [[Pages carry their history inline]] — vault-e/UP-002: dated update and correction blocks, as-filed markers and "was X, now Y" wording inside pages; the plugin's own wrap-up told agents to write them. Fix: `writing-style.md` § Pages that stay current, per-folder `_changelog.md` from the scaffold, wrap-up and every page-writing skill and worker rewritten, `page_history_check.py` in lint. Unreleased (status: resolved 2026-10-21)
 - [[Identifiers with no glossary]] — vault-e/UP-003: hundreds of register ids with no page to explain them. Fix: `wiki/glossary.md` per vault, `glossary.py build` from a Registers table in the page and `link --apply` for first mentions, template in `references/glossary.md`, lint check 8d. Unreleased (status: resolved 2026-10-21)
+- [[Glossary reads story families as id clashes]]: vault-f/UP-001, stories numbered inside an epic, test cases named after a story and two-part decision prefixes were clashes or unlinked; one id grammar, shipped in 1.3.1 (status: resolved)
+- [[BA workers copy commercial terms from a statement of work]]: vault-f/UP-002, effort and staffing figures written into pages and reported as left out; the class named in the worker rule and `commercial_check.py`, shipped in 1.3.1 (status: resolved)
+- [[Loop state read from roll-ups instead of the planning records]]: vault-f/UP-003, a status reported from a stale ledger line; the story and epic pages are the loop's only input, `records_check.py`, shipped in 1.3.1 (status: resolved)
+- [[Single plugin defects from a vault's occurrence table]]: twelve single events from one vault's ledger, each checked and fixed in 1.3.1: links in table cells, the index script's `--help`, the graph scan and update, BA worker hand-backs, the BA pass route, tests that never exit (status: resolved)
 - [[Env-guard hook path is relative to the working directory]] — vault-e/UP-001: the cwd-relative hook command blocked every tool once the session's directory moved. Fix: `$CLAUDE_PROJECT_DIR` in an `if … fi` that fails open on a missing file, in the template and the docstring. Unreleased (status: resolved 2026-10-21)
 - [[Workers and processes left running after hand-back]] — vault-a/UP-006 and UP-012: workers stay listed as live after handing back, and stray servers hold the e2e port. Fix: a "leave nothing running" rule in every Bash worker, a dispatcher check after each hand-back, and `wrap-up` step 7c. Follow-up vault-d/UP-001 and the shared-environment rules (no long-lived service as a background child, never recreate a container you didn't start). Unreleased (status: resolved 2026-10-17)
 - [[Verification instruments that miss what they measure]] — vault-a/UP-007 to UP-009: UI measurement traps, dev-server connection failures read as code failures, wrapper scripts that drop runner flags. Fix: tester and verifier rules, plus `/adlc` Step 2.2. Unreleased (status: resolved 2026-10-17)

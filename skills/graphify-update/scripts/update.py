@@ -17,8 +17,15 @@ Then Claude reads .unlabeled_communities.json, writes labels for them, merges
 into labels.json, and runs regenerate.py (from graphify-ingest skill) to refresh
 wiki/code/.
 
+Before anything is written, the merged graph is compared with the one on disk. An update
+that loses more than the change explains (changed files that had nodes and give none now,
+a tenth of the nodes gone with no deleted file behind them, three tenths of the edges gone
+with nothing deleted) stops with exit 3 and leaves graph.json, labels.json and the scan
+files as they were. The usual cause is an interpreter whose graphify cannot parse the
+project's languages. Pass --allow-shrink when the loss is real (a large removal).
+
 Usage:
-    python update.py <project_path>
+    python update.py <project_path> [--allow-shrink]
 """
 
 import json
@@ -36,6 +43,9 @@ from graphify.export import to_html, to_json
 from graphify.extract import collect_files, extract
 from graphify.report import generate
 
+sys.path.insert(0, str(Path(__file__).parent))
+from guards import shrink_verdict  # noqa: E402
+
 JACCARD_THRESHOLD = 0.6  # min member overlap to inherit an old label
 # Tuned 2026-04-25 from a real run: 0.7 was too strict — small edits to a single
 # file (one node added, others shifted) dropped a clearly-same cluster from 0.74 to 0.64.
@@ -43,6 +53,7 @@ JACCARD_THRESHOLD = 0.6  # min member overlap to inherit an old label
 LABEL_MIN_MEMBERS = 3  # only label clusters at or above this size — matches regenerate.py
 
 PROJECT = Path(sys.argv[1]).resolve()
+ALLOW_SHRINK = "--allow-shrink" in sys.argv[2:]
 OUT = PROJECT / "graphify-out"
 
 
@@ -83,7 +94,9 @@ def main() -> None:
     print(f"[1] Load existing graph + labels")
     existing = json.loads((OUT / "graph.json").read_text())
     G_existing = json_graph.node_link_graph(existing, edges="links")
-    print(f"  existing: {G_existing.number_of_nodes()} nodes, {G_existing.number_of_edges()} edges")
+    nodes_before, edges_before = G_existing.number_of_nodes(), G_existing.number_of_edges()
+    print(f"  existing: {nodes_before} nodes, {edges_before} edges")
+    print(f"  interpreter: {sys.executable}")
 
     labels_path = OUT / "labels.json"
     old_labels: dict[str, str] = json.loads(labels_path.read_text()) if labels_path.exists() else {}
@@ -188,10 +201,12 @@ def main() -> None:
     )
 
     to_remove = []
+    old_per_file: dict[str, int] = {}
     for nid, ndata in G_existing.nodes(data=True):
         src = ndata.get("source_file", "")
         if src and to_rel(src, PROJECT) in affected_files:
             to_remove.append(nid)
+            old_per_file[to_rel(src, PROJECT)] = old_per_file.get(to_rel(src, PROJECT), 0) + 1
 
     # Snapshot edges that cross the prune boundary BEFORE removing nodes. Removing a
     # node removes its incident edges — including edges to nodes in UNCHANGED files,
@@ -249,6 +264,35 @@ def main() -> None:
     print(f"  merged total: {G_existing.number_of_nodes()} nodes, {G_existing.number_of_edges()} edges")
     print(f"  hyperedges: {len(hyper_out)} kept"
           + (f", {dropped_hyper} dropped (members no longer in graph)" if dropped_hyper else ""))
+
+    # Refuse a merge that lost more than the change explains, before any file is written.
+    # Seen in a production vault: 2,820 nodes pruned from 452 changed files and fewer put
+    # back, 4,453 nodes to 3,506 and 8,866 edges to 3,934 after a release that added code,
+    # reported as "Update done". The run had used an interpreter pinned for another project.
+    new_per_file: dict[str, int] = {}
+    for _nid, _d in G_new.nodes(data=True):
+        _s = to_rel(_d.get("source_file", ""), PROJECT)
+        if _s:
+            new_per_file[_s] = new_per_file.get(_s, 0) + 1
+    gone_files = {f for f in affected_files if not (PROJECT / f).exists()}
+    reasons, emptied = shrink_verdict(
+        nodes_before, G_existing.number_of_nodes(), edges_before, G_existing.number_of_edges(),
+        old_per_file, new_per_file, gone_files,
+    )
+    if emptied:
+        print(f"  ! {len(emptied)} changed files gave no nodes now (first 10): {', '.join(emptied[:10])}")
+    if reasons:
+        print()
+        print("=== Update refused: the graph would shrink more than the change explains ===" if not ALLOW_SHRINK
+              else "=== Shrink allowed by --allow-shrink ===")
+        for r in reasons:
+            print(f"  - {r}")
+        if not ALLOW_SHRINK:
+            print(f"Nothing was written. Interpreter: {sys.executable}")
+            print("Check that this interpreter's graphify parses the project's languages (re-run")
+            print("bin/setup-graphify.sh for this project, so it has its own pin), or run")
+            print("/graphify-ingest for a full rebuild. If the loss is real, pass --allow-shrink.")
+            sys.exit(3)
 
     # Portability: rewrite source_file on all nodes to project-root-relative so the
     # committed graph.json works across team members' checkouts. Also migrates an

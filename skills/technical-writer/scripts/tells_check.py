@@ -13,7 +13,8 @@ Skips YAML frontmatter, fenced code blocks, inline code and text in double
 quotes (a quoted phrase is a mention; use --include-quotes to check it).
 Files named log.md are skipped: a log is append-only and its past entries are
 never edited; read the entry you add against the catalogue instead.
-A page whose first ten lines contain <!-- tells-check: off --> is skipped; only
+A level-1 heading equal to the filename is the page's name and is not checked for
+title case. A page whose first ten lines contain <!-- tells-check: off --> is skipped; only
 pages that catalogue the patterns as examples carry it. The catalogue
 behind each check is references/ai-tells.md.
 """
@@ -170,7 +171,10 @@ def check_file(path: Path):
                 h1 += 1
                 if h1 == 2:
                     findings.append((path, i, "fix", "heading levels", text, "one # title per page; sections use ##"))
-            if title_case(text):
+            # A level-1 title equal to the filename is the page's name (a register, a product,
+            # a proper noun); only a rename could change it, so it is not a wording finding.
+            is_page_name = level == 1 and text.strip() == path.stem
+            if title_case(text) and not is_page_name:
                 findings.append((path, i, "fix", "title case heading", text, "sentence case"))
             if EMOJI.search(text):
                 findings.append((path, i, "fix", "emoji", text, "remove"))

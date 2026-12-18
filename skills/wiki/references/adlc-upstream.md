@@ -84,7 +84,7 @@ Run on demand, at `/adlc distill` (Step 4.4), or when `wrap-up` reports ratified
 
 ## Closing the loop
 
-The plugin lists the reports it has shipped in `skills/adlc/references/upstream-shipped.md`: report key, plugin version, what changed. `/adlc` Before Starting and `wrap-up` check the vault's `sent` entries against that list in the installed plugin. For each match:
+The plugin lists the reports it has shipped in `skills/adlc/references/upstream-shipped.md`: report key, plugin version, what changed. `/adlc` Before Starting and `wrap-up` check the vault's entries that are not yet `shipped` or `declined` against that list in the installed plugin. An entry does not need to have been `sent`: the plugin side also reads a co-located vault's ledger directly (§ On the plugin side, path 1), and a fix can ship from a `proposed` entry the operator pointed at. For each match:
 - set `shipped (x.y.z)`;
 - update `plugin_version_seen`;
 - tell the operator which workarounds can now be removed.
@@ -99,5 +99,6 @@ The plugin wiki, its commits and its release notes follow the redaction list of 
 
 Two of the three intake paths skip the vault's export step, so the plugin session redacts at filing time:
 1. **Reading a co-located vault's ledger directly** (no export, no issue): what the ledger says is rewritten into the page in redacted form before it is saved. Ledger entries carry ids and wikilinks by design; none of them is copied. This also holds for the plugin's own `log.md` and `hot.md` lines about the batch, and for the operator's words when they are quoted.
+   **A number used twice.** A vault that removed its ledger and started a new one numbers from `UP-001` again, so a hand-delivered report and a later ledger entry can carry the same key. The shipped row says which report it closes (by what changed), and one row may close both when one fix does.
 2. **The key.** If the vault's key is not an opaque alias (a directory or product name) or is already used by another vault in `upstream-shipped.md`, the plugin aliases it (`vault-c`, `vault-d`), says so on the report's first shipped row, and tells the vault to re-key. The vault's name is never written down as the reason.
 3. **Before the commit**, run the check on every page, log and reference touched: `python3 skills/wiki/scripts/upstream_redact_check.py --names "<the vault's directory and product names>" <files>`, or `--vault <path to the co-located vault>` when it is on this machine (never `--vault .` in the plugin repo, which is not a vault). A hit is fixed, not allowed, unless it is a placeholder in a template (`--allow 'US-042'`).

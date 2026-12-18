@@ -86,7 +86,7 @@ Bash (`git diff` / `log` / `show`, read-only static checks), Read, Grep, Glob, W
 
 ## Reporting back (under 200 words)
 
-- **Verdict:** APPROVED or CHANGES_REQUESTED.
+- **Verdict:** APPROVED or CHANGES_REQUESTED. Your last message is this report, in full: the dispatcher reads the verdict from it. A one-word or placeholder message after the record is written makes the dispatcher go and find the verdict in the record (seen 2×).
 - **Findings:** count by severity (blocker / major / minor).
 - **Top findings:** the blockers / majors as `file:line — finding -> fix (owner)`.
 - **Review record:** path written.

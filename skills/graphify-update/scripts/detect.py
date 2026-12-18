@@ -4,6 +4,11 @@ Reads graphify's manifest (auto-saved on each full run), compares to current
 filesystem, prints a summary, and writes a chunk plan IF docs/images changed
 (those need subagent dispatch). Code changes are AST-only and cheap — no chunks.
 
+A changed file is dropped when it sits under a folder that never holds the project's own
+source (guards.EXCLUDE_SUBPATHS: node_modules, Pods, build output, test results) or when
+git ignores it (.gitignore, .git/info/exclude, the global excludes file); a tracked file
+is always kept. The summary prints how many were dropped each way.
+
 Outputs:
     graphify-out/.update_changes.json  — full delta
     graphify-out/.path_b_chunks.json   — chunks for changed docs/images (if any)
@@ -17,22 +22,11 @@ import json
 import sys
 from pathlib import Path
 
-from graphify.detect import detect_incremental
+sys.path.insert(0, str(Path(__file__).parent))
+from guards import filter_changed, top_folders  # noqa: E402
 
 CHUNK_SIZE = 22
-
-EXCLUDE_SUBPATHS = (
-    "wiki", "graphify-out", "node_modules", ".next", ".git", ".idea",
-    "build", "out", "dist", "coverage", ".vercel",
-)
-
-
-def keep(path: str, project: Path) -> bool:
-    try:
-        rel = Path(path).resolve().relative_to(project) if Path(path).is_absolute() else Path(path)
-    except ValueError:
-        return False
-    return not any(p in EXCLUDE_SUBPATHS for p in rel.parts)
+LARGE_SCAN = 500  # changed files above which the scan prints where they come from
 
 
 def chunk(lst: list, size: int) -> list[list]:
@@ -51,19 +45,21 @@ def main() -> None:
         print("ERROR: no existing graph.json. Run /graphify-ingest first for the initial build.")
         sys.exit(2)
 
+    from graphify.detect import detect_incremental
+
     delta = detect_incremental(project)
     new_files = delta.get("new_files", {})
     deleted = delta.get("deleted_files", [])
 
-    code_changed = [f for f in new_files.get("code", []) if keep(f, project)]
-    docs_changed = [
-        f for f in new_files.get("document", []) + new_files.get("paper", [])
-        if keep(f, project)
-    ]
-    images_changed = (
-        [f for f in new_files.get("image", []) if keep(f, project)]
-        if args.include_images else []
+    code_changed, c_listed, c_ignored = filter_changed(new_files.get("code", []), project)
+    docs_changed, d_listed, d_ignored = filter_changed(
+        new_files.get("document", []) + new_files.get("paper", []), project)
+    images_changed, i_listed, i_ignored = (
+        filter_changed(new_files.get("image", []), project) if args.include_images else ([], 0, 0)
     )
+    listed, ignored = c_listed + d_listed + i_listed, c_ignored + d_ignored + i_ignored
+    if listed or ignored:
+        print(f"Left out:      {listed} under excluded folders, {ignored} ignored by git")
 
     print(f"Code changed:  {len(code_changed)}")
     print(f"Docs changed:  {len(docs_changed)}")
@@ -76,6 +72,14 @@ def main() -> None:
         print("Nothing changed since last run. Skip the rebuild.")
         (out / ".update_changes.json").write_text(json.dumps({"empty": True}))
         return
+
+    if total > LARGE_SCAN:
+        print(f"Large scan ({total} files). Where they come from:")
+        for folder, n in top_folders(code_changed + docs_changed + images_changed, project):
+            print(f"  {n:6d}  {folder}")
+        print("If a folder above is vendored or generated, add it to .gitignore and run detect.py again")
+        print("before update.py; the scan files written now are overwritten by the next run.")
+        print()
 
     # Save the delta for update.py to consume
     changes = {

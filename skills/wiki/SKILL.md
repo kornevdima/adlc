@@ -6,10 +6,12 @@ description: >
   one-sentence description, records the vault's toolset (reader, code navigation, design tools),
   and routes to specialized sub-skills.
   Use for setup, scaffolding, cross-project referencing, and hot cache management.
-  Also loads project context for work done by hand ("/adlc:wiki implement US-042").
+  Also loads project context for work done by hand ("/adlc:wiki implement US-042"), and runs
+  the BA pass of an ADLC vault: sources into requirements, features, epics and stories.
   Triggers on: "set up wiki", "scaffold vault", "create knowledge base", "/wiki",
   "wiki setup", "obsidian vault", "knowledge base", "second brain setup",
-  "running notetaker", "persistent memory", "llm wiki".
+  "running notetaker", "persistent memory", "llm wiki", "run the product workflow",
+  "run the BA pass", "turn these notes into requirements and stories".
 ---
 
 # wiki: Knowledge Companion
@@ -74,21 +76,21 @@ title: "Hot Cache"
 updated: YYYY-MM-DDTHH:MM:SS
 ---
 
-# Recent Context
+# Recent context
 
-## Last Updated
+## Last updated
 YYYY-MM-DD. [what happened]
 
-## Key Recent Facts
+## Key recent facts
 - [Most important recent takeaway]
 - [Second most important]
 
-## Recent Changes
+## Recent changes
 - Created: [[New Page 1]], [[New Page 2]]
 - Updated: [[Existing Page]] (added section on X)
 - Flagged: Contradiction between [[Page A]] and [[Page B]] on Y
 
-## Active Threads
+## Active threads
 - User is currently researching [topic]
 - Open question: [thing still being investigated]
 ```
@@ -186,6 +188,10 @@ If there is **no** checkout to analyze (empty folder, secrets-only repo), create
 6. **Architecture artifacts (per service)** — dispatch an `architecture-subagent` per service. It reads `requirements/` and the service's domain page and writes, into that service's code wiki, `architecture-drivers.md`, `domain-model.md`, `adrs/` and `engineering-workflow.md`, plus the bounded-context note the domain page links; it writes no requirement. Each gate is one decision line in the epic page's Gates table. No `project-context/` folder. See `references/technical-planning.md`.
 7. **Verify** — run the service locally via `docker compose` and verify features with the chrome-devtools MCP (e2e) plus the service's own test suite; file an execution note. Same toolset as the operator.
 8. **Integrate** — Update `wiki/index.md` (an **ADLC** section listing `product/`, `domains/`, `requirements/`, `epics/`, `user-stories/`, `releases/`, `gaps/`, `features/`, `sprints/`, and `board.md`), `wiki/hot.md`, append the **top** of `wiki/log.md`, and refresh vault `AGENTS.md` **Structure**. Stamp `produced_by` on authored notes and refresh `meta/ba-activity.md` from the frontmatter (the metrics seam, `references/mission-control.md`). Add a `## Registers` row to `wiki/glossary.md` for each register the pass created (stakeholders, open questions, gaps, epics, releases), then run `scripts/glossary.py --vault . build` and `link --apply` (`references/glossary.md`).
+
+**The same steps are the BA pass on later sources.** When the operator asks to "run the product workflow", "run the BA pass" or to turn new documents into requirements and stories, run steps 1 to 5 and 8 on the new sources only (`skills/adlc/references/routes.md`); this is not the `product-management-layer` skill, which decides on tools and vendors.
+
+**After every BA worker reports**, before you report to the operator: (a) act on its `Needs the dispatcher` lines: a rename with `git mv` and `scripts/relink.py`, a count by script filled into the `[RECOUNT]` marks, a gate line written only after the operator's decision; (b) when the sources include a statement of work, a proposal or a contract, run `scripts/commercial_check.py` on the pages it created or updated and send a page with a `fix` finding back, however the worker's own `Left out` line reads (seen 3× in one session: effort and staffing figures the reports called left out were in the pages); (c) a deliverable reported as written without its method doc is re-dispatched or accepted by name, never passed on silently.
 
 If there is no source context yet, create `_index.md` stubs only and note what belongs in `.raw/` for a later ingest. After feature work each session, run the `wrap-up` skill to keep the code wikis and this wiki in sync.
 

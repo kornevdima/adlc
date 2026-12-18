@@ -17,12 +17,14 @@ Run `build` after a register changes (a new open question, gap, stakeholder, tri
 Everything down to and including the `## Registers` table is written by hand: frontmatter, intro, project terms, the optional translation column. Everything after the first `## ` heading that follows the table is generated:
 
 - one section per Registers row, with a `### ID` entry per register row (the anchor pages link to);
-- `## Plugin issues`, when `meta/adlc-upstream.md` has `UP-nnn` entries;
-- `## Pages with their own IDs`: lookup tables for pages whose filename starts with an id followed by a space, a hyphen or nothing (`FR-001.md`, `FEAT-003 Title.md`, `ADR-005-short-title.md`). These link to their own pages, never to the glossary.
+- `## Plugin issues`, when `meta/adlc-upstream.md` has `UP-nnn` entries. The section is left out when git ignores that file (a private ledger does not belong on a page the team shares) or when the glossary frontmatter says `plugin_issues: false`;
+- `## Pages with their own IDs`: lookup tables for pages whose filename starts with an id followed by a space, a hyphen or nothing (`FR-001.md`, `FEAT-003 Title.md`, `ADR-005-short-title.md`). These link to their own pages, never to the glossary. An id may have several parts, letters or numbers, as long as it ends in a number: `ADR-WEB-05 Title.md`, `US-012-004 Title.md` (a story numbered inside its epic), `TC-US-012-004-HP-001 Title.md` (a test case of that story). The whole id is the page's id, and one lookup table lists each letter prefix (`US`, `TC-US`).
 
 ## When two pages start with the same id
 
 A work page named after the item it serves (`US-007 Census 2026-01-15.md` next to `US-007 Sign-in.md`) also starts with the id. The script gives the id to the page that sits in the same folder and has the same frontmatter `type:` as most pages of its family (most `US-` pages are `type: user-story` in `user-stories/`), and prints an `id-clash` line naming both. When no page fits that way (two stories in two folders, or a family split evenly), the id is left out of the lookup table and not linked, and `build` and `link` exit 1.
+
+Stories numbered inside an epic are not a clash: `US-012-001 …` and `US-012-002 …` each carry their own whole id, and `US-012` is only what they have in common. A clash is two pages with the same whole id. One case needs a second page to settle: in the slug form (`ADR-005-404-page.md`) the number after the id may be the first word of the title, so it counts as part of the id only when another page shares the first part with a different continuation (`US-012-001-first.md` beside `US-012-002-second.md`).
 
 The naming that never clashes: only the page an id belongs to starts its filename with it. A census, copy table, plan or as-built page puts the id after a word (`Census US-007 2026-01-15.md`) or keeps its own folder and `type:` so the family rule settles it. Run `build` and read the `id-clash` lines before the first `link --apply`.
 

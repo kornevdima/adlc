@@ -4,13 +4,15 @@ Two derived pages in the product wiki's `meta/` folder give the agents' view of 
 
 All three are **derived views**. The detailed records — verification contracts and records, review records, feature pages, story frontmatter — always win on disagreement, exactly like the assertion-coverage ledger (see [`concerns/qa.md`](concerns/qa.md)). Never edit delivery state on a board that isn't backed by a record; never trust a board over the record.
 
+**Written by the dispatcher, never read by it to decide.** What to build next, what a story waits for and what has been ruled are read from the planning records: the story page, the epic page, the release and sprint records. Mission control, the run ledger's notes, `hot.md` and `log.md` hold a second copy of that state, and the copy goes stale the moment a ruling is written on a page (seen in a production vault: two stories reported as waiting for rulings their own pages already held). So the boards are for the operator and the workers to look at; the dispatcher reads the pages (`/adlc` Before Starting 2, Step 2.1). `skills/wiki/scripts/records_check.py --vault .` lists where a roll-up has drifted: a ledger marker that disagrees with a story's `status`, a ledger line that states what a story waits for, and a work item named in a ledger, here, in `hot.md` or in a recent log entry that has no page.
+
 ## wiki/board.md, the team's board
 
 The board a product owner, a stakeholder or a new teammate reads. `skills/wiki/scripts/board.py --vault .` renders it from the frontmatter of every page in `user-stories/` (`frontmatter.md` § Work records): one section per status (draft, ready, in progress, blocked, done, dropped), one card per story with its kind, size, priority, services, feature, epic, sprint and release, then one table per epic and per release with the count of stories done against the total. It holds no data of its own and is never edited by hand: the loop regenerates it at every story close (`/adlc` Step 2.8), `wrap-up` regenerates it with the other roll-ups (step 6), and `board.py --check` tells `wiki-lint` when it is stale. With `reader: obsidian` in the toolset the script also writes `board.base` beside it, a live Bases view of the same stories. The page lives outside `meta/` because `meta/` is the agents' state and this page is for people.
 
 ## meta/mission-control.md — the agents' board
 
-The dispatcher's own view of a running delivery, and the operator's when they plug in mid-run: what is in flight, what is blocked, what needs a human. Chat scrollback doesn't answer that; this page does. It carries the stage detail the team's board leaves out (verdicts, rounds, the defect route, the milestone verify).
+The agents' view of a running delivery, kept by the dispatcher for the operator who plugs in mid-run and for the workers: what is in flight, what is blocked, what needs a human. Chat scrollback doesn't answer that; this page does. It carries the stage detail the team's board leaves out (verdicts, rounds, the defect route, the milestone verify).
 
 ```markdown
 ---
@@ -26,7 +28,7 @@ tags: [meta, mission-control]
 | Feature | Service | Stage | Last verdict | Blocked on |
 |---|---|---|---|---|
 | [[FEAT-012 Saved filters]] | backend | verify | review APPROVED (round 2) | — |
-| [[FEAT-013 Bulk export]] | web | build | — | grilling pending |
+| [[FEAT-013 Bulk export]] | web | build | — | [[EPIC-004 Export]] § Open |
 
 ## Release readiness
 Bar: contract + review APPROVED + verifier PASS on fingerprinted target + e2e green + docs updated.
@@ -46,8 +48,8 @@ Last holistic verify: YYYY-MM-DD ([[record]]) — next due at ~5 shipped feature
 Features shipped since: N. Status: `conditional — milestone verify pending` | ✅
 
 ## Human gates open
-- Grilling session for FEAT-013 (open questions: N)
-- Gate 2 sign-off for backend spec
+- [[EPIC-004 Export]] § Open (grilling, N questions)
+- [[EPIC-003 Filtering]] § Gates (the design gate)
 ```
 
 **Stage** is one of: `spec` → `grilling` → `build` → `test` → `review` → `verify` → `docs` → `shipped` (matching the pipeline in [`technical-planning.md`](technical-planning.md)).
@@ -57,6 +59,7 @@ Features shipped since: N. Status: `conditional — milestone verify pending` | 
 - **The dispatcher, at stage transitions.** When a worker is dispatched, a handoff is accepted, a verdict lands (APPROVED / CHANGES_REQUESTED / PASS / FAIL), or a FAIL is routed to `bugs/` + backlog — update the affected row in the same breath as the record. One row edit, not a rewrite.
 - **`wrap-up`, at session end.** Reconcile the whole board against the records this session touched (it is one of the rollups in the wrap-up reconcile step).
 - Statuses obey the readiness bar literally: any pending criterion is `conditional — <criterion> pending`, never ✅.
+- **"Blocked on" and "Human gates open" are links, not descriptions.** The cell links the page that holds the open point (the story's or the epic's `## Open` line, the bug page); the wording of what is needed stays on that page, so it cannot disagree with it. A row for work that has no page yet is not written: file the page first (`/adlc` Step 2, planned work gets a page).
 
 ### When more than one session runs
 

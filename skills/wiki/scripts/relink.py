@@ -6,7 +6,8 @@ Dry run by default: prints per-file counts and changes nothing. Pass --apply to 
     python3 relink.py --from "_run EPIC-001" --to "EPIC-001 As-built" --vault wiki/
     python3 relink.py --from "_run EPIC-001" --to "EPIC-001 As-built" --vault wiki/ --apply
 
-Matches [[old]], [[old|alias]], [[old#anchor]], [[old#anchor|alias]], embeds (![[old]]),
+Matches [[old]], [[old|alias]], [[old\\|alias]] (the escaped pipe of a table cell),
+[[old#anchor]], [[old#anchor|alias]], embeds (![[old]]),
 path-qualified targets ([[sprints/old]]) and an optional .md suffix. The basename is
 compared case-insensitively, as Obsidian resolves it. Aliases and anchors are kept;
 anchored links are listed so you can check the anchor still exists on the new page.
@@ -24,7 +25,9 @@ from pathlib import Path
 
 DEFAULT_EXCLUDES = ["log.md", "log-archive*.md", "lint-report-*.md"]
 
-LINK = re.compile(r"(!?)\[\[([^\[\]|#]+)(#[^\[\]|]*)?(\|[^\[\]]*)?\]\]")
+# The pipe before an alias may be escaped (`[[old\\|alias]]`), as a link inside a table cell
+# must be; the backslash belongs to the pipe, not to the target or the anchor.
+LINK = re.compile(r"(!?)\[\[([^\[\]|#\\]+)(#[^\[\]|\\]*)?(\\?\|[^\[\]]*)?\]\]")
 FENCE = re.compile(r"^\s*(```|~~~)")
 INLINE_CODE = re.compile(r"`[^`\n]*`")
 

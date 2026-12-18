@@ -77,6 +77,87 @@ class OwnPages(VaultCase):
         self.run_cmd(root, "link", "--apply")
         self.assertIn("[[ADR-005-short-title|ADR-005]]", self.read(root, "notes.md"))
 
+    def test_stories_numbered_inside_an_epic_are_a_family_not_a_clash(self):
+        stories = {f"user-stories/US-012-00{n} Story {n}.md": page("user-story", f"# US-012-00{n} Story {n}")
+                   for n in range(1, 4)}
+        root = self.make({**stories, "epics/EPIC-012 Sign-in.md": page("epic"),
+                          "notes.md": page("note", "See US-012-002 in EPIC-012.")})
+        out = self.run_cmd(root, "build")
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertNotIn("id-clash", out.stdout)
+        self.assertIn("| US | Title |", self.read(root, "glossary.md"))
+        out = self.run_cmd(root, "link", "--apply")
+        self.assertEqual(out.returncode, 0, out.stdout)
+        self.assertNotIn("id-clash", out.stdout)
+        self.assertIn("[[US-012-002 Story 2|US-012-002]] in [[EPIC-012 Sign-in|EPIC-012]]",
+                      self.read(root, "notes.md"))
+
+    def test_test_cases_named_after_a_story_and_a_type_keep_their_whole_id(self):
+        cases = {f"test-cases/TC-US-012-001-{t}-001 Case {t}.md": page("test-case") for t in ("HP", "NP", "BC")}
+        root = self.make({**cases, "user-stories/US-012-001 Story.md": page("user-story"),
+                          "notes.md": page("note", "TC-US-012-001-NP-001 covers US-012-001.")})
+        out = self.run_cmd(root, "link", "--apply")
+        self.assertEqual(out.returncode, 0, out.stdout)
+        self.assertNotIn("id-clash", out.stdout)
+        self.assertIn("[[TC-US-012-001-NP-001 Case NP|TC-US-012-001-NP-001]] covers "
+                      "[[US-012-001 Story|US-012-001]].", self.read(root, "notes.md"))
+        self.run_cmd(root, "build")
+        self.assertIn("| TC-US | Title |", self.read(root, "glossary.md"))
+
+    def test_two_pages_with_the_same_full_id_still_clash(self):
+        root = self.make({"a/US-012-001 One.md": page("user-story"), "b/US-012-001 Other.md": page("user-story")})
+        out = self.run_cmd(root, "build")
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("id-clash: US-012-001 unresolved", out.stdout)
+        self.assertNotIn("id-clash: US-012 ", out.stdout)
+
+    def test_two_part_letter_prefix_is_an_own_page(self):
+        root = self.make({"decisions/ADR-WEB-05 Cache.md": page("decision", "# ADR-WEB-05 Cache"),
+                          "notes.md": page("note", "Per ADR-WEB-05.")})
+        self.assertEqual(self.run_cmd(root, "build").returncode, 0)
+        self.assertIn("| [[ADR-WEB-05 Cache\\|ADR-WEB-05]] | Cache |", self.read(root, "glossary.md"))
+        self.run_cmd(root, "link", "--apply")
+        self.assertIn("[[ADR-WEB-05 Cache|ADR-WEB-05]]", self.read(root, "notes.md"))
+
+    def test_number_that_opens_a_slug_title_is_not_part_of_the_id(self):
+        root = self.make({"decisions/ADR-005-404-page.md": page("decision"),
+                          "notes.md": page("note", "Per ADR-005.")})
+        self.run_cmd(root, "build")
+        self.run_cmd(root, "link", "--apply")
+        self.assertIn("[[ADR-005-404-page|ADR-005]]", self.read(root, "notes.md"))
+
+    def test_slug_stories_of_one_epic_keep_their_whole_id(self):
+        root = self.make({"user-stories/US-012-001-first.md": page("user-story"),
+                          "user-stories/US-012-002-second.md": page("user-story"),
+                          "notes.md": page("note", "See US-012-002.")})
+        out = self.run_cmd(root, "link", "--apply")
+        self.assertEqual(out.returncode, 0, out.stdout)
+        self.assertIn("[[US-012-002-second|US-012-002]]", self.read(root, "notes.md"))
+
+
+class PluginIssues(VaultCase):
+    LEDGER = "# ADLC upstream log\n\n## Entries\n\n### UP-001 A script fails\n- **Status:** proposed\n"
+
+    def test_listed_by_default(self):
+        root = self.make({"meta/adlc-upstream.md": self.LEDGER})
+        self.run_cmd(root, "build")
+        self.assertIn("## Plugin issues", self.read(root, "glossary.md"))
+
+    def test_left_out_when_git_ignores_the_ledger(self):
+        root = self.make({"meta/adlc-upstream.md": self.LEDGER})
+        subprocess.run(["git", "init", "-q", str(root)], check=True)
+        (root / ".gitignore").write_text("wiki/meta/\n", encoding="utf-8")
+        self.run_cmd(root, "build")
+        self.assertNotIn("## Plugin issues", self.read(root, "glossary.md"))
+
+    def test_left_out_when_the_glossary_opts_out(self):
+        root = self.make({"meta/adlc-upstream.md": self.LEDGER})
+        g = root / "wiki" / "glossary.md"
+        g.write_text(g.read_text(encoding="utf-8").replace("type: glossary", "type: glossary\nplugin_issues: false"),
+                     encoding="utf-8")
+        self.run_cmd(root, "build")
+        self.assertNotIn("## Plugin issues", self.read(root, "glossary.md"))
+
 
 class Owners(VaultCase):
     def test_owner_resolves_by_path_and_alias(self):

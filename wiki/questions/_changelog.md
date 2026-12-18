@@ -2,7 +2,7 @@
 type: changelog
 title: "Questions changelog"
 created: 2026-10-22
-updated: 2026-11-08
+updated: 2026-12-19
 tags: [changelog, questions]
 ---
 
@@ -12,6 +12,10 @@ Change history for pages in this folder. Pages show the current state only; hist
 
 | Date | Page | Change |
 |---|---|---|
+| 2026-12-19 | [[Single plugin defects from a vault's occurrence table]] | Filed from the occurrence table of a co-located vault's ledger and resolved; shipped in 1.3.1 |
+| 2026-12-19 | [[Loop state read from roll-ups instead of the planning records]] | Filed from vault-f/UP-003 and resolved; shipped in 1.3.1 |
+| 2026-12-19 | [[BA workers copy commercial terms from a statement of work]] | Filed from vault-f/UP-002 and resolved; shipped in 1.3.1 |
+| 2026-12-19 | [[Glossary reads story families as id clashes]] | Filed from vault-f/UP-001 (the hand-delivered report and the ledger entry of the same number) and resolved; shipped in 1.3.1 |
 | 2026-11-08 | [[Operating model for adlc 1.3.0]] | Built as plugin version 1.3.0; status delivered; three build-time settlements recorded (the `kind` field, the Gate 2 rename target, the evals written but not run) |
 | 2026-11-08 | [[Operating model for adlc 1.3.0]] | Last open point closed: spike worker in 1.3.0; a spike also runs in operator-run mode, the plugin documents the outcome |
 | 2026-11-08 | [[Operating model for adlc 1.3.0]] | Items 7, 8, 9 and 11 rewritten after discussion: team choices in AGENTS.md, spike as a backlog item with its own pipeline, reflection files gitignored; one open point left |

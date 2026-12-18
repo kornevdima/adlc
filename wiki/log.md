@@ -1,7 +1,7 @@
 ---
 type: meta
 title: "Operation Log"
-updated: 2026-11-09
+updated: 2026-12-19
 tags:
   - meta
   - log
@@ -20,6 +20,15 @@ Navigation: [[index]] | [[hot]] | [[overview]]
 Append-only. New entries go at the TOP. Never edit past entries.
 
 Entry format: `## [YYYY-MM-DD] operation | Title`
+
+## [2026-12-19] release | 1.3.1, one vault's upstream ledger reviewed and fixed
+- **Trigger:** the operator pointed at a co-located vault's upstream ledger (`vault-f`) and asked to review it and fix; no evals today.
+- **Read:** three entries (two bugs, one improvement, all `proposed`), twelve single occurrences, and the hand-delivered report of the same vault that had waited in `.raw/upstream/`. The ledger was read directly, so every page and row was written in redacted form.
+- **Entries:** [[Glossary reads story families as id clashes]] (vault-f/UP-001, closes the hand-delivered report of the same number too): one id grammar in `glossary.py`, the "Plugin issues" section left out for a private ledger. [[BA workers copy commercial terms from a statement of work]] (vault-f/UP-002): the class named in the BA worker rule, `commercial_check.py`. [[Loop state read from roll-ups instead of the planning records]] (vault-f/UP-003): the story and epic pages as the loop's only input in `/adlc`, `mission-control.md`, `wrap-up` and `frontmatter.md`; `records_check.py`.
+- **Occurrences:** [[Single plugin defects from a vault's occurrence table]]: `relink.py` (escaped pipe), `build_index_json.py` (`--help` wrote the index), `tells_check.py` (a title equal to the filename) and the hot-cache template in sentence case, `detect.py` (git-ignored files) and `update.py` (refuses an unexplained shrink, `guards.py`), four BA worker hand-back rules, the BA pass route, tests that never exit, the placeholder hand-back. The emoji half of one row was not reproduced.
+- **Also changed:** the upstream check in `/adlc`, `wrap-up` and `adlc-upstream.md` matches every entry not yet shipped or declined, because a fix can ship from an entry that was never `sent`; `permissions.md` (two allow lines), `wiki-lint` 6c, `references/glossary.md`, the four manifests at 1.3.1, three rows in `upstream-shipped.md`, [[Scripts]].
+- **Checked:** 92 Python tests green across eleven files (glossary 14, records 7, commercial 6, relink 4, guards 8, tells 13, index 4, and the unchanged toolset 15, guard 11, board 6, migrate 4); `detect.py` and `update.py` run end to end on a scratch copy of the demo fixture: a nested ignore file honoured, a run that emptied eleven files refused with exit 3 and the graph untouched, `--allow-shrink` let it through; `glossary.py build` on a scratch copy of the reporting vault's wiki: exit 0, no `id-clash` line, 742 first mentions to link in 136 pages; `records_check.py` read-only on the vault: 2 ledger lines that state what a story waits for; `commercial_check.py` on three of its folders: 5 `fix`, 4 `review`; the redaction check on every touched page and reference.
+- **Not done:** no eval run (the operator's word); the graph guard's thresholds were not tried on a project of the size that showed the loss; nothing committed or pushed; the vault's ledger is untouched, it closes its entries at its next `/adlc` or `wrap-up` after updating the plugin.
 
 ## [2026-11-09] test | 1.3.0 evals on macOS, the graders anchored
 - **Trigger:** the operator asked to pull the release branch and run the evals before the release. `release/1.3.0` was checked out from the remote (there is no `1.30.0` branch).

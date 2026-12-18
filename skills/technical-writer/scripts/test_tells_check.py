@@ -33,6 +33,14 @@ def test_dash_curly_quote_and_title_case_heading():
     assert "title case heading" in cats and "dash" in cats and "curly quotes" in cats
 
 
+def test_title_equal_to_the_filename_is_a_name_not_a_title_case_heading():
+    d = pathlib.Path(tempfile.mkdtemp())
+    p = d / "Stakeholder Register Of Record.md"
+    p.write_text("# Stakeholder Register Of Record\n\n## Roles And Groups Here\n\nText.\n", encoding="utf-8")
+    found = [(f[1], f[3]) for f in tells_check.check_file(p)]
+    assert found == [(3, "title case heading")]
+
+
 def test_closing_summary_and_chatbot_residue():
     cats = _cats("# A\n\nFacts.\n\nIn conclusion, it works. Let me know if you need more.\n", "fix")
     assert "closing summary" in cats and "chatbot residue" in cats
