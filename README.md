@@ -21,7 +21,7 @@ The table lists the parts and what each one does.
 ## Install
 
 ```bash
-claude plugin marketplace add /path/to/adlc
+claude plugin marketplace add https://github.com/kornevdima/adlc
 claude plugin install adlc@adlc-marketplace
 ```
 

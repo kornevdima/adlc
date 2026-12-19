@@ -21,6 +21,12 @@ Append-only. New entries go at the TOP. Never edit past entries.
 
 Entry format: `## [YYYY-MM-DD] operation | Title`
 
+## [2026-12-19] release | 3.0.0 on main
+- **Trigger:** the operator, "i think we can make a release now".
+- **Done:** `main` moved to the head of `v3` (the 1.3.1 to 1.3.3 commits and the ten version 3 commits) and pushed. The install line in `README.md` names the repository address; the marketplace description states version 3 (twelve skills, eight workers) where it still said 20 skills and 16 subagents.
+- **Checked:** 196 tests for the package; the budget script, 39 files and no finding, after seven leftover folders of removed skills (bytecode caches and old eval results, none tracked) were deleted from the working copy; every commit carries this repository's own identity and no co-author trailer.
+- **Not done:** the evals were not run again, the ten cases stand on one run each from the build session; no tag and no GitHub release were made; `govern` has gaps against the skill it replaced (no expiry, no standing list of approvals, `references/governance.md` still in the old form) and no eval case.
+
 ## [2026-12-19] build | version 3, work package 9
 - **Before it:** WP8 committed on `v3` as the ninth commit, on the operator's word.
 - **Built:** ten eval cases for the operator skills on the version 3 fixture, with the suites and fixtures of the removed skills taken out; the nine pages under `wiki/architecture/` rewritten to the plugin as built, with their index and a changelog row; `README.md` and the plugin's `AGENTS.md` for version 3; the manifests and the package at 3.0.0; six rows in `references/upstream-shipped.md`, each saying whether a check or only text holds it; `references/moving-to-v3.md`; moved paths corrected inside 24 reference files.

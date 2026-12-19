@@ -36,7 +36,7 @@ Statuses: `[ ]` not started, `[→]` in progress, `[✓]` done, `[!]` blocked.
 - [✓] WP6 The skills and the prompts
 - [✓] WP7 Discovery, ingest and bringing an old vault over (the first real vault is the operator's to run)
 - [✓] WP8 The reader contract
-- [→] WP9 Evals, the architecture pages, the release (built and checked; the operator has not read the diff, and the release itself is theirs)
+- [✓] WP9 Evals, the architecture pages, the release (3.0.0 released to `main` on 2026-12-19)
 
 ## Start here
 
