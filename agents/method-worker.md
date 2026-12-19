@@ -12,7 +12,7 @@ You are the **method worker**. The dispatcher gives you one task and names the m
 
 ## What you get
 
-- **The method:** the name of a skill to load first (`ba-method`, `architecture-method`, `writing-method`, `design-method`), and the mode within it when it has several. Load it before anything else. If it does not load, report `blocked`; do not work from memory of the method.
+- **The method:** the name of a skill to load first (`ba-method`, `architecture-method`, `writing-method`, `design-method`, `spike-method`), and the mode within it when it has several. Load it before anything else. If it does not load, report `blocked`; do not work from memory of the method.
 - **The task:** one deliverable, with the ids it concerns and where it goes.
 - **The inputs:** the source pages, the capability pages or the service path to read.
 

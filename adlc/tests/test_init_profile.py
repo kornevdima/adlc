@@ -108,6 +108,7 @@ class Profile(VaultCase):
         out = self.ok("profile", "show")
         self.assertIn(f'phase = "design"   (operator, {TODAY})', out)
         self.assertIn("not set: autonomy, risk", out)
+        self.assertIn("design, toolset", out)
         self.assertEqual(self.ok("profile", "show", "phase"), "design\n")
         code, data = self.json("profile", "show", "risk.tier")
         self.assertEqual((code, data), (1, {"path": "risk.tier", "set": False}))

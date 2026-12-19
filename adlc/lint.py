@@ -1,8 +1,8 @@
 """`adlc lint`: the writing check, the check that a page holds no history, and the check that
 a link written as an id resolves.
 
-The first two reuse the checkers the plugin already ships (`tells_check.py`,
-`page_history_check.py`), loaded from their files so there is one copy of each rule.
+The first two reuse the checkers in `adlc/checks/` (`tells_check.py`, `page_history_check.py`),
+which also run on their own as scripts, so there is one copy of each rule.
 """
 import importlib.util
 import os
@@ -14,9 +14,9 @@ from .vault import AdlcError
 
 PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHECKERS = {
-    "writing": os.path.join(PLUGIN, "skills", "technical-writer", "scripts", "tells_check.py"),
-    "history": os.path.join(PLUGIN, "skills", "wiki", "scripts", "page_history_check.py"),
-    "commercial": os.path.join(PLUGIN, "skills", "wiki", "scripts", "commercial_check.py"),
+    "writing": os.path.join(PLUGIN, "adlc", "checks", "tells_check.py"),
+    "history": os.path.join(PLUGIN, "adlc", "checks", "page_history_check.py"),
+    "commercial": os.path.join(PLUGIN, "adlc", "checks", "commercial_check.py"),
 }
 CHECKS = ("writing", "history", "links")  # what runs by default
 ON_REQUEST = ("commercial",)             # only with --only: a product may carry prices of its own

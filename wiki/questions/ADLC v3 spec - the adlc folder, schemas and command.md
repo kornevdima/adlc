@@ -114,6 +114,10 @@ One object. Only `schema` and `project` are required by the schema, so a new vau
 
 **Commands kept for the operator.** An environment under `access` may carry `operator_commands`, a list of the words such a command starts with (`gcloud run deploy`, `git push`). The access hook refuses them for every session and worker. `operator_only` stays as the same thing in words for a person.
 
+**The design system and the toolset.** `design` holds the design system's folder (`system`) and the design tool (`tool`); the delivery workflow runs its two design steps only when it is set. `toolset` holds the project's reader, its code navigation tools and whether it keeps a code graph.
+
+**Folders a session writes itself.** Under `local/`, the hook leaves `work/`, `exports/`, `spikes/` and `reflection/` open to writes. Everything else under `.adlc/` is the command's.
+
 **The stop file.** While `.adlc/local/stop` exists the access hook refuses every tool call except a worker's hand-back. The operator creates it to halt a run and removes it by hand. The hooks also keep two small files of their own under `local/`: `ports.json` and `handbacks.json`.
 
 **Names.** A service, a gate and an environment are named with letters, digits, `-` and `_`, because a field is addressed by a dotted path. A service may also carry `runnable` (whether there is an app to start, which the delivery workflow reads). An environment under `access` may carry `tool`.

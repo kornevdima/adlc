@@ -40,26 +40,31 @@ sources:
 
 ## The plugin's folders
 
+As built in work package 6 of [[ADLC v3 implementation plan]].
+
 ```
 plugin/
 ├── .claude-plugin/plugin.json
 ├── skills/
-│   ├── <operator skills>/SKILL.md          listed in the menu
-│   └── <technical skills>/SKILL.md         user-invocable: false
+│   ├── <12 operator skills>/SKILL.md       listed in the menu
+│   └── <16 technical skills>/SKILL.md      user-invocable: false
 ├── agents/                                 eight worker definitions
 ├── workflows/                              delivery.json, discovery.json, manual.json, research.json
 ├── schemas/                                one JSON Schema per `.adlc` file
-├── hooks/hooks.json                        plus the hook scripts
-├── bin/adlc                                the one command; the rest of bin/ as today
-├── adlc/                                   the Python package behind the command, standard library only, with its tests
+├── hooks/hooks.json                        five entries, each `adlc hook <event>`
+├── bin/adlc                                the one command; the rest of bin/ as before
+├── adlc/                                   the Python package behind the command, with its tests
+│   └── checks/                             the check scripts that also run on their own, with their tests
 ├── references/                             shared method text, loaded by route
-├── templates/                              AGENTS.md, page templates, the ignore file
+├── templates/                              AGENTS.md for a vault, the page templates, the ignore file
 └── evals/
 ```
 
+The 20 skills and 17 worker files of 1.3 are removed. A vault on 1.3 keeps working only on the 1.3.3 release; this branch no longer serves it.
+
 ## Skills a person runs
 
-Twelve entries, each one thing an operator does. Names are proposals.
+Twelve entries, each one thing an operator does. All twelve are built, between 1 KB and 5 KB each: a thin entry that starts a workflow and follows `adlc run next`, or does one task. `help` lists eleven of them plus itself.
 
 | Skill | What the operator gets | Built from (1.3.2) |
 |---|---|---|
@@ -78,7 +83,7 @@ Twelve entries, each one thing an operator does. Names are proposals.
 
 ## Technical skills
 
-Marked `user-invocable: false`: hidden from the menu, loadable by the model, preloadable into a worker. A skill that only offloads a large read or a batch sets `context: fork` and needs no worker.
+Marked `user-invocable: false`: hidden from the menu, loadable by the model, preloadable into a worker. A skill that only offloads a large read or a batch sets `context: fork` and needs no worker. All are built, each under 11 KB. Two were added to the list below: `spike-method`, a time-boxed investigation that ends in a proposed decision, and `worker-rules`, the rules every worker preloads.
 
 | Skill | Loaded by | Built from (1.3.2) |
 |---|---|---|
@@ -175,7 +180,7 @@ The table lists each hook, what it enforces and what it replaces.
 
 ## Prompt sizes
 
-Proposed budgets, checked by a script in the release steps. The first two follow the working repository read in the research.
+Budgets, checked by `python3 adlc/checks/budgets.py` in the release steps and by a test. The script also holds the menu to the twelve operator skills and every other skill to `user-invocable: false`. The first two follow the working repository read in the research.
 
 | File | Budget |
 |---|---|
@@ -186,20 +191,38 @@ Proposed budgets, checked by a script in the release steps. The first two follow
 
 What a prompt may contain: the role, the boundaries, the steps, the report shape. What it may not: a story of an incident, a rule for a toolset the profile does not name, a rule a hook or a check already holds.
 
+## What the tests hold about the prompts
+
+Beside the budgets: every skill and worker a workflow or a worker definition names exists; every `adlc` command a prompt names exists; every file of the plugin a prompt points at exists; no prompt names a skill, worker, file or concept that version 3 removed; a forked skill says `context: fork`.
+
+## What is not done in the prompt layer
+
+- **The method documents still describe 1.3.** 26 files under `references/` (the 16 BA documents and their library, the shift-left document, and others) name the old skill paths, the old folders and the old workers. The new method skills say that their own formats apply where a document differs. The documents need a pass of their own.
+- **The graph scripts still write 1.3 files.** `regenerate.py` rewrites the hot cache, appends to the log and writes a folder index, and several scripts print the old skill names. The `code-graph` skill does not mention those files.
+- **The eval suites are for the removed skills.** They are replaced in work package 9.
+- **`README.md`, the plugin's own `AGENTS.md` and the manifests** still describe 1.3, apart from the paths the moves broke.
+- **The hook files for two other hosts** still print the hot cache.
+- **A spike has no workflow.** `deliver` sends a story with `kind: spike` to the method worker with `spike-method`.
+- **A service's decision records are outside the index,** and `adlc lint` does not check links on a code wiki page. Two services planned at once can take the same decision number.
+- **No page template** for a source page, a design brief, a spike's findings, the PRD or a service's architecture pages; the skills that write them carry the format.
+- **No live run.** The plan asked for a fresh session to run `deliver` for one story in the fixture as far as the commit gate. That needs the plugin installed from this branch, which this session cannot do.
+
 ## Where the 1.3.2 scripts go
+
+As done. The check scripts moved to `adlc/checks/` and still run on their own; `adlc lint`, `adlc footprint` and the access hook load them from there.
 
 | Script (1.3.2) | In version 3 |
 |---|---|
-| `build_snapshot.py` | `adlc footprint` |
+| `build_snapshot.py` | `adlc footprint`, with the script in `adlc/checks/` |
 | `board.py`, `glossary.py`, `build_index_json.py` | `adlc index` (the board and the registers are views of the index; the glossary's id tables come from it) |
 | `records_check.py`, `page_history_check.py` | `adlc lint` and the delta merge |
-| `guard_env.py` | The `PreToolUse` hook, driven by the profile |
-| `toolset.py` | `adlc profile` (the toolset becomes part of the profile) |
-| `tells_check.py`, `upstream_redact_check.py`, `commercial_check.py` | `adlc lint` |
-| `relink.py` | Not needed for ids (links are by id); kept for page renames |
-| `migrate_1_3.py`, `okf_export.py` | Dropped; an export is a later question |
-| `usage_report.py` | `adlc run` reports usage per run |
-| The graph scripts | Stay with the `code-graph` skill |
+| `guard_env.py` | The `PreToolUse` hook, with the script in `adlc/checks/` |
+| `toolset.py` | Removed. The profile has a `toolset` field and a `design` field; nothing reads `toolset` yet |
+| `tells_check.py`, `upstream_redact_check.py`, `commercial_check.py` | `adlc lint` for the first and the third, with all three in `adlc/checks/`; the redaction check is run as a script |
+| `relink.py` | Kept in `adlc/checks/` for page renames; no subcommand calls it |
+| `migrate_1_3.py`, `okf_export.py`, `board.py`, `glossary.py`, `build_index_json.py`, `records_check.py` | Removed |
+| `usage_report.py` | Kept with the `close` skill, as it was; `adlc run` does not report usage |
+| The graph scripts | With the `code-graph` skill, in `skills/code-graph/scripts/` |
 
 ## Other hosts
 

@@ -10,7 +10,7 @@ from .out import Out
 from .vault import AdlcError
 
 FIELDS = ("phase", "autonomy", "risk", "discovery", "services", "access", "workspace", "review",
-          "stop", "records", "models", "facts")
+          "stop", "records", "models", "facts", "design", "toolset")
 READ_ONLY = ("schema", "set_by")
 
 

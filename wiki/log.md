@@ -21,6 +21,15 @@ Append-only. New entries go at the TOP. Never edit past entries.
 
 Entry format: `## [YYYY-MM-DD] operation | Title`
 
+## [2026-12-19] build | version 3, work package 6
+- **Before it:** WP5 committed on `v3` as the sixth commit, on the operator's word.
+- **Built:** twelve operator skills (`init`, `discover`, `deliver`, `assist`, `ask`, `write`, `research`, `close`, `export`, `govern`, `check`, `help`) and sixteen technical skills, five of them forked; `references/` at the plugin root (the method documents moved out of the old wiki skill); `templates/AGENTS.md` for a vault; `adlc/checks/` with the check scripts and `budgets.py`; `references/permissions.md` rewritten. The 20 skills and 17 worker files of 1.3 are removed, with six scripts that version 3 replaces. `hooks/hooks.json` holds only the five `adlc` hooks.
+- **Also built, from gaps found on the way:** a fourth kind of requirement change, `IMPLEMENTED`, for a story that builds a requirement as written; the profile's `design` and `toolset` fields; `exports/`, `spikes/` and `reflection/` under `.adlc/local/` open to writes.
+- **How:** ten technical skills were distilled from the 1.3 files by four subagents working at once, each with a written brief; the operator skills, four technical skills and the rest by the main session.
+- **Checked:** 175 tests for the package; the budget script, 39 files and no finding; the writing check clean on every prompt. Tests hold that nothing a prompt names is missing or was removed.
+- **Not done:** WP6 is uncommitted; no session has loaded a skill; 26 files under `references/` still describe 1.3; the graph scripts still write 1.3 files; the eval suites, `README.md` and the plugin's `AGENTS.md` are for 1.3. The list is in [[ADLC v3 spec - plugin structure, skills, workers and hooks]].
+- **Next session:** WP7, discovery, ingest and bringing an old vault over.
+
 ## [2026-12-19] build | version 3, work package 5
 - **Before it:** WP4 committed on `v3` as the fifth commit, on the operator's word.
 - **Built:** eight worker definitions in `agents/` (`builder`, `tester`, `reviewer`, `verifier`, `deployer`, `census`, `design-reviewer`, `method-worker`), each under 4 KB against a budget of 6 KB; the shared rules as the skill `worker-rules`, hidden from the menu and preloaded by each definition.

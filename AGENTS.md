@@ -51,16 +51,16 @@ Skills handle orchestration; subagents handle isolated work.
 ## Key Conventions
 
 - **Vault root**: the directory containing `wiki/` and `.raw/`
-- **Toolset**: a vault's `AGENTS.md` carries a `Toolset:` block (reader, code navigation, design tools, design-system folder); Obsidian and graphify are defaults, not requirements. Reference: `skills/wiki/references/toolset.md`; script: `skills/wiki/scripts/toolset.py`
+- **Toolset**: a vault's `AGENTS.md` carries a `Toolset:` block (reader, code navigation, design tools, design-system folder); Obsidian and graphify are defaults, not requirements. Reference: `references/toolset.md`; script: `skills/wiki/scripts/toolset.py`
 - **Hot cache**: `wiki/hot.md` (read at session start, updated at session end)
 - **Source documents**: `.raw/` (immutable: agents never modify these)
 - **Generated knowledge**: `wiki/` (agent-owned, links to sources via wikilinks)
 - **Manifest**: `.raw/.manifest.json` tracks ingested sources (delta tracking)
-- **Upstream intake**: reports from vaults that use the plugin arrive in `.raw/upstream/` (hand-delivered; `.raw/` is gitignored in this repo, so a report stays on the machine it was delivered to and is never pushed) or as GitHub issues titled `[upstream]`. When reviewing new proposals, check there, and in the co-located vaults' `wiki/meta/adlc-upstream.md`, not only this repo. File each report as a `wiki/questions/` page with `upstream: [<vault_key>/UP-nnn]`; a release that ships one adds a row to `skills/adlc/references/upstream-shipped.md`. **Redact at filing time** (`skills/wiki/references/adlc-upstream.md` § On the plugin side): a page, log line or shipped row carries no tracker ids, ledger or record page names, line numbers, commit hashes, URLs, concrete source paths, product or feature nouns, or a vault's directory name; a vault is its opaque key only, aliased here when its own key is not opaque. Before committing, run `python3 skills/wiki/scripts/upstream_redact_check.py --names "<the vault's names>" <touched files>` and fix every hit.
+- **Upstream intake**: reports from vaults that use the plugin arrive in `.raw/upstream/` (hand-delivered; `.raw/` is gitignored in this repo, so a report stays on the machine it was delivered to and is never pushed) or as GitHub issues titled `[upstream]`. When reviewing new proposals, check there, and in the co-located vaults' `wiki/meta/adlc-upstream.md`, not only this repo. File each report as a `wiki/questions/` page with `upstream: [<vault_key>/UP-nnn]`; a release that ships one adds a row to `references/upstream-shipped.md`. **Redact at filing time** (`references/adlc-upstream.md` § On the plugin side): a page, log line or shipped row carries no tracker ids, ledger or record page names, line numbers, commit hashes, URLs, concrete source paths, product or feature nouns, or a vault's directory name; a vault is its opaque key only, aliased here when its own key is not opaque. Before committing, run `python3 adlc/checks/upstream_redact_check.py --names "<the vault's names>" <touched files>` and fix every hit.
 
 ## Writing for the operator
 
-Every reply, change report and wiki page a person reads in this repo follows `skills/wiki/references/writing-style.md`, the same method the plugin gives its vaults (`technical-writer` skill, `doc-writer`, the `/adlc` and `wrap-up` reports). In short: lead with the answer; say what changed and where, in plain words, with the id in brackets after the words, never an id alone and never a string of sprint, epic and ticket codes the reader has to translate; every code explained where it first appears; a lead-in before every table; totals as numbers; one line for what is assumed or unverified; no recap of the request and no filler. The operator should understand a report without the board, the ledger or a ticket open.
+Every reply, change report and wiki page a person reads in this repo follows `references/writing-style.md`, the same method the plugin gives its vaults (`technical-writer` skill, `doc-writer`, the `/adlc` and `wrap-up` reports). In short: lead with the answer; say what changed and where, in plain words, with the id in brackets after the words, never an id alone and never a string of sprint, epic and ticket codes the reader has to translate; every code explained where it first appears; a lead-in before every table; totals as numbers; one line for what is assumed or unverified; no recap of the request and no filler. The operator should understand a report without the board, the ledger or a ticket open.
 
 ## Bootstrap
 
@@ -91,10 +91,10 @@ Do NOT read the wiki for general coding questions or things already in this proj
 
 ## MCP (Optional)
 
-If you configure an Obsidian MCP server, an agent can read and write vault notes directly. See `skills/wiki/references/mcp-setup.md`.
+If you configure an Obsidian MCP server, an agent can read and write vault notes directly. See `references/mcp-setup.md`.
 
 ## Reference
 
 - Pattern source: https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f
-- Local copy of the LLM Wiki Pattern spec: [`skills/wiki/references/llm-wiki-pattern-spec.md`](skills/wiki/references/llm-wiki-pattern-spec.md)
+- Local copy of the LLM Wiki Pattern spec: [`references/llm-wiki-pattern-spec.md`](references/llm-wiki-pattern-spec.md)
 - Cross-reference: https://github.com/kepano/obsidian-skills (authoritative Obsidian-specific skills)

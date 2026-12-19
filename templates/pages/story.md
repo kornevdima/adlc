@@ -31,6 +31,10 @@ The system MUST <the requirement as it reads after this story>.
 
 The system MUST <the new requirement>. Take the id from `adlc index next FR`.
 
+### IMPLEMENTED FR-000 in [[<capability page>]]
+
+base: <the hash `adlc index resolve FR-000` prints>
+
 ### REMOVED FR-000 in [[<capability page>]]
 
 base: <the hash `adlc index resolve FR-000` prints>

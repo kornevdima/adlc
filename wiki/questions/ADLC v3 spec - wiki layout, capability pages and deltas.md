@@ -152,9 +152,10 @@ One line per open point: what is needed, who answers.
 
 Delta rules.
 
-- Three kinds: `ADDED`, `MODIFIED`, `REMOVED`, each naming the id and the capability page as a plain link with no alias.
+- Four kinds: `ADDED`, `MODIFIED`, `IMPLEMENTED`, `REMOVED`, each naming the id and the capability page as a plain link with no alias.
+- `IMPLEMENTED` is for a requirement the story builds as the page already states it. It carries `base` and no text, and the merge sets the requirement's status and `since` and leaves its text alone. Without it a requirement written as `specified` at discovery would never become `implemented`.
 - `ADDED` carries the new requirement's title between the id and `in`. `MODIFIED` may carry one, which renames the requirement; without one the title stays.
-- `MODIFIED` and `REMOVED` carry `base` as the first line under the heading: the short hash of the requirement when the delta was written. The hash covers the title, the statement and the scenarios. It leaves out the `status` and `since` lines and blank lines, so a change of status does not move a base. `adlc index resolve <id>` prints it.
+- `MODIFIED`, `IMPLEMENTED` and `REMOVED` carry `base` as the first line under the heading: the short hash of the requirement when the delta was written. The hash covers the title, the statement and the scenarios. It leaves out the `status` and `since` lines and blank lines, so a change of status does not move a base. `adlc index resolve <id>` prints it.
 - `adlc delta check <story>` passes when every base matches the page, every added id is free, and every modified or removed id is on the page the delta names. `--all` checks every open story not yet merged, and notes a requirement that two of them change.
 - `adlc delta merge <story>`, run when the story closes, rewrites the capability page: an added requirement goes at the end of the requirements section, a modified one replaces its section, a removed one is deleted. It writes `status: implemented` and `since: <the story's epic>`, sets `merged: <date>` in the story's frontmatter and rebuilds the index. A second merge of the same story changes nothing.
 - When anything in a story's delta fails the check, the merge stops and writes nothing, not even the changes that were fine. The dispatcher resolves it, keeping the requirement that matches what is built, rewrites the delta on the new base and records the choice on the story.

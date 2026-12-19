@@ -170,7 +170,7 @@ class Templates(unittest.TestCase):
         reqs, problems = pages.requirements(self.read("capability.md").split("\n"))
         self.assertEqual(([r.id for r in reqs], problems), (["FR-000"], []))
         found, problems = pages.changes(self.read("story.md").split("\n"))
-        self.assertEqual(([c.op for c in found], problems), (["MODIFIED", "ADDED", "REMOVED"], []))
+        self.assertEqual(([c.op for c in found], problems), (["MODIFIED", "ADDED", "IMPLEMENTED", "REMOVED"], []))
         self.assertIsNotNone(pages.section(self.read("epic.md").split("\n"), "Gates"))
 
 

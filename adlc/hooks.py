@@ -24,7 +24,7 @@ import sys
 from . import facts, handback, vault, work
 
 PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GUARD = os.path.join(PLUGIN, "skills", "wiki", "scripts", "guard_env.py")
+GUARD = os.path.join(PLUGIN, "adlc", "checks", "guard_env.py")
 EVENTS = ("pre-tool-use", "subagent-start", "subagent-stop", "session-start", "stop")
 WORKERS = tuple(handback.FIELDS)
 STOP_FILE = "stop"
@@ -35,7 +35,8 @@ HANDBACK_TOOL = "SubagentHandback"  # the tool a worker's report goes through; i
 START = r"(?:^|[;&|(\n]\s*)(?:[A-Za-z_]\w*=\S*\s+)*(?:sudo\s+)?"
 RM = re.compile(START + r"(?:xargs\s+(?:-\S+\s+)*)?(?:/\S*/)?rm(?=\s|$)")
 WRITERS = r"(?:rm|rmdir|mv|cp|tee|touch|mkdir|ln|truncate|chmod|chown|install|dd|rsync|sed\s+(?:-\S+\s+)*-i\S*)"
-ADLC_PATH = r"""[^\s;&|<>]*\.adlc(?:/(?!local/work(?:/|\b))[^\s;&|<>"']*|(?=["'\s;&|<>]|$))"""
+OPEN = ("work", "exports", "spikes", "reflection")  # folders under .adlc/local/ a session writes itself
+ADLC_PATH = (r"""[^\s;&|<>]*\.adlc(?:/(?!local/(?:""" + "|".join(OPEN) + r""")(?:/|\b))[^\s;&|<>"']*|(?=["'\s;&|<>]|$))""")
 ADLC_REDIRECT = re.compile(r">{1,2}\s*[\"']?" + ADLC_PATH)
 ADLC_WRITER = re.compile(START + WRITERS + r"\b[^;&|\n]*?[\s\"'=]" + ADLC_PATH)
 _guard = None
@@ -97,10 +98,15 @@ def _reserved(data, command):
     return None
 
 
+def _open(v, path):
+    """Is the path in one of the folders under `.adlc/local/` that are not the command's own."""
+    return any(_inside(os.path.join(v.local, name), path) for name in OPEN)
+
+
 def _may_edit(v, data, worker, path):
     """May a worker that is not the builder write this file: a wiki page, its workspace,
     a file outside the vault, or (the tester) a test file."""
-    if not _inside(v.root, path) or _inside(v.work, path):
+    if not _inside(v.root, path) or _open(v, path):
         return True
     rel = os.path.relpath(os.path.realpath(path), v.root).replace(os.sep, "/")
     if "wiki" in rel.split("/")[:-1]:
@@ -160,7 +166,7 @@ def pre_tool_use(event, v):
                     "`adlc facts add`); the workspace `.adlc/local/work/` is yours to write.")
     if tool in EDIT_TOOLS and path:
         full = path if os.path.isabs(path) else os.path.join(event.get("cwd") or v.root, path)
-        if _inside(v.adlc, full) and not _inside(v.work, full):
+        if _inside(v.adlc, full) and not _open(v, full):
             return ("only the `adlc` command writes under `.adlc/`. Use its subcommands; the workspace "
                     "`.adlc/local/work/` is yours to write.")
         if worker in WORKERS and worker != "builder" and not _may_edit(v, data, worker, full):

@@ -13,7 +13,7 @@ from .out import Out
 from .vault import AdlcError
 
 PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPT = os.path.join(PLUGIN, "skills", "adlc", "scripts", "build_snapshot.py")
+SCRIPT = os.path.join(PLUGIN, "adlc", "checks", "build_snapshot.py")
 ACTIONS = {"snapshot": "snapshot", "check": "footprint", "diff": "diff", "restore": "restore", "clean": "clean"}
 _module = None
 

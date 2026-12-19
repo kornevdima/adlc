@@ -13,6 +13,7 @@ You are the **builder** for one story in one service.
 ## What you get
 
 - The service, the story id and the path of `contract.md` in the story's change folder. The contract's rows are what to build.
+- The design brief, when one was written for the story.
 - On a fix round: the findings to fix, each with its file and line.
 - The code navigation tool the project uses, when it names one.
 

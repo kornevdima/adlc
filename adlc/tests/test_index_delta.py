@@ -195,6 +195,24 @@ class Delta(FixtureCase):
                      "MODIFIED FR-101: no requirement text"):
             self.assertIn(text, problems)
 
+    def test_a_story_that_builds_a_requirement_as_written_marks_it_implemented(self):
+        renew = "wiki/capabilities/Renew a loan.md"
+        base = self.json("index", "resolve", "FR-301")[1]["base"]
+        self.edit(US902, "## Open", f"### IMPLEMENTED FR-301 in [[Renew a loan]]\n\nbase: {base}\n\n## Open")
+        self.edit(US902, "base: e11e86", f"base: {self.json('index', 'resolve', 'FR-101')[1]['base']}")
+        before = self.read(renew)
+        self.ok("delta", "merge", "US-902")
+        after = self.read(renew)
+        self.assertEqual(after, before.replace("- status: specified", "- status: implemented\n- since: EPIC-901"))
+        entry = self.json("index", "resolve", "FR-301")[1]
+        self.assertEqual((entry["status"], entry["since"], entry["base"]), ("implemented", "EPIC-901", base))
+
+    def test_implemented_stops_on_a_moved_base_and_takes_no_text(self):
+        self.edit(US902, "## Open", "### IMPLEMENTED FR-301 in [[Renew a loan]]\n\nbase: aaaaaa\n\nThe system MUST do more.\n\n## Open")
+        problems = "\n".join(self.json("delta", "check", "US-902")[1]["stories"][0]["problems"])
+        self.assertIn("IMPLEMENTED FR-301: the requirement has moved", problems)
+        self.assertIn("IMPLEMENTED FR-301: a requirement built as it is written takes no text", problems)
+
     def test_bad_input(self):
         for argv in (("delta", "check"), ("delta", "check", "US-901", "--all"), ("delta", "merge", "US-999"),
                      ("delta", "merge", "US-900")):

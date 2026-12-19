@@ -10,7 +10,7 @@ import unittest
 from adlc import handback, hooks, vault
 from adlc.tests.helpers import TODAY, FixtureCase, run
 
-GUARD_TESTS = os.path.join(hooks.PLUGIN, "skills", "wiki", "scripts", "test_guard_env.py")
+GUARD_TESTS = os.path.join(hooks.PLUGIN, "adlc", "checks", "test_guard_env.py")
 HOOKS_JSON = os.path.join(hooks.PLUGIN, "hooks", "hooks.json")
 WHO = "the head librarian"
 
@@ -89,11 +89,14 @@ class Access(HookCase):
             self.refused(self.bash(command), "only the `adlc` command writes under `.adlc/`")
         for command in ("adlc profile set phase design", "cat .adlc/profile.json", "ls .adlc/local/runs", "jq .phase .adlc/profile.json",
                         "git add .adlc/profile.json", "echo x > .adlc/local/work/US-901/probe.txt", "mkdir -p .adlc/local/work/US-901/shots",
-                        "cp -R services/desk .adlc/local/work/US-901/", "grep -r adlc .", "adlc run record build --set note=.adlc/x"):
+                        "cp -R services/desk .adlc/local/work/US-901/", "grep -r adlc .",
+                        "pandoc x.md -o .adlc/local/exports/prd.docx", "tee .adlc/local/spikes/SPK-1.log < out", "mkdir -p .adlc/local/reflection", "adlc run record build --set note=.adlc/x"):
             self.assertEqual(self.bash(command)[0], 0, command)
         self.refused(self.tool("Write", file_path=self.path(".adlc/profile.json"), content="{}"), "only the `adlc` command")
         self.refused(self.tool("Edit", file_path=".adlc/local/facts.jsonl"), "only the `adlc` command")
         self.assertEqual(self.tool("Write", file_path=self.path(".adlc/local/work/US-901/notes.md"), content="x")[0], 0)
+        self.assertEqual(self.tool("Write", file_path=self.path(".adlc/local/exports/prd.md"), content="x")[0], 0)
+        self.refused(self.tool("Write", file_path=self.path(".adlc/local/runs/x/state.json"), content="{}"), "only the `adlc` command")
         self.assertEqual(self.tool("Read", file_path=self.path(".adlc/profile.json"))[0], 0)
 
     def test_only_the_builder_writes_app_code(self):

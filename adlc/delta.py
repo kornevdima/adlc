@@ -1,6 +1,6 @@
 """`adlc delta check | merge`: a story's requirement changes against the capability pages.
 
-A delta is checked against the text it was written from: MODIFIED and REMOVED carry `base`,
+A delta is checked against the text it was written from: MODIFIED, REMOVED and IMPLEMENTED carry `base`,
 the short hash of the requirement when the delta was written. A base that no longer matches
 stops the merge, for the dispatcher to keep the requirement that matches what is built.
 """
@@ -82,6 +82,9 @@ class Plan:
                                      "that matches what is built, and rewrite the delta with the new base")
             if c.op == "MODIFIED" and not c.content:
                 self.problems.append(f"{what}: no requirement text")
+            if c.op == "IMPLEMENTED" and c.content:
+                self.problems.append(f"{what}: a requirement built as it is written takes no text; "
+                                     "to change its text, write MODIFIED")
 
     def rows(self):
         return [{"op": c.op, "id": c.id, "capability": c.capability, "base": c.base} for c in self.changes]
@@ -103,6 +106,8 @@ def apply(text, change, epic):
         return "\n".join(lines[:end] + block + tail)
     if change.op == "MODIFIED":
         block = pages.render(change.id, change.title or current.title, change.content, "implemented", epic)
+    elif change.op == "IMPLEMENTED":  # the text stands; only its status and since change
+        block = pages.render(change.id, current.title, current.content, "implemented", epic)
     else:
         block = []
     tail = lines[current.end:]

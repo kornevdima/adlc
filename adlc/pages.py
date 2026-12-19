@@ -11,7 +11,7 @@ ID = re.compile(rf"^{ID_TEXT}$")
 REQ_ID = re.compile(r"^(?:FR|NFR|SR|BR)-\d+$")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 META = re.compile(r"^-\s+(status|since):\s*(.*?)\s*$")
-DELTA = re.compile(rf"^(ADDED|MODIFIED|REMOVED)\s+({ID_TEXT})(?:\s+(.*?))?\s+in\s+\[\[([^\]|#]+)\]\]$")
+DELTA = re.compile(rf"^(ADDED|MODIFIED|REMOVED|IMPLEMENTED)\s+({ID_TEXT})(?:\s+(.*?))?\s+in\s+\[\[([^\]|#]+)\]\]$")
 BASE = re.compile(r"^base:\s*([0-9a-f]+)\s*$")
 FENCE = ("```", "~~~")
 
@@ -235,7 +235,7 @@ def changes(lines):
         stop = heads[n + 1][0] if n + 1 < len(heads) else end
         m = DELTA.match(text)
         if not m:
-            problems.append(f"line {i + 1}: `### {text}` is not `### ADDED|MODIFIED|REMOVED <ID> [<title>] in [[<capability>]]`")
+            problems.append(f"line {i + 1}: `### {text}` is not `### ADDED|MODIFIED|REMOVED|IMPLEMENTED <ID> [<title>] in [[<capability>]]`")
             continue
         op, rid, req_title, capability = m.groups()
         found.append(Change(op, rid, (req_title or "").strip(), capability.strip(), i + 1, lines[i + 1:stop]))

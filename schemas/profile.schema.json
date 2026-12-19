@@ -230,6 +230,44 @@
           }
         }
       }
+    },
+    "design": {
+      "description": "Set when the project has a design system. The delivery workflow runs its design steps only then.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The design system's folder."
+        },
+        "tool": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The design tool the project uses."
+        }
+      }
+    },
+    "toolset": {
+      "description": "The tools the project names: its reader, its code navigation, whether it keeps a code graph.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reader": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code_nav": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "graph": {
+          "type": "boolean"
+        }
+      }
     }
   },
   "$defs": {
