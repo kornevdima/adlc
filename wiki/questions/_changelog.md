@@ -12,6 +12,8 @@ Change history for pages in this folder. Pages show the current state only; hist
 
 | Date | Page | Change |
 |---|---|---|
+| 2026-12-19 | [[Reader work for ADLC v3]] | Filed: nine stories for the reader's own backlog, each with the file it reads and the command to check it against |
+| 2026-12-19 | [[ADLC v3 spec - wiki layout, capability pages and deltas]], [[ADLC v3 spec - the adlc folder, schemas and command]], [[ADLC v3 implementation plan]] | WP8 marked done; the layout specification points at the reader contract in the plugin and at the reader's stories |
 | 2026-12-19 | [[ADLC v3 spec - workflows]], [[ADLC v3 spec - the adlc folder, schemas and command]], [[ADLC v3 spec - wiki layout, capability pages and deltas]], [[ADLC v3 implementation plan]] | WP7 marked done; the discovery workflow's table follows the shipped file with its check gates; the manifest, the inventory of an older vault and the capability checks are specified as built |
 | 2026-12-19 | [[ADLC v3 spec - plugin structure, skills, workers and hooks]], [[ADLC v3 spec - wiki layout, capability pages and deltas]], [[ADLC v3 spec - the adlc folder, schemas and command]], [[ADLC v3 implementation plan]] | WP6 marked done; the structure specification states the folders, the 28 skills and where each script went as built, and lists what is not done in the prompt layer; a fourth kind of requirement change, `IMPLEMENTED`; the profile's `design` and `toolset` fields |
 | 2026-12-19 | [[ADLC v3 spec - plugin structure, skills, workers and hooks]], [[ADLC v3 implementation plan]] | WP5 marked done; the worker section states the eight definitions as built, the shared rules as a preloaded skill and where everything left out of the 1.3 files went |

@@ -35,7 +35,7 @@ Statuses: `[ ]` not started, `[→]` in progress, `[✓]` done, `[!]` blocked.
 - [✓] WP5 The workers
 - [✓] WP6 The skills and the prompts
 - [✓] WP7 Discovery, ingest and bringing an old vault over (the first real vault is the operator's to run)
-- [ ] WP8 The reader contract
+- [✓] WP8 The reader contract
 - [ ] WP9 Evals, the architecture pages, the release
 
 ## Start here
@@ -53,7 +53,7 @@ Statuses: `[ ]` not started, `[→]` in progress, `[✓]` done, `[!]` blocked.
 
 **The state of the repository on 2026-12-19, after the first build session.**
 
-- Branch `v3`. WP0 (1.3.3) and WP1 to WP6 are seven commits on it, not pushed. On top of them, uncommitted: WP7. Check `git status` first. This repository's commits use the address set in its own git config, not the machine's global one.
+- Branch `v3`. WP0 (1.3.3) and WP1 to WP7 are eight commits on it, not pushed. On top of them, uncommitted: WP8. Check `git status` first. This repository's commits use the address set in its own git config, not the machine's global one.
 - The fixture vault for version 3 is `evals/_fixtures/v3-library/`: three capabilities, an open epic with two stories that both change one requirement, a closed and archived epic, two decision records. The tests copy it; do not run commands that write inside the fixture itself.
 - The operator commits. Ask before any commit, and never add a co-author trailer.
 - Run the tests with `python3 -m unittest discover -s adlc/tests -t . < /dev/null`: it covers the package, the check scripts in `adlc/checks/` and the prompts. Run `python3 adlc/checks/budgets.py` for the prompt budgets. `pytest` is not installed on the build machine.
@@ -246,7 +246,7 @@ The operator has not ruled on these. Use the default, and say so.
 
 The packages depend on each other in the order written, with two exceptions: WP0 stands alone, and WP8 can be written any time after WP2. WP1 to WP3 are scripts with tests and can be built and checked without a live vault. WP4 to WP6 need a live session to prove. WP7 needs the operator for its gates.
 
-The first build session finished WP0 to WP7. What is left: WP8, the reader contract, which is a page and a list of stories for the reader's own backlog; and WP9, the evals, the as-built architecture pages, `README.md`, the manifests at 3.0.0 and the release. Between them stands the first run of the plugin in a live session, which no build session has done: install it from this branch, run `init` and `discover` on a copy of a real vault, and `deliver` on one story.
+The first build session finished WP0 to WP8. What is left is WP9: the evals, the as-built architecture pages, `README.md`, the plugin's `AGENTS.md`, the manifests at 3.0.0 and the release. Before the release stands the first run of the plugin in a live session, which no build session has done: install it from this branch, run `init` and `discover` on a copy of a real vault, and `deliver` on one story. The reader's stories on [[Reader work for ADLC v3]] are the operator's to file.
 
 ## What version 3 closes
 
@@ -254,11 +254,12 @@ The reports in [[Upstream ledgers reviewed on 2026-12-19]], through the parts na
 
 ## Not verified
 
-- WP0 to WP7 are built and their tests pass (186 tests for the `adlc` package, 13 for the footprint script, 17 for the writing checker). The command was run by hand in one empty folder and on a copy of the fixture vault. No real vault, no worker and no hook has used it, and no eval was run.
+- WP0 to WP8 are built and their tests pass (192 tests for the `adlc` package, 13 for the footprint script, 17 for the writing checker). The command was run by hand in one empty folder and on a copy of the fixture vault. No real vault, no worker and no hook has used it, and no eval was run.
 - `adlc lint` and `adlc footprint` load the writing checker, the page-history checker, the commercial check and the snapshot script from their files under `skills/`. WP6 moves those skills, and the paths in `adlc/lint.py` and `adlc/footprint.py` move with them.
 - WP3's run engine was walked by tests that stand in for the skills and workers. The workflows name skills and workers that WP5 and WP6 build. WP3 used the defaults of D2, D3, D4 and D6.
 - WP1 used the defaults of D5 (the required fields) and D7 (the fact store), and wrote the readiness rules the specification left open. They are in the folder specification.
 - The specifications are a first draft by the design session. The implementer is expected to find gaps; a gap is fixed in the specification page, with the reason.
+- WP8's contract is the plugin's side only. The reader's code was not read, and no reader has opened a version 3 vault.
 - WP7's discovery walk was done by a test that stands in for the skills, with a small 1.3-layout fixture of three requirements as the older vault. It shows the gates hold. It does not show that the BA method writes good capability pages from a real vault: that is the operator's first run. WP7 used the default of D12.
 - WP6's skills have not been loaded by a session. The plan's check for WP6, a fresh session running `deliver` on the fixture as far as the commit gate, was not done: it needs the plugin installed from this branch. Ten of the technical skills were distilled from the 1.3 files by four subagents and spot-checked, not read line by line.
 - WP5's eight worker definitions have not been dispatched: no live run has used one, and nothing shows yet that a shorter definition holds a worker to its role as well as the long one did. The first delivery run on a real story is that test.

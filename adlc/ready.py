@@ -113,9 +113,26 @@ def epic_line(v, epic, line):
     return v.rel(page)
 
 
+def last(v, epic):
+    """The newest readiness record for an epic, or None."""
+    names = sorted(n for n in os.listdir(v.readiness) if n.endswith(f"-{epic}.json")) if os.path.isdir(v.readiness) else []
+    return (vault.read_json(os.path.join(v.readiness, names[-1])), names[-1]) if names else (None, None)
+
+
 def cmd_ready(v, a):
     if not EPIC.match(a.epic):
         raise AdlcError(f"bad epic id: {a.epic!r}")
+    if a.last:
+        if a.accept or a.services:
+            raise AdlcError("--last only reads the verdict on record")
+        record, name = last(v, a.epic)
+        if record is None:
+            return Out(1, {"epic": a.epic, "found": False}, [f"no readiness verdict on record for {a.epic}"])
+        starts = record["verdict"] == "yes" or (record["verdict"] == "yes-if" and record.get("accepted_by") is not None)
+        lines = [record.get("line") or f"Readiness {record['date']}: {record['verdict']}"]
+        lines += [f"  {'blocks' if g['blocks'] else 'open  '} {g['field']}: {g['why']}" for g in record["gaps"]]
+        lines.append("on record, not computed now: the profile may have changed since")
+        return Out(0, dict(record, found=True, starts=starts, file=v.rel(os.path.join(v.readiness, name))), lines)
     data = profile.load(v)
     services = [s for s in a.services.split(",") if s] if a.services else None
     today = vault.today()
@@ -163,5 +180,6 @@ def register(sub, common):
     p = sub.add_parser("ready", parents=[common], help="write the readiness verdict for an epic: yes, yes-if or no")
     p.add_argument("--epic", required=True)
     p.add_argument("--services", help="the services the epic touches, comma-separated (default: every service)")
+    p.add_argument("--last", action="store_true", help="print the verdict on record; compute and write nothing")
     p.add_argument("--accept", metavar="NAME", help="the person who accepts a yes-if verdict's open gaps")
     p.set_defaults(run=cmd_ready)

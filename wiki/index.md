@@ -285,6 +285,7 @@ Full catalog, including the resolved plugin fixes above: [[questions/_index]].
 - [[ADLC v3 spec - wiki layout, capability pages and deltas]]: the tree, the capability page with requirements as sections, the change folder, the requirement delta and its merge, links by id, what the reader does (status: draft)
 - [[ADLC v3 spec - workflows]]: the workflow format and the four workflows: delivery, discovery, manual, research (status: draft)
 - [[ADLC v3 spec - plugin structure, skills, workers and hooks]]: twelve operator skills, the technical skills, eight workers, the hooks, prompt budgets, where each 1.3.2 script goes (status: draft)
+- [[Reader work for ADLC v3]]: nine stories for the reader's own backlog so that it presents a version 3 vault, each with the file it reads and the command to check it against (status: open)
 - [[Upstream ledgers reviewed on 2026-12-19]]: every open report in two vaults' ledgers against 1.3.2, the four defects with the files to change, the occurrence rows grouped (status: open)
 - [[Research FDE governance and wiki structure]]: 2026-12-19 synthesis: forward-deployed stage models, the agentic life cycle's shared gates, a qualification gate, a grouped wiki tree (status: developing)
 - [[Proposed architecture for project scaffolding and rule enforcement]]: two vaults' ledgers and operator profiles reviewed; a delivery profile at scaffold, stages, a project-local workspace, a readiness gate, checks in place of prose, smaller prompts (status: open, proposed)

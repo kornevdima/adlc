@@ -219,14 +219,14 @@ After a merge removes a requirement, a link to its id from an open page is a `li
 
 ## What the reader does
 
-The operator's reader is changed to present this layout. The plugin's side of the contract is the Markdown formats above and the index file.
+The operator's reader is changed to present this layout. The plugin's side of the contract is written down in `references/reader-contract.md` in the plugin (work package 8 of [[ADLC v3 implementation plan]]): the files, the paths, what each view reads, and how the files are versioned. The reader's own work is on [[Reader work for ADLC v3]], as stories for its backlog. The table below is the short form.
 
 | The reader | From |
 |---|---|
 | Follows a link written as an id to its section | `index.json` |
 | Shows the requirement register, the test register, the bug list | `index.json` |
 | Shows the board | `index.json`, story status |
-| Opens an epic with its stories and every service's records under each | The change paths in the product wiki and the code wikis |
+| Opens an epic with its stories and every service's records under each | `index.json`: each story's `records` and `service_records` |
 | Shows a run's state and the readiness verdict | `local/runs/`, `local/readiness/`, when present on that machine |
 | Marks a fact past its re-check date | `local/facts.jsonl`, when present |
 | Lists capabilities and the plan first, working records one step back | The tree |

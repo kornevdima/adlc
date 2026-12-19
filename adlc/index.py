@@ -56,9 +56,34 @@ def story_pages(v, archived=True):
     return out
 
 
+def service_wikis(v):
+    """{service: vault-relative path of its code wiki}, for the services the profile describes."""
+    try:
+        data = vault.read_json(v.profile)
+    except AdlcError:
+        return {}
+    out = {}
+    for name, svc in (data.get("services") or {}).items() if isinstance(data, dict) else []:
+        if isinstance(svc, dict) and isinstance(svc.get("path"), str):
+            out[name] = os.path.join(svc["path"], "wiki").replace(os.sep, "/")
+    return out
+
+
+def service_records(v, wikis, folder):
+    """{service: [vault-relative paths]}: a story's records in each service's code wiki, under the same change path."""
+    found = {}
+    for name, wiki in sorted(wikis.items()):
+        there = os.path.join(v.root, wiki, folder)
+        files = [f"{wiki}/{folder}/{n}" for n in _md(there)]
+        if files:
+            found[name] = files
+    return found
+
+
 def build(v):
     """(index, problems): everything with an id, read from the pages."""
     ids, problems, caps = {}, [], []
+    wikis = service_wikis(v)
 
     def add(ident, entry):
         if ident in ids:
@@ -106,6 +131,7 @@ def build(v):
                     "title": _name(pages.title(text), story), "status": fm.get("status") or "planned",
                     "epic": epic, "archived": archived, "services": services if isinstance(services, list) else [services],
                     "records": [r for r in RECORDS if os.path.isfile(os.path.join(v.wiki, folder, r))],
+                    "service_records": service_records(v, wikis, folder),
                     "changes": [{"op": c.op, "id": c.id, "capability": c.capability} for c in deltas],
                     "merged": merged})
         if not merged and not archived:
@@ -235,6 +261,37 @@ def cmd_next(v, a):
     return Out(0, {"prefix": a.prefix, "id": ident}, [ident])
 
 
+def cmd_change(v, a):
+    """An epic as one thing: its page, its stories, and each story's records wherever they sit."""
+    index, _ = refresh(v)
+    ids = index["ids"]
+    epic = ids.get(a.epic)
+    if epic is None or epic["kind"] != "epic":
+        raise AdlcError(f"{a.epic} is not an epic in the wiki")
+    stories = []
+    for sid in index["registers"]["stories"] + index["registers"]["bugs"]:
+        entry = ids[sid]
+        if entry.get("epic") != a.epic:
+            continue
+        folder = os.path.dirname(entry["page"])
+        stories.append({"id": sid, "kind": entry["kind"], "title": entry.get("title", ""), "status": entry["status"],
+                        "page": "wiki/" + entry["page"], "merged": entry.get("merged"),
+                        "changes": entry.get("changes", []),
+                        "records": [f"wiki/{folder}/{r}" for r in entry.get("records", [])],
+                        "service_records": entry.get("service_records", {})})
+    data = {"id": a.epic, "title": epic.get("title", ""), "status": epic["status"], "archived": bool(epic.get("archived")),
+            "page": "wiki/" + epic["page"], "stories": stories}
+    lines = [f"{a.epic} {data['title']} ({data['status']}{', archived' if data['archived'] else ''}): {data['page']}"]
+    for s in stories:
+        lines.append(f"  {s['id']} {s['title']} ({s['status']}): {s['page']}")
+        lines += [f"    {r}" for r in s["records"]]
+        for service, files in s["service_records"].items():
+            lines += [f"    {service}: {f}" for f in files]
+    if not stories:
+        lines.append("  no stories")
+    return Out(0, data, lines)
+
+
 def _run_folder(v):
     """The folder of the run a check belongs to: the one `adlc run exec` names, or the one open run."""
     from . import run as runs
@@ -305,6 +362,9 @@ def register(sub, common):
     x = s.add_parser("board", parents=[common], help="the stories of each open epic by status")
     x.add_argument("--all", action="store_true", help="include archived epics")
     x.set_defaults(run=cmd_board)
+    x = s.add_parser("change", parents=[common], help="an epic with its stories and every record of each, in the wiki and in the services' code wikis")
+    x.add_argument("epic")
+    x.set_defaults(run=cmd_change)
     x = s.add_parser("capabilities", parents=[common], help="the capability pages, and the checks on them a discovery run makes")
     x.add_argument("--baseline", action="store_true", help="note the pages that exist as the run starts")
     x.add_argument("--none-new", action="store_true", help="exit 1 when a page was written since the baseline")

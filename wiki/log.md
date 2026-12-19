@@ -21,6 +21,14 @@ Append-only. New entries go at the TOP. Never edit past entries.
 
 Entry format: `## [YYYY-MM-DD] operation | Title`
 
+## [2026-12-19] build | version 3, work package 8
+- **Before it:** WP7 committed on `v3` as the eighth commit, on the operator's word.
+- **Built:** `references/reader-contract.md` in the plugin (the files a reader may read, the paths, what each view reads and the command that prints the same, how the files are versioned, what is not promised); a story's records in each service's code wiki in the index (`service_records`); `adlc index change <epic>`; `adlc ready --epic <id> --last`.
+- **Filed:** [[Reader work for ADLC v3]], nine stories for the reader's own backlog.
+- **Checked:** 192 tests for the package. The new ones answer each of the reader's questions from the command and compare the answer with the file the contract names, and hold that every schema and command the contract names exists.
+- **Not done:** WP8 is uncommitted; nothing was changed in the reader's repository, as the plan says; the reader's code was not read.
+- **Next session:** WP9, and before the release the plugin's first run in a live session.
+
 ## [2026-12-19] build | version 3, work package 7
 - **Before it:** WP6 committed on `v3` as the seventh commit, on the operator's word.
 - **Built:** `adlc sources status|record|rebuild|vault|drop` with the manifest under `.adlc/local/` and its schema; `adlc index capabilities` with three checks; the discovery workflow with an `old_vault` input and eight check gates (sources recorded, no capability page before the approval, the pages match the approved list, the older vault's requirement ids are kept, the backlog fits, the index is clean, links resolve, no commercial terms); the `discover` skill follows it.

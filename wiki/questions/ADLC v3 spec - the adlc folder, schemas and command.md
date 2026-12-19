@@ -217,7 +217,7 @@ A citation is a file with a line range, a wiki page with an optional section, or
   "built": "2026-12-19T09:00:00Z",
   "ids": {
     "FR-101": { "kind": "requirement", "page": "capabilities/Borrow a book.md", "section": "FR-101 Borrow an available book", "title": "Borrow an available book", "status": "implemented", "capability": "Borrow a book", "since": "EPIC-901", "base": "3f9a1c" },
-    "US-901": { "kind": "story", "page": "changes/EPIC-901/US-901/US-901.md", "title": "Let a member hold up to five loans", "epic": "EPIC-901", "status": "in-progress", "services": ["web"], "records": ["contract.md"], "changes": [{ "op": "MODIFIED", "id": "FR-101", "capability": "Borrow a book" }] }
+    "US-901": { "kind": "story", "page": "changes/EPIC-901/US-901/US-901.md", "title": "Let a member hold up to five loans", "epic": "EPIC-901", "status": "in-progress", "services": ["web"], "records": ["contract.md"], "service_records": { "web": ["services/web/wiki/changes/EPIC-901/US-901/review.md"] }, "changes": [{ "op": "MODIFIED", "id": "FR-101", "capability": "Borrow a book" }] }
   },
   "registers": { "requirements": ["FR-101"], "stories": ["US-901"], "bugs": [], "epics": [], "decisions": [], "tests": [] },
   "capabilities": [{ "title": "Borrow a book", "page": "capabilities/Borrow a book.md", "status": "live", "domain": "Lending", "requirements": ["FR-101"] }]
@@ -243,8 +243,8 @@ One command on the path, `adlc`, with subcommands. Each prints plain text for a 
 | `adlc profile set <path> <value> ...` | Set fields by dotted path, several pairs in one call; a value is JSON or a bare word; `--by measured` for a value a script measured; `--unset <path>`. Nothing is written when the result would not fit the schema |
 | `adlc profile validate` | Check the profile against its schema |
 | `adlc profile verify-gates` | Run each gate command once and stamp the ones that exit 0; `--service`, `--gate`, `--timeout` |
-| `adlc ready --epic <id>` | Write the readiness verdict; `--services`, `--accept` |
-| `adlc index build`, `resolve <id>`, `register <name>`, `board`, `next <prefix>`, `status <id> <status>` | Build the index; print where an id lives; print a register or the board; print the next free id; set a story's or an epic's status on its page |
+| `adlc ready --epic <id>` | Write the readiness verdict; `--services`, `--accept`. `--last` prints the verdict on record and computes nothing |
+| `adlc index build`, `resolve <id>`, `register <name>`, `board`, `next <prefix>`, `status <id> <status>` | Build the index; print where an id lives; print a register or the board; print the next free id; set a story's or an epic's status on its page. `change <epic>` prints an epic with its stories and every record of each, and `capabilities` lists the capability pages |
 | `adlc delta check`, `merge` | Check a change's requirement delta against its base; merge it into the capability pages |
 | `adlc run start`, `next`, `record`, `exec`, `gate`, `status`, `resume`, `abort`, `list`, `workflow` | Drive a run's state from a workflow |
 | `adlc handback check --worker <name>` | Check a worker's report: fields, record paths, exit codes |
