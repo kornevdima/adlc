@@ -1,7 +1,7 @@
 ---
 type: meta
 title: "Concepts Index"
-updated: 2026-11-08
+updated: 2026-12-19
 tags:
   - meta
   - index
@@ -78,6 +78,15 @@ Filed 2026-11-08 by the research [[Research How work is organized]].
 - [[Gates as Checkpoints Without Documents]] — criteria in, one decision line out (Source: [[cooper-stage-gate-systems-1990]], [[scrum-guide-2020]])
 - [[Disciplines Bodies of Knowledge and Boundaries]] — bodies of knowledge per input; where analysis ends and architecture begins (Source: search summaries; primaries unreachable)
 
+## Stages, gates and wiki structure (2026-12-19)
+
+- [[Forward-Deployed Engineering Engagement Stages]]: a six-stage common denominator; what each vendor publishes and what it does not (Source: [[openai-what-fde-means]], [[posthog-fde-engagement-lifecycle]], [[umbrex-fde-playbook-lifecycle-and-timeline]])
+- [[Palantir Forward-Deployed Engagement Stages]]: the published financial phases against the commonly quoted delivery sequence; no exit criteria published (Source: [[palantir-10k-fy2020-business-model]])
+- [[Anthropic Deployment Phases and Partner Certification]]: a four-phase rollout for administrators, four certifications, partner tiers; no engagement stages (Source: [[claude-enterprise-administrator-guide]], [[four-role-based-claude-certifications]])
+- [[Agentic SDLC Stages in Published Practice]]: seven models, one spine, two shared human gates, the maturity ladders (Source: [[redhat-agentic-sdlc-core-concepts]], [[gitlab-ai-native-maturity-ladder]])
+- [[Project Qualification Gate for Coding Agents]]: a 13-item checklist assembled from a risk profile and a vendor's agent guidance (Source: [[nist-ai-600-1-generative-ai-profile]], [[aws-well-architected-agentic-ai-lens]])
+- [[Grouped Wiki Tree for Human Readers]]: flat by type against a grouped tree; the feature page as the entry; private records beside shared registers (Source: [[nngroup-flat-vs-deep-hierarchies]])
+- [[Knowledge Management in AI-Enabled SDLCs]]: seven kinds of knowledge by lifetime and writer; the capability and the change as the reader's entry; what it says about the plugin's wiki (Source: [[github-docs-copilot-memory-and-instructions]], [[openspec-concepts]], [[github-gh-aw-repository-knowledge-layout]])
 ---
 
 ## Add new concepts here as they are extracted from sources.

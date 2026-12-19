@@ -23,6 +23,14 @@ Filed answers and the pages behind plugin fixes: each one opened from a question
 
 ## Open
 
+- [[ADLC v3 implementation plan]]: ten work packages from the four defects to the release; where a session with no memory of the design starts (status: open)
+- [[ADLC v3 spec - the adlc folder, schemas and command]]: the plugin's folder in a vault, the committed and local split, JSON examples for the profile, readiness, run, fact and index, the `adlc` subcommands (status: draft)
+- [[ADLC v3 spec - wiki layout, capability pages and deltas]]: the tree, the capability page with requirements as sections, the change folder, the requirement delta and its merge, links by id, what the reader does (status: draft)
+- [[ADLC v3 spec - workflows]]: the workflow format and the four workflows: delivery, discovery, manual, research (status: draft)
+- [[ADLC v3 spec - plugin structure, skills, workers and hooks]]: twelve operator skills, the technical skills, eight workers, the hooks, prompt budgets, where each 1.3.2 script goes (status: draft)
+- [[Upstream ledgers reviewed on 2026-12-19]]: every open report in two vaults' ledgers against 1.3.2, the four defects with the files to change, the occurrence rows grouped (status: open)
+- [[Research FDE governance and wiki structure]]: forward-deployed practice publishes stage names and one pre-start checkpoint but almost no gates; the gates come from the agentic life cycle models and governance frameworks; a grouped tree for the wiki (status: developing)
+- [[Proposed architecture for project scaffolding and rule enforcement]]: two vaults' ledgers and operator profiles reviewed; a delivery profile written at scaffold, stages, a project-local workspace, a readiness gate, checks in place of prose and smaller prompts (status: open, proposed, nothing built)
 - [[Operating model for adlc 1.3.0]] — plan for the release that closes the gaps [[Research How work is organized]] found: PRD, domains, releases, a generated board, epics/ and sprint records, plugin-owned story frontmatter, decision kinds, spike record and routes, acceptance rule, quotes out of tracked pages, artifact pages and drivers, portfolio and joining records (status: open, rulings of 2026-11-08)
 - [[Integrate the wiki toolset into the ADLC workers]] — workers write into a vault they have no toolset for; three reinvention instances measured in one session (status: open)
 - [[Operator profile - learn engagement style from corrections]] — `project-profile` covers the codebase, nothing covers the human running it; business-input vs fully-managed as the axis (status: open — smallest useful version shipped 2026-09-03, see its resolution log)

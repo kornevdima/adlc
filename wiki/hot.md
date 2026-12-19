@@ -22,6 +22,10 @@ Navigation: [[index]] | [[log]]
 
 ## Last updated
 
+**2026-12-19, end of the design session: start at [[ADLC v3 implementation plan]].** Version 3 of the plugin is designed and planned, not built. The architecture is [[Proposed architecture for project scaffolding and rule enforcement]] (eleven rulings by the operator); four `ADLC v3 spec` pages hold the detail; [[Upstream ledgers reviewed on 2026-12-19]] holds the reports it answers. The next session does WP0 (four defects, as 1.3.3) and WP1 (the `adlc` command, the schemas, the `.adlc` folder). Everything from this session is uncommitted on `release/1.3.2`; the operator commits.
+
+**2026-12-19 (later the same day, no release)**. Two co-located vaults' upstream ledgers were reviewed against 1.3.2 and nothing open in them had reached the plugin. The operator asked for the architecture before any fix: [[Proposed architecture for project scaffolding and rule enforcement]] (open, nothing built). Research then checked it against published practice: [[Research FDE governance and wiki structure]]. `.raw/` is gitignored and untracked in this repo; the pattern spec moved to `skills/wiki/references/`. All of it is uncommitted on `release/1.3.2`.
+
 **2026-12-19 (one session, two releases)**. First 1.3.1: a co-located vault's upstream ledger (`vault-f`), three entries and twelve single occurrences, all fixed; committed on branch `release/1.3.1`, not pushed. Then 1.3.2, on branch `release/1.3.2`, uncommitted: wiki work goes through skills, Semble searches the wiki, project rules are files ([[Wiki work through skills, Semble search and rules as files]]). 99 Python tests pass across eleven files. No evals were run, on the operator's word. Detail in the two log entries of this date.
 
 What 1.3.2 changed: `wiki-query` has a `locate` mode and is the one entry point for search; every worker that touches the wiki has the Skill tool and one shared section; the session-start and subagent-start hooks print `toolset.py hint`; `AGENTS.md` carries one plugin-owned section between `adlc:begin wiki` and `adlc:end wiki`; `/project-profile` reviews what exists, writes rules to `.agents/rules/` and configures the tools (`tools` and `rule` modes).
@@ -37,6 +41,7 @@ What 1.3.1 changed is on four pages: [[Glossary reads story families as id clash
 
 ## Active threads
 
+- **Version 3 build:** [[ADLC v3 implementation plan]], ten work packages, none started. Fourteen decisions carry a proposed default; the operator may rule on any of them before the build reaches it.
 - **Release steps left:** the operator reads the 1.3.2 diff; one commit, no co-author trailer; push both branches or merge to main; the vaults update, run `/project-profile tools` at the vault root and per service, add the allow lines `toolset.py allow` lists, and close their upstream entries.
 - **1.3.2 field test:** the first delivery run after the update shows whether a worker calls `wiki-query` and whether a skill load prompts; the open points are on [[Wiki work through skills, Semble search and rules as files]] (Open).
 - **Evals owed for 1.3.1 and 1.3.2:** none run. The case to write first is on [[Loop state read from roll-ups instead of the planning records]] (Open); the backlog is [[Plugin eval suites for claude plugin eval]].

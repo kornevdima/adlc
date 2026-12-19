@@ -21,6 +21,78 @@ Append-only. New entries go at the TOP. Never edit past entries.
 
 Entry format: `## [YYYY-MM-DD] operation | Title`
 
+## [2026-12-19] plan | version 3 implementation plan and specifications
+- **Trigger:** the operator accepted the architecture and asked for a full implementation plan with every page the next session needs, since the wiki held less than the design session knew.
+- **Filed:** [[ADLC v3 implementation plan]] (ten work packages, fourteen decisions with a proposed default, the state of the repository); four specification pages (the plugin's folder with its schemas and command; the wiki layout with capability pages and deltas; workflows; the plugin's structure with skills, workers and hooks); [[Upstream ledgers reviewed on 2026-12-19]] (the review's detail, until now only in the local raw folder).
+- **Next session:** read the plan's "Start here"; WP0 (four defects on the current version) and WP1 (the command, the schemas, the folder).
+- **Not done:** nothing built; nothing committed. This session's changes are uncommitted on `release/1.3.2`.
+
+## [2026-12-19] ruling | what of the plugin's folder is committed
+- **Ruled by the operator:** only the `.adlc/` settings that affect the plugin for the team are committed; an operator's own work is not. Recorded as ruling 11.
+- **Changed:** part 3 of [[Proposed architecture for project scaffolding and rule enforcement]]: the profile and the project's workflow edits are committed; runs, readiness verdicts, facts, the index, the manifest, exports, spike logs, reflection files and the workspace sit under `local/`, ignored. Decisions the team needs (a gate's verdict, a readiness verdict) are written on the epic's page.
+- **Left open by it:** where the operator profile lives, and the ingest manifest for a second operator.
+
+## [2026-12-19] research | the host's documentation and a workflow format, read on GitHub
+- **Trigger:** the operator: when a website cannot be read, look for the material on GitHub.
+- **Read:** a mirror of the Claude Code documentation on GitHub (the hooks, skills and subagents pages the helper agent could not fetch in full); the spec toolkit's workflow authoring page, schema, execution model, state locations and gate steps.
+- **Found:** a hook on a subagent's stop can refuse the stop with a reason, and a hook can enforce criteria when a task is marked complete; a skill can run in a forked subagent context; a skill marked not user-invocable is the documented form for background knowledge. The workflow format has typed inputs, step types with control flow, gates with a rejection rule, checkpointed resumable runs and a folder per run.
+- **Changed:** [[claude-code-plugin-components-and-skill-visibility]] and [[spec-kit-workflows-overview]] extended; the architecture page's parts 3, 4, 5 and 6 updated.
+
+## [2026-12-19] ruling | a plugin-owned folder, workflows as data, workers and skills reorganised
+- **Ruled by the operator:** the plugin owns a `.adlc/` folder with JSON for the profile, the workflows and the rest, and `.raw/` holds inputs only; a few workflows with branches; the BA pass drafts the capability list and the operator approves it; workers and skills are reorganised, with technical skills kept out of the operator's menu; pages stay Markdown for content and metadata comes from `.adlc/` data, rendered by the reader. Recorded as rulings 6 to 10.
+- **Checked for it:** how the spec tool merges two changes on one requirement (a merge conflict resolved in favour of what is built); the 17 workers sorted by the reason each exists (seven roles with a constraint or an independent review, six method personas, six context or batch workers; about nine definitions after); the plugin's 20 skills; what two vaults' raw folders hold beside inputs (exports, spike logs, reflection files, the manifest); the host's documented fields for skill visibility, preloaded skills, hooks and plugin paths.
+- **Filed:** [[spec-kit-workflows-overview]], [[claude-code-plugin-components-and-skill-visibility]]; [[openspec-concepts]] gained the merge rule; the architecture page now has nine parts.
+- **Not done:** nothing built; no schema written; no plan.
+
+## [2026-12-19] ruling | version 3 is designed clean
+- **Ruled by the operator:** this work is version 3 of the plugin. Existing vaults and the reader do not constrain it; they are brought over by re-running ingestion. The architecture is agreed first and planned after.
+- **Changed:** [[Proposed architecture for project scaffolding and rule enforcement]] rewritten as the target architecture: five rulings, eight principles, seven parts (qualification, the knowledge model, the pipeline, enforcement, prompts, the workspace, what is asked of a reader), ten open architecture questions. The migration paths, the vault measurements and the order of work are gone from the page; the measurements stay in the two log entries below.
+- **Not done:** nothing built, nothing committed; no plan.
+
+## [2026-12-19] ruling | the reader follows the layout
+- **Ruled by the operator:** the reader is a tool for the plugin and does not dictate the format; where the layout needs something the reader lacks, the reader is changed. Recorded as ruling 4 on [[Proposed architecture for project scaffolding and rule enforcement]].
+- **Changed:** part 8 lists five things the layout asks of a reader (an id resolved to its section, registers computed as views, a change opened as one thing, an entry per reader, a fact's age shown). The plain-Markdown rule stays, so a vault with another reader keeps generated register files.
+
+## [2026-12-19] ruling | knowledge management: three choices decided
+- **Ruled by the operator:** a requirement becomes a section of its capability page with the register generated; a story's records move into its epic's folder; learned facts carry a citation and a re-check date and only the dispatcher writes them. Recorded on [[Proposed architecture for project scaffolding and rule enforcement]] under Decided.
+- **Measured for it:** in one vault 168 requirement files with 2,812 inbound links, grouped by epic and not by capability; 1,159 record files across seven service code wikis, 35 of 289 work items with records in two or more services. The reader resolves a link to a section (from its tests). Four plugin scripts and about 20 worker and skill files depend on the current folders.
+- **Read for it:** the spec tool's delta format and its advice for an existing project; the platform's format for a prepared memory.
+- **Open:** who names the capabilities; where records live; full migration or freeze per vault; the re-check period.
+
+## [2026-12-19] research | knowledge management in AI-enabled SDLCs, from GitHub
+- **Trigger:** the operator: research knowledge management from GitHub's documentation and working setups, not from generated guides.
+- **Read (primary):** GitHub's documentation on agent memory, its background consolidation, custom instructions and spaces; the concepts of a spec tool with about 77,000 stars; the tree, the instruction file, one decision record and the memory pattern of GitHub's own agentic-workflows repository; the folder shape of one large project's enhancement proposals.
+- **Found:** knowledge is separated by kind and lifetime, not by document type: a short routed instruction file, capability pages that hold their requirements, a folder per change archived whole, numbered decision records with a part for people and a part for agents, and learned facts with a citation, a check at use and an expiry.
+- **Filed:** [[Knowledge Management in AI-Enabled SDLCs]], [[github-docs-copilot-memory-and-instructions]], [[openspec-concepts]], [[github-gh-aw-repository-knowledge-layout]]; part 8 of [[Proposed architecture for project scaffolding and rule enforcement]] rewritten.
+- **Not done:** two tools already in the wiki were not re-read; no layout was tested with the wiki reader.
+
+## [2026-12-19] update | the architecture proposal rewritten from the research
+- **Trigger:** the operator: read the rest of the certification book, then update the proposal.
+- **Read:** the book's preface, the summary section of all 21 chapters and its exam map (not the full text); the plugin's folder map; the top level of two vaults' wikis (30 and 43 entries; in one, 170 requirement pages beside one feature page).
+- **Changed:** [[Proposed architecture for project scaffolding and rule enforcement]] rewritten: principles with a source each, a delivery profile of eleven fields, two published axes in place of three invented stages, a readiness verdict (yes, yes if, no), checks ordered by a grading ladder, and three new parts (workers and sequencing, the wiki tree, the research skill). [[cca-professional-practitioner-guide]] gained the book's design doctrine.
+- **Not done:** nothing built; seven decisions wait for the operator; the draft wiki tree is unchecked against the folder map.
+
+## [2026-12-19] research | GitHub pass on certification and course material
+- **Trigger:** the operator, after the web research: the vendors' course and certification material is on GitHub, and the web pass spent its budget on vendor pages and found no stage model.
+- **Found:** a community book for the professional architect certification with a five-phase life cycle, a discovery exit, a feasibility verdict, guardrails defined as controls outside the model and hooks as enforcement; one community method with a sign-off per stage; a sibling skills collection that promotes mechanical rules to checks. Nothing on the xAI accreditation's content.
+- **Filed:** [[cca-professional-practitioner-guide]], [[github-fde-and-agentic-sdlc-repositories]]; [[Research FDE governance and wiki structure]] updated (a new findings section, three implications revised, two contradictions).
+- **About the skill:** `autoresearch` searches the web only, with three fetched pages per question. It has no step for GitHub repositories, and its workers trusted a search excerpt that a later read refuted. Both are plugin findings to take up in the architecture review.
+
+## [2026-12-19] autoresearch | FDE governance and wiki structure
+- Questions: 8 total (7 planned and one follow-up pass), 8 answered, 0 blocked
+- Sources found: 23 | Pages created: 30 (23 sources, 6 concepts, 1 entity), plus the synthesis; the session's page budget of 30 is reached
+- Synthesis: [[Research FDE governance and wiki structure]]
+- Key finding: forward-deployed practice publishes stage names and one pre-start checkpoint (a "Week 0" that settles access, success and exit criteria) but almost no gates; the shared gates come from the agentic life cycle models (intent or spec approval, review before merge) and the readiness items from governance frameworks.
+- Corrected in the pass: a search excerpt promising seven stages with exit conditions was refuted when the two pages were read; two concept pages were updated.
+- Feeds: [[Proposed architecture for project scaffolding and rule enforcement]], parts 1, 2 and 4, and the wiki tree decision. `index.json` was not regenerated.
+
+## [2026-12-19] review | two vaults' upstream ledgers, an architecture proposal, the raw folder ignored
+- **Trigger:** the operator asked for the open upstream reports of two co-located vaults to be checked against the plugin, then for the architecture to be defined before any fix.
+- **Found:** in one vault 9 open entries and about 40 open rows, in the other 2 entries and 7 rows; none had reached the plugin. Seven rules shipped as prompt text were broken again in later runs. The second vault's ledger uses a key another vault holds; it is aliased `vault-g` here.
+- **Filed:** [[Proposed architecture for project scaffolding and rule enforcement]] (status open, nothing built). Intake records are in the local `.raw/upstream/`.
+- **Changed:** `.raw/` is gitignored and its files are no longer tracked (they stay on disk; the processed pages are in `wiki/sources/`). The pattern spec moved to `skills/wiki/references/llm-wiki-pattern-spec.md` with its five links.
+- **Not done:** no fix, no commit; no vault ledger was edited.
+
 ## [2026-12-19] release | 1.3.2, wiki work through skills, Semble search, rules as files
 - **Trigger:** the operator's review of 1.3.1: agents lose links because they grep; Semble and Serena are installed and never configured; `/project-profile` should review, write rules and configure tools. Three rulings in the session; record on [[Wiki work through skills, Semble search and rules as files]].
 - **Before it:** 1.3.1 committed on branch `release/1.3.1`, not pushed. This work is on `release/1.3.2`, uncommitted.

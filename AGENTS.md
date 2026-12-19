@@ -56,7 +56,7 @@ Skills handle orchestration; subagents handle isolated work.
 - **Source documents**: `.raw/` (immutable: agents never modify these)
 - **Generated knowledge**: `wiki/` (agent-owned, links to sources via wikilinks)
 - **Manifest**: `.raw/.manifest.json` tracks ingested sources (delta tracking)
-- **Upstream intake**: reports from vaults that use the plugin arrive in `.raw/upstream/` (hand-delivered; the folder is gitignored apart from its README, so a report stays on the machine it was delivered to and is never pushed) or as GitHub issues titled `[upstream]`. When reviewing new proposals, check there, and in the co-located vaults' `wiki/meta/adlc-upstream.md`, not only this repo. File each report as a `wiki/questions/` page with `upstream: [<vault_key>/UP-nnn]`; a release that ships one adds a row to `skills/adlc/references/upstream-shipped.md`. **Redact at filing time** (`skills/wiki/references/adlc-upstream.md` § On the plugin side): a page, log line or shipped row carries no tracker ids, ledger or record page names, line numbers, commit hashes, URLs, concrete source paths, product or feature nouns, or a vault's directory name; a vault is its opaque key only, aliased here when its own key is not opaque. Before committing, run `python3 skills/wiki/scripts/upstream_redact_check.py --names "<the vault's names>" <touched files>` and fix every hit.
+- **Upstream intake**: reports from vaults that use the plugin arrive in `.raw/upstream/` (hand-delivered; `.raw/` is gitignored in this repo, so a report stays on the machine it was delivered to and is never pushed) or as GitHub issues titled `[upstream]`. When reviewing new proposals, check there, and in the co-located vaults' `wiki/meta/adlc-upstream.md`, not only this repo. File each report as a `wiki/questions/` page with `upstream: [<vault_key>/UP-nnn]`; a release that ships one adds a row to `skills/adlc/references/upstream-shipped.md`. **Redact at filing time** (`skills/wiki/references/adlc-upstream.md` § On the plugin side): a page, log line or shipped row carries no tracker ids, ledger or record page names, line numbers, commit hashes, URLs, concrete source paths, product or feature nouns, or a vault's directory name; a vault is its opaque key only, aliased here when its own key is not opaque. Before committing, run `python3 skills/wiki/scripts/upstream_redact_check.py --names "<the vault's names>" <touched files>` and fix every hit.
 
 ## Writing for the operator
 
@@ -96,5 +96,5 @@ If you configure an Obsidian MCP server, an agent can read and write vault notes
 ## Reference
 
 - Pattern source: https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f
-- Local copy of the LLM Wiki Pattern spec: [`.raw/llm-wiki-pattern-spec.md`](.raw/llm-wiki-pattern-spec.md)
+- Local copy of the LLM Wiki Pattern spec: [`skills/wiki/references/llm-wiki-pattern-spec.md`](skills/wiki/references/llm-wiki-pattern-spec.md)
 - Cross-reference: https://github.com/kepano/obsidian-skills (authoritative Obsidian-specific skills)

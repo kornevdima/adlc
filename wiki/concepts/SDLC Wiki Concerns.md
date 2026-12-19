@@ -27,7 +27,7 @@ Three findings from the research drove the decision:
 2. **Each role has canonical artifact types**, but those artifacts coexist with engineering ADRs, business decisions, etc. They are additive, not competitive. (Source: [[sdlc-team-documentation-research]].)
 3. **Spotify Backstage's "docs-like-code" pattern** (one component = one repo = one doc site, with metadata in YAML) is the modern reference. claude-mem's vault-co-located-with-repo design already fits this. The natural extension is letting one vault host multiple role-specific document classes side by side.
 
-The 6-mode Karpathy pattern (preserved at `.raw/llm-wiki-pattern-spec.md`) was role-agnostic. SDLC roles need a different axis.
+The 6-mode Karpathy pattern (preserved at `skills/wiki/references/llm-wiki-pattern-spec.md`) was role-agnostic. SDLC roles need a different axis.
 
 ## The "concerns" pattern
 

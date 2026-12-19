@@ -1,7 +1,7 @@
 ---
 type: meta
 title: "Entities Index"
-updated: 2026-10-22
+updated: 2026-12-19
 tags:
   - meta
   - index
@@ -37,6 +37,7 @@ All entity pages — people, organizations, products, and tools.
 
 - [[Factory]] — AI dev-tools company; missions system for multi-day autonomous delivery runs; agents called droids
 - [[StandardAgents]] — stealth startup building a domain-specific-agent ecosystem
+- [[SpaceX Super Intelligence Partner Network]]: partner network launched 2026-10-22; names a Forward Deployed Engineer accreditation whose phases are not public
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 type: meta
 title: "Sources Index"
-updated: 2026-11-08
+updated: 2026-12-19
 tags:
   - meta
   - index
@@ -98,6 +98,36 @@ All source pages — summaries of ingested documents, transcripts, articles, and
 - [[kiro-specs-docs]] — fetched 2026-11-08 | Kiro (AWS) | specs
 - [[bmad-method-docs]] — fetched 2026-11-08 | BMad Code organization | the method docs home
 - [[aws-ai-dlc-phases-and-stages]] — fetched 2026-11-08 | AWS Labs | AI-DLC phases and stages
+## Forward-deployed engineering, governance and wiki structure (2026-12-19)
+
+- [[anthropic-forward-deployed-engineer-posting]]: removed 2026-06-18 | Anthropic (mirror) | forward-deployed engineer role, no stages
+- [[aws-well-architected-agentic-ai-lens]]: 2026-06-10 | AWS | agentic AI lens: scope, least privilege, tiered oversight, audit
+- [[claude-enterprise-administrator-guide]]: fetched 2026-12-19 | Anthropic | four-phase enterprise rollout for administrators
+- [[four-role-based-claude-certifications]]: 2026-07-23 | Anthropic | four role-based certifications and partner tiers
+- [[gitlab-ai-native-maturity-ladder]]: fetched 2026-12-19 | GitLab | six-step maturity ladder with a condition per step
+- [[howtoai-grok-partner-network]]: fetched 2026-12-19 | secondary explainer | what the partner network publishes and what it does not
+- [[insight-partners-how-four-companies-run-fde-motions]]: 2026-07-27 | Insight Partners | panel recap, no stage model
+- [[microsoft-ai-led-sdlc-azure-github]]: 2026-02-05 | one Microsoft author | a demonstration, not an official method
+- [[multi-agent-memory-architecture-perspective-2026]]: 2026 | arXiv position paper (abstract) | private and shared memory layers
+- [[nist-ai-600-1-generative-ai-profile]]: 2024-07 | NIST | generative AI profile: go or no-go, inventory, oversight roles, stop criteria
+- [[nngroup-flat-vs-deep-hierarchies]]: 2013-11-10 | Nielsen Norman Group | flat against deep hierarchies
+- [[openai-what-fde-means]]: 2026-10-22 | OpenAI | an order of work without named stages
+- [[owasp-top-10-agentic-applications-announcement]]: 2025-12-09 | OWASP | the ten agentic risks, no mitigations read
+- [[palantir-10k-fy2020-business-model]]: fiscal 2020 | Palantir | annual report: Acquire, Expand, Scale as a financial classification
+- [[palantir-aip-bootcamp-flyer-2024]]: 2024 | Palantir | bootcamp flyer: one to five days, three parts
+- [[posthog-fde-engagement-lifecycle]]: fetched 2026-12-19 | PostHog handbook | five named stages with a trigger each
+- [[pragmatic-engineer-forward-deployed-engineers]]: 2025-08-12 | The Pragmatic Engineer | the forward-deployed engineer role and its origin
+- [[redhat-agentic-sdlc-core-concepts]]: 2026-07-27 | Red Hat | plan, build, verify, ship; intent approval and final review
+- [[spacexsi-partner-network-announcement]]: 2026-10-22 | SpaceX Super Intelligence | partner network launch naming an FDE accreditation
+- [[spacexsi-transformation-partner-program]]: fetched 2026-12-19 | SpaceX Super Intelligence | partner path and tiers
+- [[umbrex-fde-playbook-lifecycle-and-timeline]]: fetched 2026-12-19 | Umbrex | five-part timeline; Week 0 settles access, success and exit criteria
+- [[wiki-tree-structure-search-pass]]: 2026-12-19 | search summaries only | Diataxis, arc42, requirement hierarchies
+- [[zenml-openai-fde-interview-summary]]: 2025 | secondhand summary | evals, pilot length and adoption gates in one engagement
+- [[cca-professional-practitioner-guide]]: 2026-12 | community author, from Anthropic's documentation | the professional architect certification: life cycle, feasibility verdict, guardrails outside the model, hooks as enforcement
+- [[github-fde-and-agentic-sdlc-repositories]]: 2026-12-19 | GitHub search pass | a seven-stage method with sign-offs, a twelve-factor statement, forward-deployed courses- [[github-docs-copilot-memory-and-instructions]]: 2026-12 | GitHub Docs | agent memory: two types, citations checked at use, expiry, one writer; instructions at three levels
+- [[openspec-concepts]]: 2026-12 | OpenSpec maintainers | specs by capability as the source of truth, a folder per change, deltas merged at archive
+- [[github-gh-aw-repository-knowledge-layout]]: 2026-12-19 | GitHub (github/gh-aw) | a short routed instruction file, numbered two-part decision records, three memory stores by lifetime- [[spec-kit-workflows-overview]]: 2026-12 | GitHub (github/spec-kit) | workflows as data: steps, control flow, review gates, resumable runs
+- [[claude-code-plugin-components-and-skill-visibility]]: 2026-12-19 | Anthropic documentation, read by a helper agent | skill visibility fields, plugin subagent fields, hook events, plugin paths
 ---
 
 ## Add new sources here after each ingest.

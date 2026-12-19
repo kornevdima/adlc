@@ -26,7 +26,7 @@ related:
 
 # Wiki Index
 
-Last updated: 2026-11-08 | Total pages: 186 | Source pages: 71
+Last updated: 2026-12-19 | Total pages: 253 | Source pages: 101
 
 Navigation: [[overview]] | [[log]] | [[hot]] | [[maintenance-triggers]] | [[architecture/_index|Architecture]]
 
@@ -34,6 +34,7 @@ Navigation: [[overview]] | [[log]] | [[hot]] | [[maintenance-triggers]] | [[arch
 
 ## Open tasks
 
+- [[ADLC v3 implementation plan]]: version 3 of the plugin, ten work packages; start with WP0 and WP1 (status: open)
 - [[Operating model for adlc 1.3.0]] — the 1.3.0 plan from the operating-model research: fifteen items in seven blocks (product layer, work layer, decision kinds, spikes and routes, approvals, quotes, gates and drivers, portfolio and growth), one release, EGM moves to 1.4.0 (built as 1.3.0 on 2026-11-08; status: delivered)
 - [[Integrate the wiki toolset into the ADLC workers]] — workers write into a vault they have no toolset for; three reinvention instances measured in one session (status: open)
 - [[Operator profile - learn engagement style from corrections]] — `project-profile` covers the codebase, nothing covers the human running it; business-input vs fully-managed as the axis (status: open — smallest useful version shipped 2026-09-03, see its resolution log)
@@ -83,6 +84,13 @@ How the plugin is built, as-built at 1.1.0. Full catalog: [[architecture/_index]
 
 ## Concepts
 
+- [[Knowledge Management in AI-Enabled SDLCs]]: seven kinds of knowledge by lifetime and writer; the capability and the change as the reader's entry; what it says about the plugin's wiki (Source: [[github-docs-copilot-memory-and-instructions]], [[openspec-concepts]], [[github-gh-aw-repository-knowledge-layout]])
+- [[Forward-Deployed Engineering Engagement Stages]]: a six-stage common denominator; what each vendor publishes and what it does not (Source: [[openai-what-fde-means]], [[posthog-fde-engagement-lifecycle]], [[umbrex-fde-playbook-lifecycle-and-timeline]])
+- [[Palantir Forward-Deployed Engagement Stages]]: the published financial phases against the commonly quoted delivery sequence; no exit criteria published (Source: [[palantir-10k-fy2020-business-model]])
+- [[Anthropic Deployment Phases and Partner Certification]]: a four-phase rollout for administrators, four certifications, partner tiers; no engagement stages (Source: [[claude-enterprise-administrator-guide]], [[four-role-based-claude-certifications]])
+- [[Agentic SDLC Stages in Published Practice]]: seven models, one spine, two shared human gates, the maturity ladders (Source: [[redhat-agentic-sdlc-core-concepts]], [[gitlab-ai-native-maturity-ladder]])
+- [[Project Qualification Gate for Coding Agents]]: a 13-item checklist assembled from a risk profile and a vendor's agent guidance (Source: [[nist-ai-600-1-generative-ai-profile]], [[aws-well-architected-agentic-ai-lens]])
+- [[Grouped Wiki Tree for Human Readers]]: flat by type against a grouped tree; the feature page as the entry; private records beside shared registers (Source: [[nngroup-flat-vs-deep-hierarchies]])
 - [[Context Engineering for Coding Agents]] — discipline of curating optimal tokens for LLM coding agents; hybrid upfront-plus-JIT model (status: developing)
 - [[AGENTS.md]] — cross-vendor convention for in-repo agent context; 60K+ projects, Linux Foundation steward (status: current)
 - [[Repo Map]] — Aider's tree-sitter + PageRank pattern for compressed structural codebase summaries (status: current)
@@ -138,6 +146,7 @@ How the plugin is built, as-built at 1.1.0. Full catalog: [[architecture/_index]
 
 ## Entities
 
+- [[SpaceX Super Intelligence Partner Network]]: partner network launched 2026-10-22; names a Forward Deployed Engineer accreditation whose phases are not public
 - [[ETH Zurich AGENTbench Team]] — Gloaguen, Mündler, Müller, Raychev, Vechev; only rigorous empirical evaluation of AGENTS.md (status: current)
 - [[Aider]] — open-source AI pair-programmer; originator of tree-sitter + PageRank repo-map (status: current)
 - [[Andrej Karpathy]] — AI researcher, creator of the LLM Wiki pattern, former Tesla AI director (status: developing)
@@ -163,6 +172,36 @@ How the plugin is built, as-built at 1.1.0. Full catalog: [[architecture/_index]
 
 ## Sources
 
+- [[spec-kit-workflows-overview]]: 2026-12 | GitHub (github/spec-kit) | workflows as data: steps, control flow, review gates, resumable runs
+- [[claude-code-plugin-components-and-skill-visibility]]: 2026-12-19 | Anthropic documentation, read by a helper agent | skill visibility fields, plugin subagent fields, hook events, plugin paths
+- [[github-docs-copilot-memory-and-instructions]]: 2026-12 | GitHub Docs | agent memory: two types, citations checked at use, expiry, one writer; instructions at three levels
+- [[openspec-concepts]]: 2026-12 | OpenSpec maintainers | specs by capability as the source of truth, a folder per change, deltas merged at archive
+- [[github-gh-aw-repository-knowledge-layout]]: 2026-12-19 | GitHub (github/gh-aw) | a short routed instruction file, numbered two-part decision records, three memory stores by lifetime
+- [[cca-professional-practitioner-guide]]: 2026-12 | community author, from Anthropic's documentation | the professional architect certification: life cycle, feasibility verdict, guardrails outside the model, hooks as enforcement
+- [[github-fde-and-agentic-sdlc-repositories]]: 2026-12-19 | GitHub search pass | a seven-stage method with sign-offs, a twelve-factor statement, forward-deployed courses
+- [[anthropic-forward-deployed-engineer-posting]]: removed 2026-06-18 | Anthropic (mirror) | forward-deployed engineer role, no stages
+- [[aws-well-architected-agentic-ai-lens]]: 2026-06-10 | AWS | agentic AI lens: scope, least privilege, tiered oversight, audit
+- [[claude-enterprise-administrator-guide]]: fetched 2026-12-19 | Anthropic | four-phase enterprise rollout for administrators
+- [[four-role-based-claude-certifications]]: 2026-07-23 | Anthropic | four role-based certifications and partner tiers
+- [[gitlab-ai-native-maturity-ladder]]: fetched 2026-12-19 | GitLab | six-step maturity ladder with a condition per step
+- [[howtoai-grok-partner-network]]: fetched 2026-12-19 | secondary explainer | what the partner network publishes and what it does not
+- [[insight-partners-how-four-companies-run-fde-motions]]: 2026-07-27 | Insight Partners | panel recap, no stage model
+- [[microsoft-ai-led-sdlc-azure-github]]: 2026-02-05 | one Microsoft author | a demonstration, not an official method
+- [[multi-agent-memory-architecture-perspective-2026]]: 2026 | arXiv position paper (abstract) | private and shared memory layers
+- [[nist-ai-600-1-generative-ai-profile]]: 2024-07 | NIST | generative AI profile: go or no-go, inventory, oversight roles, stop criteria
+- [[nngroup-flat-vs-deep-hierarchies]]: 2013-11-10 | Nielsen Norman Group | flat against deep hierarchies
+- [[openai-what-fde-means]]: 2026-10-22 | OpenAI | an order of work without named stages
+- [[owasp-top-10-agentic-applications-announcement]]: 2025-12-09 | OWASP | the ten agentic risks, no mitigations read
+- [[palantir-10k-fy2020-business-model]]: fiscal 2020 | Palantir | annual report: Acquire, Expand, Scale as a financial classification
+- [[palantir-aip-bootcamp-flyer-2024]]: 2024 | Palantir | bootcamp flyer: one to five days, three parts
+- [[posthog-fde-engagement-lifecycle]]: fetched 2026-12-19 | PostHog handbook | five named stages with a trigger each
+- [[pragmatic-engineer-forward-deployed-engineers]]: 2025-08-12 | The Pragmatic Engineer | the forward-deployed engineer role and its origin
+- [[redhat-agentic-sdlc-core-concepts]]: 2026-07-27 | Red Hat | plan, build, verify, ship; intent approval and final review
+- [[spacexsi-partner-network-announcement]]: 2026-10-22 | SpaceX Super Intelligence | partner network launch naming an FDE accreditation
+- [[spacexsi-transformation-partner-program]]: fetched 2026-12-19 | SpaceX Super Intelligence | partner path and tiers
+- [[umbrex-fde-playbook-lifecycle-and-timeline]]: fetched 2026-12-19 | Umbrex | five-part timeline; Week 0 settles access, success and exit criteria
+- [[wiki-tree-structure-search-pass]]: 2026-12-19 | search summaries only | Diataxis, arc42, requirement hierarchies
+- [[zenml-openai-fde-interview-summary]]: 2025 | secondhand summary | evals, pilot length and adoption gates in one engagement
 - [[agents-md-spec]] — 2025-08 | Agentic AI Foundation | the official AGENTS.md spec
 - [[evaluating-agents-md-eth]] — 2026-02-12 | Gloaguen et al., ETH Zurich | the only rigorous empirical evaluation
 - [[aider-repo-map]] — 2023-10-22 | Paul Gauthier (Aider) | canonical reference for tree-sitter repo-map
@@ -241,6 +280,14 @@ How the plugin is built, as-built at 1.1.0. Full catalog: [[architecture/_index]
 
 Full catalog, including the resolved plugin fixes above: [[questions/_index]].
 
+- [[ADLC v3 implementation plan]]: ten work packages from the four defects to the release; where a session with no memory of the design starts (status: open)
+- [[ADLC v3 spec - the adlc folder, schemas and command]]: the plugin's folder in a vault, the committed and local split, JSON examples for the profile, readiness, run, fact and index, the `adlc` subcommands (status: draft)
+- [[ADLC v3 spec - wiki layout, capability pages and deltas]]: the tree, the capability page with requirements as sections, the change folder, the requirement delta and its merge, links by id, what the reader does (status: draft)
+- [[ADLC v3 spec - workflows]]: the workflow format and the four workflows: delivery, discovery, manual, research (status: draft)
+- [[ADLC v3 spec - plugin structure, skills, workers and hooks]]: twelve operator skills, the technical skills, eight workers, the hooks, prompt budgets, where each 1.3.2 script goes (status: draft)
+- [[Upstream ledgers reviewed on 2026-12-19]]: every open report in two vaults' ledgers against 1.3.2, the four defects with the files to change, the occurrence rows grouped (status: open)
+- [[Research FDE governance and wiki structure]]: 2026-12-19 synthesis: forward-deployed stage models, the agentic life cycle's shared gates, a qualification gate, a grouped wiki tree (status: developing)
+- [[Proposed architecture for project scaffolding and rule enforcement]]: two vaults' ledgers and operator profiles reviewed; a delivery profile at scaffold, stages, a project-local workspace, a readiness gate, checks in place of prose, smaller prompts (status: open, proposed)
 - [[Research Pre-computed Context for Coding Agents]] — 2026-05-09 synthesis: what to pre-compute for coding agents (status: developing)
 - [[Research Feedback-Driven Project Profile]] — 2026-05-09 synthesis: how engineer feedback should update AGENTS.md (status: developing)
 - [[How does the LLM Wiki pattern work]] — how the pattern works and why it outperforms RAG at human scale (status: developing)

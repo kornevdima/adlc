@@ -12,6 +12,18 @@ Change history for pages in this folder. Pages show the current state only; hist
 
 | Date | Page | Change |
 |---|---|---|
+| 2026-12-19 | [[ADLC v3 implementation plan]], the four `ADLC v3 spec` pages, [[Upstream ledgers reviewed on 2026-12-19]] | Filed so the next session can build version 3 from the wiki alone; the architecture page now points at them |
+| 2026-12-19 | [[Proposed architecture for project scaffolding and rule enforcement]] | Ruling 11: only the settings that affect the plugin for the team are committed; the `.adlc` folder split into committed settings and a local folder; verdicts the team needs are written on wiki pages |
+| 2026-12-19 | [[Proposed architecture for project scaffolding and rule enforcement]] | From GitHub reads: a run is checkpointed and resumable with a folder per run; the hand-back check becomes a hook on the worker's stop; the six context and batch workers become skills that fork; the workflow schema question narrowed |
+| 2026-12-19 | [[Proposed architecture for project scaffolding and rule enforcement]] | Rulings 6 to 10 recorded; parts added for the `.adlc` folder, workflows as data, the worker assessment and the plugin's own structure; the delta's merge rule written in; open questions reduced and renewed |
+| 2026-12-19 | [[Proposed architecture for project scaffolding and rule enforcement]] | Fifth ruling: version 3 is designed clean, vaults are re-ingested. Page rewritten as the target architecture in seven parts; migration paths, vault measurements and the order of work removed; ten open architecture questions |
+| 2026-12-19 | [[Proposed architecture for project scaffolding and rule enforcement]] | Fourth ruling: the reader does not dictate the format; part 8 lists what the layout asks of a reader |
+| 2026-12-19 | [[Proposed architecture for project scaffolding and rule enforcement]] | The operator ruled on the three choices of part 8; a Decided section and the measurements of what each ruling means in the two vaults added |
+| 2026-12-19 | [[Proposed architecture for project scaffolding and rule enforcement]] | Part 8 rewritten as knowledge management: seven kinds of knowledge, capability pages that hold their requirements, a folder per epic for its records, facts with a citation and a re-check date |
+| 2026-12-19 | [[Proposed architecture for project scaffolding and rule enforcement]] | Rewritten after the research: the three invented stages replaced by two published axes; the profile gained seven fields; the readiness gate returns a written verdict; parts added for workers and sequencing, the wiki tree and the research skill |
+| 2026-12-19 | [[Research FDE governance and wiki structure]] | A GitHub pass added two sources: the certification's life cycle and enforcement doctrine; three implications and two contradictions revised |
+| 2026-12-19 | [[Research FDE governance and wiki structure]] | Filed by autoresearch: eight questions, 23 sources |
+| 2026-12-19 | [[Proposed architecture for project scaffolding and rule enforcement]] | Filed from the review of two vaults' upstream ledgers and operator profiles; proposed, nothing built |
 | 2026-12-19 | [[Wiki work through skills, Semble search and rules as files]] | Filed from the operator's three rulings and resolved in 1.3.2 |
 | 2026-12-19 | [[Integrate the wiki toolset into the ADLC workers]] | The mechanism for workers' wiki access is the Skill tool since 1.3.2; one line added under Remaining |
 | 2026-12-19 | [[Single plugin defects from a vault's occurrence table]] | Filed from the occurrence table of a co-located vault's ledger and resolved; shipped in 1.3.1 |
