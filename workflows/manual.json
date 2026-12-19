@@ -1,0 +1,65 @@
+{
+  "schema": "adlc.workflow/1",
+  "id": "manual",
+  "version": "1.0.0",
+  "description": "A story built by hand, with the wiki as context and record.",
+  "applies": {
+    "phase": [
+      "design",
+      "handoff",
+      "monitoring",
+      "iteration"
+    ],
+    "autonomy": [
+      "assisted"
+    ]
+  },
+  "readiness": "warn",
+  "inputs": {
+    "epic": {
+      "type": "string",
+      "required": true
+    },
+    "story": {
+      "type": "string",
+      "required": true
+    }
+  },
+  "steps": [
+    {
+      "id": "context",
+      "type": "skill",
+      "skill": "assist",
+      "description": "A short brief: what the wiki knows, the acceptance, the constraints."
+    },
+    {
+      "id": "work",
+      "type": "gate",
+      "who": "operator",
+      "options": [
+        "done",
+        "dropped"
+      ],
+      "on_reject": "abort",
+      "description": "The person says the work is done."
+    },
+    {
+      "id": "record",
+      "type": "skill",
+      "skill": "assist",
+      "description": "Update the story page and write the requirement changes from what was built."
+    },
+    {
+      "id": "delta-merge",
+      "type": "script",
+      "run": "adlc delta merge {{inputs.story}}",
+      "description": "Merge the requirement changes into the capability pages."
+    },
+    {
+      "id": "close",
+      "type": "script",
+      "run": "adlc index status {{inputs.story}} done",
+      "description": "Mark the story done."
+    }
+  ]
+}

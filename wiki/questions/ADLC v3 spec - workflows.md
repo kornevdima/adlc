@@ -24,7 +24,7 @@ sources:
 
 # ADLC v3 spec - workflows
 
-**What this page is.** The draft specification of a workflow as data and of the four workflows the plugin ships. It turns part 4 of [[Proposed architecture for project scaffolding and rule enforcement]] into something a session can build. The format follows one spec tool's workflow format, reduced to what the plugin needs (Source: [[spec-kit-workflows-overview]]).
+**What this page is.** The specification of a workflow as data and of the four workflows the plugin ships. The four files (`workflows/`), the condition evaluator (`adlc/expr.py`) and the run engine (`adlc run`, in `adlc/run.py`) are built: work package 3 of [[ADLC v3 implementation plan]]. The skills and workers the steps name are not built yet, so no run has been driven by a live session. It turns part 4 of [[Proposed architecture for project scaffolding and rule enforcement]] into something a session can build. The format follows one spec tool's workflow format, reduced to what the plugin needs (Source: [[spec-kit-workflows-overview]]).
 
 ## Rules that are decided
 
@@ -56,17 +56,31 @@ sources:
 
 | Type | What runs | Fields |
 |---|---|---|
-| `skill` | The dispatcher loads a skill and does the work in the main context | `skill` |
+| `skill` | The dispatcher loads a skill and does the work in the main context | `skill`, `fork` |
 | `worker` | The dispatcher dispatches a worker and waits for its report | `worker`, `packet` (what to pass) |
 | `script` | A command, usually `adlc ...`; a non-zero exit fails the step | `run` |
-| `gate` | A decision by a person or a check | `who` (`operator` or `check`), `options`, `on_reject` (`abort`, `retry`, or a step id to return to), `check` (the command, when `who` is `check`) |
-| `fan-out` | The same steps once per item, for independent items | `over` (for example `story.services`), `steps` |
+| `gate` | A decision by a person or a check | `who`, `options`, `on_reject`, `max_rounds`, `check`, `verdict_from`, `operator_if` |
+| `fan-out` | The same steps once per item, for independent items | `over` (for example `story.services`), `as`, `steps` |
 
-**Conditions.** `if` is an expression over three objects: `profile` (the delivery profile), `story` (the story's frontmatter) and `steps` (earlier steps' recorded results). The first version supports `==`, `!=`, `in`, `and`, `or`, `not` and literals. A step whose condition is false is recorded as skipped with the condition as the reason.
+**Conditions.** `if` is an expression over `profile` (the delivery profile), `story` (the story's frontmatter), `inputs` (the run's inputs), `steps` (what earlier steps recorded) and, inside a fan-out, the item. It supports `==`, `!=`, `in`, `not in`, `and`, `or`, `not`, brackets and literals. A path that leads nowhere is null, and null is false. A step whose condition is false is recorded as skipped with the condition as the reason, and a skip is not decided again when the run is resumed.
 
-**Produces.** A step that names files is not complete until they exist. This is what the hand-back hook checks for a worker step.
+**Templates.** `{{inputs.story}}`, `{{profile.review.contract}}`, `{{service.name}}` and `{{run.id}}` are filled in a command, a gate's `who` and a `produces` name. A template with no value stops the step: a command with a hole in it does not run.
 
-**Loops.** There is no loop step. A fix round is the gate's `on_reject` returning to an earlier step id, with a `max_rounds` on the gate; after the last round the run stops for the operator.
+**Produces.** A step that names files is not complete until they exist, and `adlc run record` refuses it until then. A name without a folder is a file in the story's change folder. In a fan-out over services it is the same change path in that service's code wiki, `<service path>/wiki/changes/<epic>/<story>/`. A name with a folder is relative to `wiki/`.
+
+**A gate.** The first of its `options` passes; any other is a rejection.
+
+- `who` is `operator`, `check`, or a template that the profile resolves to one of them. `operator_if` is a condition that makes the gate the operator's whatever `who` says: the commit gate uses it for a story whose risk is high.
+- An operator's gate pauses the run until `adlc run gate <step> <option> --by "<name>"`. The verdict, the name and the date are recorded in the run and written into the epic page's `Gates` section.
+- A gate decided by a check has `check`, a command whose exit code is the verdict, or `verdict_from`, a path to a value an earlier step recorded (the review gate reads `steps.review.verdict`). A person cannot record the verdict of such a gate. A gate written as `who: check` with neither is refused when the workflow is loaded.
+- A gate whose `who` the profile resolves to `check` and that has no check of its own passes with the note that the gates before it stand. This is the commit gate above the delegated level (decision D4).
+- `on_reject` is `stop` (the default: the run fails at the gate and can be resumed), `abort` (the run ends), `retry` (back to the step before the gate) or the id of an earlier step beside the gate.
+
+**Loops.** There is no loop step. A fix round is the gate's `on_reject` returning to an earlier step, with `max_rounds` on the gate. A rejection in the last round fails the run at the gate; one more round is the operator's call, `adlc run resume --by "<name>"`, and the grant is logged.
+
+**A fan-out.** `over` is a list of names, or an object whose keys are the names. The items are fixed when the fan-out is reached. Each item has its own lane through the inner steps, and `adlc run next` lists one waiting step per lane, so the dispatcher can run the lanes in parallel. A step in a lane is named `build[<item>]`; `build[2]` names the second item's. `as` names the item in conditions and templates (`item` by default); `as: service` also brings that service's fields from the profile, so `service.layers` and `service.path` work. Inside a lane, `steps.review` is that lane's own review. Outside it, each field is the list of the lanes' values, which is why the reconcile step asks `true in steps.review.plan_impact`. A fan-out inside a fan-out is not supported.
+
+**Readiness.** A workflow says what a start does with the readiness verdict: `require` (the default when the workflow has an epic input), `warn` or `none`. The verdict is computed from the profile at the start, not read from an old file; a `yes-if` needs the accepted record that `adlc ready --accept` writes (decision D6).
 
 ## The four workflows
 
@@ -78,26 +92,30 @@ One story from contract to commit. It carries the current loop's stages, with it
 
 | Step | Type | Condition | Leaves behind |
 |---|---|---|---|
-| `open` | script | | The story marked in progress in the run |
+| `open` | script | | The story's status set to in progress on its page |
 | `census` | worker (census) | `story.scope == 'unmeasured'` | `census.md` |
 | `contract` | skill | | `contract.md`, the requirement delta on the story page |
-| `delta-check` | gate (check) | | `adlc delta check` passes |
-| `contract-gate` | gate | who: `profile.review.contract` | The verdict on the epic page |
+| `delta-check` | gate (check) | | `adlc delta check` passes; a failure returns to `contract`, at most 3 rounds |
+| `contract-gate` | gate | who: `profile.review.contract` | The verdict on the epic page; a rejection returns to `contract` |
 | `design-brief` | skill (fork) | `story.ui and profile.design` | `design-brief.md` |
-| `build` | worker (builder), fan-out over `story.services` | | The code; exit codes in the report |
-| `snapshot` | script | | A snapshot ref per service |
-| `test` | worker (tester) | `'e2e' in service.layers` | Specs; exit codes |
-| `footprint` | gate (check) | | `adlc footprint check` passes |
-| `review` | worker (reviewer) | | `review.md` with a verdict; on reject, back to `build`, at most 3 rounds |
-| `design-review` | worker (design review) | `story.ui and profile.design` | The design review section of `review.md` |
-| `cheap-gates` | gate (check) | | Lint, typecheck and unit exit 0 for every touched service |
-| `verify` | worker (verifier) | `service.runnable` | `verification.md`; on fail, the run stops and a defect story is filed |
-| `reverify` | script, then gate (check) | | The workers' evidence commands re-run; one mutation shown to bite |
-| `commit-gate` | gate | who: `profile.review.commit` | The verdict |
-| `commit` | script | | The commit with the story's id |
+| `services` | fan-out over `story.services` | | The nine steps below, once per service |
+| `build` | worker (builder) | | The code |
+| `snapshot` | script | | A snapshot ref for the service |
+| `test` | worker (tester) | `'e2e' in service.layers` | Specs |
+| `footprint` | gate (check) | `'e2e' in service.layers` | `adlc footprint check` passes; a failure stops the run for a ruling |
+| `review` | worker (reviewer) | | `review.md`, and the recorded `verdict` |
+| `review-gate` | gate (check, from `steps.review.verdict`) | | On `changes-requested`, back to `build`, at most 3 rounds |
+| `design-review` | worker (design reviewer) | `story.ui and profile.design` | The design review |
+| `cheap-gates` | gate (check) | | Lint, typecheck and unit exit 0, for the ones the service has |
+| `verify` | worker (verifier) | `service.runnable` | `verification.md` |
+| `reverify` | fan-out over `story.services`, one gate (check) `all-gates` | | Every gate command of the service run again by the engine, whatever the workers reported |
+| `commit-gate` | gate | who: `profile.review.commit`; the operator's when `story.risk == 'high'` | The verdict |
+| `commit` | skill | | The commit with the story's id, made by the dispatcher |
 | `delta-merge` | script | | The capability pages updated |
-| `close` | script | | The story done, the index rebuilt |
-| `reconcile` | skill | `steps.review.plan_impact == true` | Changes to the remaining stories |
+| `close` | script | | The story's status set to done |
+| `reconcile` | worker (method worker) | `true in steps.review.plan_impact` | Changes to the remaining stories |
+
+Not in the workflow yet: showing that one mutation bites at `reverify`. The engine re-runs the gate commands; the mutation is still the dispatcher's act and has no check.
 
 Branches that used to be rulings in a run and are now conditions: a service with no end-to-end layer skips `test`; a service with no runnable app skips `verify` and `reverify` stands in; a story with no user interface skips both design steps; a story on settled scope skips `census`.
 
@@ -147,14 +165,42 @@ Source rule for `answer`: GitHub first (official documentation repositories, too
 ## What the dispatcher does
 
 1. `adlc ready` for the epic; stop on `no`.
-2. `adlc run start` with the workflow chosen from the profile.
-3. Loop: `adlc run next` returns the next step. Run it by its type. `adlc run record` stores the result.
-4. At a gate with `who: operator`, stop and ask one question, outcome first. Record the verdict with a name and a date, in the run and on the epic page.
-5. On a failed step, follow `on_reject` or stop with the run paused.
-6. `adlc run status` answers "where are we" at any time; the dispatcher never answers it from memory.
+2. `adlc run start --epic <id> --story <id>`. The workflow is chosen from the profile's phase and autonomy; `--workflow` names another, and the run records who chose.
+3. Loop on what `adlc run next` returns. Each waiting step says what to do with it:
+   - a skill or a worker step: do it, then `adlc run record <step>`, with `--set name=value` for what later steps read (the review's `verdict`) or `--status failed --why "..."`;
+   - a script step or a gate decided by a command: `adlc run exec <step>`. The engine runs the command and records the exit code; the dispatcher cannot record either by hand;
+   - the operator's gate: ask one question, outcome first, then `adlc run gate <step> <option> --by "<name>"`.
+4. A failed step or a stopping gate fails the run where it stands. `adlc run resume` runs the failed step again once the cause is fixed.
+5. `adlc run status` answers "where are we" at any time, from the run's folder alone; the dispatcher never answers it from memory.
+
+Every command that moves a run prints where the run is and what it waits for next. `adlc run list` shows every run, `adlc run abort --by "<name>"` ends one, and `adlc run workflow [<id>]` prints a workflow as this project runs it.
+
+## A project's edits
+
+A project changes a shipped workflow with a file of edits, `.adlc/workflows/<id>.json`, committed with the profile.
+
+```json
+{
+  "schema": "adlc.workflow-override/1",
+  "id": "delivery",
+  "base": "1.0.0",
+  "why": "one service, no design system",
+  "changes": [
+    { "op": "remove", "step": "design-brief" },
+    { "op": "set", "step": "review-gate", "fields": { "max_rounds": 2 } },
+    { "op": "insert", "after": "contract", "new": { "id": "glossary", "type": "skill", "skill": "page-dialect" } }
+  ]
+}
+```
+
+- Three operations: `remove` a step, `set` fields on a step (a null removes the field), `insert` a new step `after` or `before` another. A step inside a fan-out is named by its id like any other.
+- `base` is the shipped version the edits were written for. When the plugin ships another version the start stops, so the edits are read against the new workflow before they apply.
+- The result is checked like a shipped workflow, so an edit cannot remove the step a gate returns to or leave a check gate without its check.
+- A run keeps the workflow it started with; an edit applies to the next run.
 
 ## Not decided here
 
 - The default of `profile.review.contract` and `profile.review.commit` per autonomy level. Proposed: `operator` for the contract at the delegated level and `check` above it; `check` for the commit unless the story's risk is high.
-- Whether `manual` and `research` need run state at all, or only a log line.
+- Whether `manual` and `research` need run state at all, or only a log line. Built with run state, like the other two.
 - The expression language is the smallest that covers the tables above; anything more waits for a need.
+- `discovery` and `research` name steps as the tables say, with one difference: ingest is one step whose skill handles its own batch, since the list of new sources is not in the run.

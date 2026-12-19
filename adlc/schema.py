@@ -12,7 +12,7 @@ import os
 import re
 
 SCHEMA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "schemas")
-NAMES = ("profile", "readiness", "run", "fact", "index", "workflow")
+NAMES = ("profile", "readiness", "run", "fact", "index", "workflow", "workflow-override")
 
 KNOWN = {
     "$schema", "$id", "$defs", "$ref", "title", "description", "type", "enum", "const", "required",

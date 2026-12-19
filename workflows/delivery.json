@@ -1,0 +1,242 @@
+{
+  "schema": "adlc.workflow/1",
+  "id": "delivery",
+  "version": "1.0.0",
+  "description": "One story from contract to commit.",
+  "applies": {
+    "phase": [
+      "design",
+      "handoff",
+      "iteration"
+    ],
+    "autonomy": [
+      "delegated",
+      "rewired",
+      "orchestrated"
+    ]
+  },
+  "readiness": "require",
+  "inputs": {
+    "epic": {
+      "type": "string",
+      "required": true
+    },
+    "story": {
+      "type": "string",
+      "required": true
+    }
+  },
+  "steps": [
+    {
+      "id": "open",
+      "type": "script",
+      "run": "adlc index status {{inputs.story}} in-progress",
+      "description": "Mark the story in progress."
+    },
+    {
+      "id": "census",
+      "type": "worker",
+      "worker": "census",
+      "if": "story.scope == 'unmeasured'",
+      "produces": [
+        "census.md"
+      ],
+      "description": "Measure the story's real scope against the code before the contract is written."
+    },
+    {
+      "id": "contract",
+      "type": "skill",
+      "skill": "contract",
+      "produces": [
+        "contract.md"
+      ],
+      "description": "Write the contract and the requirement changes on the story page."
+    },
+    {
+      "id": "delta-check",
+      "type": "gate",
+      "who": "check",
+      "options": [
+        "pass",
+        "fail"
+      ],
+      "check": "adlc delta check {{inputs.story}}",
+      "on_reject": "contract",
+      "max_rounds": 3,
+      "description": "The story's requirement changes fit the capability pages."
+    },
+    {
+      "id": "contract-gate",
+      "type": "gate",
+      "who": "{{profile.review.contract}}",
+      "options": [
+        "approve",
+        "reject"
+      ],
+      "on_reject": "contract",
+      "max_rounds": 3,
+      "description": "The contract is approved before anything is built."
+    },
+    {
+      "id": "design-brief",
+      "type": "skill",
+      "skill": "design-method",
+      "fork": true,
+      "if": "story.ui and profile.design",
+      "produces": [
+        "design-brief.md"
+      ],
+      "description": "A design brief from the design system."
+    },
+    {
+      "id": "services",
+      "type": "fan-out",
+      "over": "story.services",
+      "as": "service",
+      "description": "Build, test, review and verify in each service the story touches.",
+      "steps": [
+        {
+          "id": "build",
+          "type": "worker",
+          "worker": "builder",
+          "description": "Build the contract's rows in this service."
+        },
+        {
+          "id": "snapshot",
+          "type": "script",
+          "run": "adlc footprint snapshot --service {{service.name}} --story {{inputs.story}}",
+          "description": "Record the builder's working tree."
+        },
+        {
+          "id": "test",
+          "type": "worker",
+          "worker": "tester",
+          "if": "'e2e' in service.layers",
+          "description": "Write the end-to-end specs from the contract."
+        },
+        {
+          "id": "footprint",
+          "type": "gate",
+          "who": "check",
+          "options": [
+            "pass",
+            "fail"
+          ],
+          "if": "'e2e' in service.layers",
+          "check": "adlc footprint check --service {{service.name}} --story {{inputs.story}}",
+          "description": "Only test files changed since the builder's snapshot. A failure stops the run for a ruling."
+        },
+        {
+          "id": "review",
+          "type": "worker",
+          "worker": "reviewer",
+          "produces": [
+            "review.md"
+          ],
+          "description": "Review the diff. Record the verdict with --set verdict=approved or verdict=changes-requested, and plan_impact=true when the remaining stories must change."
+        },
+        {
+          "id": "review-gate",
+          "type": "gate",
+          "who": "check",
+          "options": [
+            "approved",
+            "changes-requested"
+          ],
+          "verdict_from": "steps.review.verdict",
+          "on_reject": "build",
+          "max_rounds": 3,
+          "description": "A rejected review returns to the build, at most three rounds."
+        },
+        {
+          "id": "design-review",
+          "type": "worker",
+          "worker": "design-reviewer",
+          "if": "story.ui and profile.design",
+          "description": "Judge the built interface against the design system."
+        },
+        {
+          "id": "cheap-gates",
+          "type": "gate",
+          "who": "check",
+          "options": [
+            "pass",
+            "fail"
+          ],
+          "check": "adlc profile verify-gates --service {{service.name}} --gate lint --gate typecheck --gate unit --skip-missing",
+          "description": "Lint, typecheck and unit exit 0 before the verifier runs."
+        },
+        {
+          "id": "verify",
+          "type": "worker",
+          "worker": "verifier",
+          "if": "service.runnable",
+          "produces": [
+            "verification.md"
+          ],
+          "description": "Judge the running system against the contract's scenarios."
+        }
+      ]
+    },
+    {
+      "id": "reverify",
+      "type": "fan-out",
+      "over": "story.services",
+      "as": "service",
+      "description": "Run every gate command of each touched service again, whatever the workers reported.",
+      "steps": [
+        {
+          "id": "all-gates",
+          "type": "gate",
+          "who": "check",
+          "options": [
+            "pass",
+            "fail"
+          ],
+          "check": "adlc profile verify-gates --service {{service.name}}",
+          "description": "Every gate command of the service exits 0."
+        }
+      ]
+    },
+    {
+      "id": "commit-gate",
+      "type": "gate",
+      "who": "{{profile.review.commit}}",
+      "operator_if": "story.risk == 'high'",
+      "options": [
+        "approve",
+        "reject"
+      ],
+      "on_reject": "stop",
+      "description": "The review before the commit."
+    },
+    {
+      "id": "commit",
+      "type": "skill",
+      "skill": "deliver",
+      "description": "Commit the story's changes in each touched service with the story's id in the message. The dispatcher commits, never a worker."
+    },
+    {
+      "id": "delta-merge",
+      "type": "script",
+      "run": "adlc delta merge {{inputs.story}}",
+      "description": "Merge the requirement changes into the capability pages."
+    },
+    {
+      "id": "close",
+      "type": "script",
+      "run": "adlc index status {{inputs.story}} done",
+      "description": "Mark the story done."
+    },
+    {
+      "id": "reconcile",
+      "type": "worker",
+      "worker": "method-worker",
+      "packet": [
+        "reconcile"
+      ],
+      "if": "true in steps.review.plan_impact",
+      "description": "Propose changes to the remaining stories from what this one showed."
+    }
+  ]
+}

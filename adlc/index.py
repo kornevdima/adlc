@@ -235,6 +235,22 @@ def cmd_next(v, a):
     return Out(0, {"prefix": a.prefix, "id": ident}, [ident])
 
 
+def cmd_status(v, a):
+    index, _ = refresh(v)
+    entry = index["ids"].get(a.id)
+    if entry is None or entry["kind"] not in ("story", "bug", "epic"):
+        raise AdlcError(f"{a.id} is not a story or an epic in the wiki")
+    if entry.get("archived"):
+        raise AdlcError(f"{a.id} is archived")
+    if not re.match(r"^[a-z][a-z-]*$", a.status):
+        raise AdlcError(f"bad status: {a.status!r}")
+    page = os.path.join(v.wiki, entry["page"])
+    vault.write_text(page, pages.set_frontmatter(read(page), "status", a.status))
+    refresh(v)
+    return Out(0, {"id": a.id, "status": a.status, "was": entry["status"], "page": entry["page"]},
+               [f"{a.id}: {entry['status']} -> {a.status}"])
+
+
 def register(sub, common):
     p = sub.add_parser("index", help="ids to pages, the registers and the board, rebuilt from the pages")
     s = p.add_subparsers(dest="action", required=True, metavar="<action>")
@@ -250,6 +266,10 @@ def register(sub, common):
     x = s.add_parser("board", parents=[common], help="the stories of each open epic by status")
     x.add_argument("--all", action="store_true", help="include archived epics")
     x.set_defaults(run=cmd_board)
+    x = s.add_parser("status", parents=[common], help="set a story's or an epic's status on its page")
+    x.add_argument("id")
+    x.add_argument("status")
+    x.set_defaults(run=cmd_status)
     x = s.add_parser("next", parents=[common], help="the next free id for a prefix, e.g. FR or US")
     x.add_argument("prefix")
     x.set_defaults(run=cmd_next)

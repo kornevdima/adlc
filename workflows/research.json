@@ -1,0 +1,65 @@
+{
+  "schema": "adlc.workflow/1",
+  "id": "research",
+  "version": "1.0.0",
+  "description": "One topic to filed pages.",
+  "readiness": "none",
+  "inputs": {
+    "topic": {
+      "type": "string",
+      "required": true
+    },
+    "broad": {
+      "type": "boolean"
+    }
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "type": "skill",
+      "skill": "research",
+      "description": "The questions and, per question, where to look first. Record them with --set questions='[\"q1\", ...]'."
+    },
+    {
+      "id": "plan-gate",
+      "type": "gate",
+      "who": "operator",
+      "options": [
+        "approve",
+        "reject"
+      ],
+      "if": "inputs.broad",
+      "on_reject": "plan",
+      "max_rounds": 3,
+      "description": "The questions are accepted, when the topic is broad."
+    },
+    {
+      "id": "answers",
+      "type": "fan-out",
+      "over": "steps.plan.questions",
+      "as": "question",
+      "description": "One answer per question.",
+      "steps": [
+        {
+          "id": "answer",
+          "type": "skill",
+          "skill": "answer-question",
+          "fork": true,
+          "description": "Source pages, each read in full. GitHub first, read as files; a search excerpt is never filed as a claim."
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "type": "skill",
+      "skill": "research",
+      "description": "Each claim checked against a page that was read; an unread excerpt is dropped."
+    },
+    {
+      "id": "synthesize",
+      "type": "skill",
+      "skill": "research",
+      "description": "The synthesis page."
+    }
+  ]
+}

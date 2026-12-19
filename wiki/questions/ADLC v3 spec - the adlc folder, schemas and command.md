@@ -24,7 +24,7 @@ sources:
 
 # ADLC v3 spec - the adlc folder, schemas and command
 
-**What this page is.** The specification of the folder the plugin owns in a vault, the files in it, and the one command that reads and writes them. The folder, the six schemas and the `init`, `profile`, `ready`, `facts` and `work` subcommands are built (work package 1 of [[ADLC v3 implementation plan]]), and so are `index`, `delta` and `lint` (work package 2, specified in [[ADLC v3 spec - wiki layout, capability pages and deltas]]): the package is `adlc/` at the plugin root, the schemas are in `schemas/`, the entry is `bin/adlc`, and the tests are in `adlc/tests/`. `run`, `handback` and `footprint` in the table at the end are not built yet. It turns parts 1, 3 and 8 of [[Proposed architecture for project scaffolding and rule enforcement]] into something a session can build. Field names and examples are a first draft: the implementer may rename a field, and must not change the split between committed and local or the rule that scripts are the only writers.
+**What this page is.** The specification of the folder the plugin owns in a vault, the files in it, and the one command that reads and writes them. The folder, the six schemas and the `init`, `profile`, `ready`, `facts` and `work` subcommands are built (work package 1 of [[ADLC v3 implementation plan]]), and so are `index`, `delta` and `lint` (work package 2, specified in [[ADLC v3 spec - wiki layout, capability pages and deltas]]): the package is `adlc/` at the plugin root, the schemas are in `schemas/`, the entry is `bin/adlc`, and the tests are in `adlc/tests/`. `run` and `footprint` are built too (work package 3, specified in [[ADLC v3 spec - workflows]]). `handback` is not built yet. It turns parts 1, 3 and 8 of [[Proposed architecture for project scaffolding and rule enforcement]] into something a session can build. Field names and examples are a first draft: the implementer may rename a field, and must not change the split between committed and local or the rule that scripts are the only writers.
 
 ## Rules that are decided
 
@@ -181,7 +181,7 @@ Required before a first epic (proposed default): `phase`, `autonomy`, `risk`, `d
 }
 ```
 
-Statuses of a run: `created`, `running`, `paused`, `completed`, `failed`, `aborted`. A resumed run does not repeat a completed step and does not re-decide a branch already taken.
+Statuses of a run: `created`, `running`, `paused`, `completed`, `failed`, `aborted`. A resumed run does not repeat a completed step and does not re-decide a branch already taken. A run's id is the date, the story (or the epic, or the workflow) and a number. A story has one open run at a time. Beside the fields above the state holds who chose the workflow, whether the project's edits applied, the readiness at the start, each fan-out's items and each gate's round.
 
 ## A fact
 
@@ -228,17 +228,17 @@ One command on the path, `adlc`, with subcommands. Each prints plain text for a 
 | `adlc profile validate` | Check the profile against its schema |
 | `adlc profile verify-gates` | Run each gate command once and stamp the ones that exit 0; `--service`, `--gate`, `--timeout` |
 | `adlc ready --epic <id>` | Write the readiness verdict; `--services`, `--accept` |
-| `adlc index build`, `resolve <id>`, `register <name>`, `board`, `next <prefix>` | Build the index; print where an id lives; print a register or the board; print the next free id |
+| `adlc index build`, `resolve <id>`, `register <name>`, `board`, `next <prefix>`, `status <id> <status>` | Build the index; print where an id lives; print a register or the board; print the next free id; set a story's or an epic's status on its page |
 | `adlc delta check`, `merge` | Check a change's requirement delta against its base; merge it into the capability pages |
-| `adlc run start`, `status`, `next`, `record`, `gate`, `resume` | Drive a run's state from a workflow |
+| `adlc run start`, `next`, `record`, `exec`, `gate`, `status`, `resume`, `abort`, `list`, `workflow` | Drive a run's state from a workflow |
 | `adlc handback check` | Check a worker's report: fields, record paths, exit codes |
-| `adlc footprint snapshot`, `check`, `diff`, `restore`, `clean` | The build snapshot and footprint check, moved from its script |
+| `adlc footprint snapshot`, `check`, `diff`, `restore`, `clean` | The build snapshot and footprint check, with the service's folder and test globs taken from the profile. The work is still done by `build_snapshot.py`, loaded from its file |
 | `adlc work path <story>` | Print a story's workspace folder, creating it |
 | `adlc work clean <story>` | Empty a story's folder. `--path` takes a folder inside the workspace, `--all` every story's folder. Any path that resolves outside `.adlc/local/work/` is refused, a link is removed and never followed |
 | `adlc work size [<story>]` | Files and bytes per story folder |
 | `adlc work copy <source> <story>` | Copy a tree into a story's folder without cache folders (`node_modules`, `.git`, `.next`, `.venv`, `target` and the like; `--exclude` adds one) and without env files (`.env.example` is kept) |
 | `adlc facts add`, `list`, `check`, `confirm`, `expire` | The fact store |
-| `adlc lint` | The writing check, the page-history check, the check that a link by id resolves. The redaction check is not in it yet |
+| `adlc lint` | The writing check, the page-history check, the check that a link by id resolves. `--only commercial` runs the check for commercial terms, which is not part of the default. The redaction check is not in it yet |
 
 A subcommand finds the vault as the nearest folder upward that holds `.adlc/`, or takes `--vault`. The schemas are checked by a validator in the package that supports the keywords the schemas use and stops on any other keyword, so a schema cannot ask for a check that is not made.
 

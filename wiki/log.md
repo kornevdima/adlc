@@ -21,6 +21,14 @@ Append-only. New entries go at the TOP. Never edit past entries.
 
 Entry format: `## [YYYY-MM-DD] operation | Title`
 
+## [2026-12-19] build | version 3, work package 3
+- **Before it:** the two unpushed commits re-authored with the address this repository's history uses, on the operator's word; WP2 committed as the third.
+- **Built:** four workflow files in `workflows/`; `adlc/expr.py` (conditions and templates); `adlc/run.py` with `adlc run start|next|record|exec|gate|status|resume|abort|list|workflow`; a project's edits in `.adlc/workflows/<id>.json` with their own schema; `adlc footprint` (the profile's folder and globs in front of `build_snapshot.py`); `adlc index status`; `adlc lint --only commercial`; `adlc profile verify-gates` takes several gates and `--skip-missing`.
+- **Checked:** 124 tests for the package. On copies of the fixture: a delivery run walked to the end with the real script steps and check gates; a service with no end-to-end layer skips `test` with the condition recorded; a rejected review returns to `build` and the run stops after three rounds; a run left at a gate resumes at that gate; `adlc run status` works with the profile broken and the wiki moved away; every `adlc` command a shipped workflow names parses.
+- **Changed in the specifications:** [[ADLC v3 spec - workflows]] (gates decided by a command or by a recorded value; `operator_if`; lanes in a fan-out; `produces` paths; readiness computed at the start; the format of a project's edits).
+- **Not done:** WP3 is uncommitted; no live session has driven a run; the mutation at re-verify has no check.
+- **Next session:** WP4, the hooks. It starts with a throwaway hook for the two unconfirmed host facts.
+
 ## [2026-12-19] build | version 3, work package 2
 - **Before it:** WP0 and WP1 committed on `v3` as two commits, on the operator's word; not pushed.
 - **Built:** `adlc/pages.py` (frontmatter, requirement sections, deltas, the base hash); `adlc index build|resolve|register|board|next`; `adlc delta check|merge`; `adlc lint` (writing, history, links by id); seven page templates in `templates/pages/`; the fixture vault `evals/_fixtures/v3-library/`; `adlc ready` writes its line into the epic page's Gates section.

@@ -30,7 +30,7 @@ Statuses: `[ ]` not started, `[→]` in progress, `[✓]` done, `[!]` blocked.
 - [✓] WP0 The four defects, on the current version
 - [✓] WP1 The command, the schemas and the folder
 - [✓] WP2 The wiki layout: templates, the index, links by id, the delta merge
-- [ ] WP3 Workflows as data and the run engine
+- [✓] WP3 Workflows as data and the run engine
 - [ ] WP4 The hooks
 - [ ] WP5 The workers
 - [ ] WP6 The skills and the prompts
@@ -53,7 +53,7 @@ Statuses: `[ ]` not started, `[→]` in progress, `[✓]` done, `[!]` blocked.
 
 **The state of the repository on 2026-12-19, after the first build session.**
 
-- Branch `v3`. WP0 (1.3.3) and WP1 are two commits on it, not pushed. On top of them, uncommitted: WP2. Check `git status` first.
+- Branch `v3`. WP0 (1.3.3), WP1 and WP2 are three commits on it, not pushed. On top of them, uncommitted: WP3. Check `git status` first. This repository's commits use the address set in its own git config, not the machine's global one.
 - The fixture vault for version 3 is `evals/_fixtures/v3-library/`: three capabilities, an open epic with two stories that both change one requirement, a closed and archived epic, two decision records. The tests copy it; do not run commands that write inside the fixture itself.
 - The operator commits. Ask before any commit, and never add a co-author trailer.
 - Run the tests with `python3 -m unittest discover -s adlc/tests -t .` for the `adlc` package and `python3 <file>` for each `skills/*/scripts/test_*.py`. `pytest` is not installed on the build machine.
@@ -246,7 +246,7 @@ The operator has not ruled on these. Use the default, and say so.
 
 The packages depend on each other in the order written, with two exceptions: WP0 stands alone, and WP8 can be written any time after WP2. WP1 to WP3 are scripts with tests and can be built and checked without a live vault. WP4 to WP6 need a live session to prove. WP7 needs the operator for its gates.
 
-The first build session finished WP0, WP1 and WP2. The next one starts at WP3. Stop at a package boundary, mark the list at the top of this page, and put what you learned that changes a specification into that specification page, not into this plan.
+The first build session finished WP0 to WP3. The next one starts at WP4, which needs a live session for its two host facts. Stop at a package boundary, mark the list at the top of this page, and put what you learned that changes a specification into that specification page, not into this plan.
 
 ## What version 3 closes
 
@@ -254,8 +254,9 @@ The reports in [[Upstream ledgers reviewed on 2026-12-19]], through the parts na
 
 ## Not verified
 
-- WP0, WP1 and WP2 are built and their tests pass (89 tests for the `adlc` package, 13 for the footprint script, 17 for the writing checker). The command was run by hand in one empty folder and on a copy of the fixture vault. No real vault, no worker and no hook has used it, and no eval was run.
-- WP2's `adlc lint` loads the writing checker and the page-history checker from their files under `skills/`. WP6 moves those skills, and the two paths in `adlc/lint.py` move with them.
+- WP0 to WP3 are built and their tests pass (124 tests for the `adlc` package, 13 for the footprint script, 17 for the writing checker). The command was run by hand in one empty folder and on a copy of the fixture vault. No real vault, no worker and no hook has used it, and no eval was run.
+- `adlc lint` and `adlc footprint` load the writing checker, the page-history checker, the commercial check and the snapshot script from their files under `skills/`. WP6 moves those skills, and the paths in `adlc/lint.py` and `adlc/footprint.py` move with them.
+- WP3's run engine was walked by tests that stand in for the skills and workers. The workflows name skills and workers that WP5 and WP6 build. WP3 used the defaults of D2, D3, D4 and D6.
 - WP1 used the defaults of D5 (the required fields) and D7 (the fact store), and wrote the readiness rules the specification left open. They are in the folder specification.
 - The specifications are a first draft by the design session. The implementer is expected to find gaps; a gap is fixed in the specification page, with the reason.
 - Two host facts that WP4 depends on are unconfirmed in practice.

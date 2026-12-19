@@ -87,6 +87,14 @@
       "items": {
         "$ref": "#/$defs/step"
       }
+    },
+    "readiness": {
+      "description": "What `adlc run start` does with the readiness verdict: refuse without one that starts (`require`), warn (`warn`), or not look (`none`).",
+      "enum": [
+        "require",
+        "warn",
+        "none"
+      ]
     }
   },
   "$defs": {
@@ -290,6 +298,16 @@
               "check": {
                 "type": "string",
                 "minLength": 1
+              },
+              "operator_if": {
+                "description": "A condition that makes the gate the operator's whatever `who` says.",
+                "type": "string",
+                "minLength": 1
+              },
+              "verdict_from": {
+                "description": "A path to an earlier step's recorded value that is the verdict, for a gate decided by a check.",
+                "type": "string",
+                "minLength": 1
               }
             }
           }
@@ -331,6 +349,11 @@
                 "items": {
                   "$ref": "#/$defs/step"
                 }
+              },
+              "as": {
+                "description": "The name the item has in conditions and templates (default `item`). `service` also brings the profile's fields for that service.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
               }
             }
           }

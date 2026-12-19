@@ -16,8 +16,10 @@ PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHECKERS = {
     "writing": os.path.join(PLUGIN, "skills", "technical-writer", "scripts", "tells_check.py"),
     "history": os.path.join(PLUGIN, "skills", "wiki", "scripts", "page_history_check.py"),
+    "commercial": os.path.join(PLUGIN, "skills", "wiki", "scripts", "commercial_check.py"),
 }
-CHECKS = ("writing", "history", "links")
+CHECKS = ("writing", "history", "links")  # what runs by default
+ON_REQUEST = ("commercial",)             # only with --only: a product may carry prices of its own
 # History is what these hold: a closed epic, a decision that supersedes another, a source as of its date.
 HISTORY_SKIP = ("changes/archive/", "decisions/", "sources/", "meta/")
 LINK_SKIP = ("changes/archive/", "sources/")
@@ -84,6 +86,18 @@ def check_history(v, paths):
     return found
 
 
+def check_commercial(v, paths, strict):
+    import pathlib
+    commercial = _checker("commercial")
+    found = []
+    for path in paths:
+        for _, line, level, category, match in commercial.check_file(pathlib.Path(path), [], []):
+            if level == "fix" or strict:
+                found.append({"check": "commercial", "file": v.rel(path), "line": line,
+                              "text": f"{category}: {match} -> a term of the statement of work, not scope: remove it"})
+    return found
+
+
 def check_links(v, paths, ids):
     found = []
     for path in paths:
@@ -115,6 +129,8 @@ def cmd_lint(v, a):
         found += check_writing(v, paths, a.strict)
     if "history" in checks:
         found += check_history(v, paths)
+    if "commercial" in checks:
+        found += check_commercial(v, paths, a.strict)
     if "links" in checks:
         found += check_links(v, paths, index.refresh(v)[0]["ids"])
     found.sort(key=lambda f: (f["file"], f["line"], f["check"]))
@@ -128,6 +144,7 @@ def register(sub, common):
     p = sub.add_parser("lint", parents=[common],
                        help="check pages: the writing check, no history in a page, a link by id resolves")
     p.add_argument("paths", nargs="*", help="files or folders (default: the whole wiki)")
-    p.add_argument("--only", action="append", choices=CHECKS, help="run one check (repeatable)")
+    p.add_argument("--only", action="append", choices=CHECKS + ON_REQUEST,
+                   help="run one check (repeatable); `commercial` runs only when named")
     p.add_argument("--strict", action="store_true", help="writing check: report the findings marked for review too")
     p.set_defaults(run=cmd_lint)

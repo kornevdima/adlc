@@ -40,7 +40,7 @@
         },
         {
           "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+          "minLength": 1
         }
       ]
     },
@@ -106,9 +106,76 @@
             "format": "date-time"
           },
           "exit_code": {
-            "type": "integer"
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "who": {
+            "enum": [
+              "operator",
+              "check"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "out": {
+            "type": "object"
+          },
+          "on": {
+            "type": "string",
+            "format": "date"
+          },
+          "output_tail": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
+      }
+    },
+    "chosen_by": {
+      "enum": [
+        "profile",
+        "operator"
+      ]
+    },
+    "overridden": {
+      "type": "boolean"
+    },
+    "why": {
+      "type": "string"
+    },
+    "readiness": {
+      "type": "string"
+    },
+    "fanout": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "rounds": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "granted": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
       }
     }
   }

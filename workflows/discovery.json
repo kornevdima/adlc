@@ -1,0 +1,122 @@
+{
+  "schema": "adlc.workflow/1",
+  "id": "discovery",
+  "version": "1.0.0",
+  "description": "From sources to an approved backlog.",
+  "applies": {
+    "phase": [
+      "qualify",
+      "scope",
+      "discovery"
+    ],
+    "autonomy": [
+      "assisted",
+      "delegated",
+      "rewired",
+      "orchestrated"
+    ]
+  },
+  "readiness": "none",
+  "steps": [
+    {
+      "id": "ingest",
+      "type": "skill",
+      "skill": "ingest-source",
+      "fork": true,
+      "description": "One source page per new source, and the manifest."
+    },
+    {
+      "id": "product",
+      "type": "skill",
+      "skill": "ba-method",
+      "produces": [
+        "product/prd.md"
+      ],
+      "description": "The PRD and the domain pages."
+    },
+    {
+      "id": "capabilities-draft",
+      "type": "skill",
+      "skill": "ba-method",
+      "description": "A proposed capability list with one line each. Record it with --set capabilities='[\"<name>\", ...]'."
+    },
+    {
+      "id": "capabilities-gate",
+      "type": "gate",
+      "who": "operator",
+      "options": [
+        "approve",
+        "reject"
+      ],
+      "on_reject": "capabilities-draft",
+      "max_rounds": 3,
+      "description": "The capability list is approved. Nothing is written to capabilities/ before it."
+    },
+    {
+      "id": "requirements",
+      "type": "fan-out",
+      "over": "steps.capabilities-draft.capabilities",
+      "as": "capability",
+      "description": "One capability page per approved capability.",
+      "steps": [
+        {
+          "id": "capability-page",
+          "type": "skill",
+          "skill": "ba-method",
+          "produces": [
+            "capabilities/{{capability.name}}.md"
+          ],
+          "description": "The capability page with its requirements and scenarios."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "type": "fan-out",
+      "over": "profile.services",
+      "as": "service",
+      "if": "profile.services",
+      "description": "Each service's drivers, domain model and decision records.",
+      "steps": [
+        {
+          "id": "service-architecture",
+          "type": "skill",
+          "skill": "architecture-method",
+          "fork": true,
+          "description": "The service's architecture in its code wiki."
+        }
+      ]
+    },
+    {
+      "id": "backlog",
+      "type": "skill",
+      "skill": "ba-method",
+      "description": "Epic folders and story pages with their requirement changes."
+    },
+    {
+      "id": "commercial-check",
+      "type": "gate",
+      "who": "check",
+      "options": [
+        "pass",
+        "fail"
+      ],
+      "check": "adlc lint --only commercial",
+      "on_reject": "backlog",
+      "max_rounds": 3,
+      "description": "No effort, staffing or rate figures copied from a statement of work."
+    },
+    {
+      "id": "backlog-gate",
+      "type": "gate",
+      "who": "operator",
+      "options": [
+        "approve",
+        "reject"
+      ],
+      "on_reject": "backlog",
+      "max_rounds": 3,
+      "description": "The backlog and the first release are accepted."
+    }
+  ]
+}

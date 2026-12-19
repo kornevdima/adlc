@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "adlc.workflow-override/1",
+  "title": "A project's edits to a shipped workflow, .adlc/workflows/<id>.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "base",
+    "changes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "adlc.workflow-override/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "base": {
+      "description": "The shipped workflow's version the edits were written for.",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "why": {
+      "type": "string"
+    },
+    "changes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "op"
+        ],
+        "properties": {
+          "op": {
+            "enum": [
+              "remove",
+              "set",
+              "insert"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "op"
+              ],
+              "properties": {
+                "op": {
+                  "const": "remove"
+                }
+              }
+            },
+            "then": {
+              "additionalProperties": false,
+              "required": [
+                "step"
+              ],
+              "properties": {
+                "op": {},
+                "step": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "op"
+              ],
+              "properties": {
+                "op": {
+                  "const": "set"
+                }
+              }
+            },
+            "then": {
+              "additionalProperties": false,
+              "required": [
+                "step",
+                "fields"
+              ],
+              "properties": {
+                "op": {},
+                "step": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "fields": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "op"
+              ],
+              "properties": {
+                "op": {
+                  "const": "insert"
+                }
+              }
+            },
+            "then": {
+              "additionalProperties": false,
+              "required": [
+                "new"
+              ],
+              "properties": {
+                "op": {},
+                "after": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "before": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "new": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

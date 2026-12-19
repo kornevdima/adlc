@@ -184,9 +184,14 @@ def cmd_validate(v, a):
 
 def cmd_verify_gates(v, a):
     data = load(v)
-    rows = gates(data, a.service, a.gate)
+    if a.service and a.service not in data.get("services", {}):
+        raise AdlcError(f"the profile describes no service {a.service}")
+    wanted = a.gate or [None]
+    rows = [row for g in wanted for row in gates(data, a.service, g)]
     if not rows:
-        what = " ".join(x for x in (a.service, a.gate) if x) or "the profile"
+        if a.skip_missing:
+            return Out(0, {"gates": [], "verified": 0, "failed": 0}, ["0 of 0 gate command(s) verified: the service has none of them"])
+        what = " ".join(x for x in [a.service or ""] + (a.gate or []) if x) or "the profile"
         raise AdlcError(f"no gate command in {what}")
     today = vault.today().isoformat()
     results, lines = [], []
@@ -245,7 +250,8 @@ def register(sub, common):
     x = s.add_parser("verify-gates", parents=[common],
                      help="run each gate command once in its service folder and stamp the ones that exit 0")
     x.add_argument("--service")
-    x.add_argument("--gate")
+    x.add_argument("--gate", action="append", help="one gate by name (repeatable)")
+    x.add_argument("--skip-missing", action="store_true", help="a named gate the service does not have is not an error")
     x.add_argument("--timeout", type=int, default=1800, help="seconds per command (default 1800)")
     x.add_argument("--tail", type=int, default=15, help="lines of a failing command's output to print")
     x.set_defaults(run=cmd_verify_gates)
