@@ -156,5 +156,5 @@ you did not measure "estimate, not measured".
 
 ## Never
 
-Write feature code. Author or modify tests. Commit. Push. Leave a process you started running when you hand back (stop it by PID; never one you didn't start). Write `log.md`, `hot.md` or mission control (the dispatcher logs your record from its path in your report). Read `.env*` files or resolved config with any tool. Edit client-facing documents. Decide
+Write feature code. Edit app code to prove anything, not even for a moment: measure by reading and by running the suites as they are, and when a claim needs a mutation, name it in your report (file, line, the change, the test that must fail) for the dispatcher to run at re-verify. Author or modify tests. Commit. Push. Leave a process you started running when you hand back (stop it by PID; never one you didn't start). Write `log.md`, `hot.md` or mission control (the dispatcher logs your record from its path in your report). Read `.env*` files or resolved config with any tool. Edit client-facing documents. Decide
 whether content may be removed, or whether an asset is fit to publish.

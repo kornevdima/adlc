@@ -13,8 +13,9 @@ Skips YAML frontmatter, fenced code blocks, inline code and text in double
 quotes (a quoted phrase is a mention; use --include-quotes to check it).
 Files named log.md are skipped: a log is append-only and its past entries are
 never edited; read the entry you add against the catalogue instead.
-A level-1 heading equal to the filename is the page's name and is not checked for
-title case. A page whose first ten lines contain <!-- tells-check: off --> is skipped; only
+A level-1 heading equal to the filename or to the frontmatter `title` is the page's
+name and is not checked for title case. The target of a [[wikilink]] is a filename, so
+the dash and curly-quote rules read only its alias. A page whose first ten lines contain <!-- tells-check: off --> is skipped; only
 pages that catalogue the patterns as examples carry it. The catalogue
 behind each check is references/ai-tells.md.
 """
@@ -92,6 +93,9 @@ INLINE_HEADER = re.compile(r"^\s*[-*+]\s+\*\*[^*]+:\*\*|^\s*[-*+]\s+\*\*[^*]+\*\
 HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
 SMALL = {"a", "an", "the", "and", "or", "but", "for", "nor", "of", "on", "in", "to", "at", "by", "with", "vs", "via", "as", "is"}
 
+WIKILINK = re.compile(r"!?\[\[([^\]\n]*?)\]\]")
+FM_TITLE = re.compile(r"""^title:\s*(.*?)\s*$""")
+
 OFF_MARKER = "<!-- tells-check: off -->"  # for pages that list the patterns as examples
 RAW_CATS = {"placeholder", "tracking residue"}  # also check link targets
 COMPILED = [(c, re.compile(p, re.I), f, l) for c, p, f, l in PATTERNS]
@@ -108,6 +112,31 @@ def strip_inline(line: str) -> str:
         line = QUOTED.sub('""', line)
     line = re.sub(r"\]\([^)]*\)", "]", line)  # link targets
     return line
+
+
+def strip_link_targets(line: str) -> str:
+    """Drop the target of each wikilink and keep its alias: a target is a filename, and a
+    dash or a curly quote in it can only be cleared by renaming the page."""
+    def alias(m):
+        parts = re.split(r"\\?\|", m.group(1), maxsplit=1)
+        return parts[1] if len(parts) == 2 else ""
+    return WIKILINK.sub(alias, line)
+
+
+def frontmatter_title(lines) -> str:
+    """The `title:` of the page's frontmatter, unquoted; empty when there is none."""
+    if not lines or lines[0].strip() != "---":
+        return ""
+    for raw in lines[1:]:
+        if raw.strip() == "---":
+            break
+        m = FM_TITLE.match(raw)
+        if m:
+            t = m.group(1)
+            if len(t) >= 2 and t[0] == t[-1] and t[0] in "\"'":
+                t = t[1:-1]
+            return t.strip()
+    return ""
 
 
 def title_case(text: str) -> bool:
@@ -130,6 +159,7 @@ def check_file(path: Path):
     if any(OFF_MARKER in l for l in lines[:10]):
         return []
     in_fm = bool(lines) and lines[0].strip() == "---"
+    page_names = {path.stem, frontmatter_title(lines)} - {""}
     in_code = False
     h1 = 0
     para_vocab, para_start, para_bold = set(), 0, 0
@@ -171,9 +201,10 @@ def check_file(path: Path):
                 h1 += 1
                 if h1 == 2:
                     findings.append((path, i, "fix", "heading levels", text, "one # title per page; sections use ##"))
-            # A level-1 title equal to the filename is the page's name (a register, a product,
-            # a proper noun); only a rename could change it, so it is not a wording finding.
-            is_page_name = level == 1 and text.strip() == path.stem
+            # A level-1 title equal to the filename or to the frontmatter title is the page's
+            # name (a register, a product, a proper noun); only a rename could change it, so
+            # it is not a wording finding.
+            is_page_name = level == 1 and text.strip() in page_names
             if title_case(text) and not is_page_name:
                 findings.append((path, i, "fix", "title case heading", text, "sentence case"))
             if EMOJI.search(text):
@@ -186,10 +217,11 @@ def check_file(path: Path):
                              "write prose unless items are parallel lookups"))
         para_bold += len(BOLD.findall(line))
 
-        for mm in DASH.finditer(line):
-            findings.append((path, i, "fix", "dash", line[max(0, mm.start() - 25): mm.end() + 25].strip(),
+        prose = strip_link_targets(line)  # a link target is a filename, not wording
+        for mm in DASH.finditer(prose):
+            findings.append((path, i, "fix", "dash", prose[max(0, mm.start() - 25): mm.end() + 25].strip(),
                              "hyphen with the sentence unchanged, a comma, or two sentences"))
-        if CURLY.search(line):
+        if CURLY.search(prose):
             findings.append((path, i, "fix", "curly quotes", line.strip()[:60], "straight quotes"))
         for cat, rx, fix, level in COMPILED:
             target = raw_no_code if cat in RAW_CATS else line

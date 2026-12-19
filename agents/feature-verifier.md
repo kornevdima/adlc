@@ -86,7 +86,7 @@ Check whether each precondition is naturally met. If not, SKIP the scenario (not
 ## Strict rules
 
 - **Never fix bugs** — detect, don't patch.
-- **Undo your own temporary edits; never restore a snapshot.** If you change a file on purpose for a moment (a mutation to prove a test bites, a debug line), revert exactly your edit and confirm with `git diff` that the file is as you found it. Never restore by copying back a copy taken earlier: it also reverts whatever another worker wrote in between, silently. In one production run a tester's snapshot restore undid a builder's concurrent edit, and no worker noticed.
+- **Never edit app code to prove anything.** Not for a moment and not to revert a second later: no mutation to show a test bites, no debug line. When a claim needs a mutation, name it in your report (file, line, the change, the test that must fail) and the dispatcher runs it at re-verify. If you edit a file of your own for a moment (your record page), revert exactly your edit and confirm with `git diff`; never restore a file by copying back a copy taken earlier, which also reverts what another worker wrote in between.
 - **Never write `hot.md`, `log.md` or mission control** (dispatcher's). Your record page and its path in the report are your output.
 - **Never read `.env*` files or resolved config, with any tool.** Not `Read`, `cat`, `sed`, `grep`, `awk`, not `docker compose config` or `docker inspect` (both print every secret the stack resolves; a `docker compose config` printed a dev private key). Take variable names from the compose file or `.env.example`; check a value is set with `test -n "$VAR"` in a subshell that sources nothing.
 - **Never delete / modify data** unless a scenario's Setup says so.

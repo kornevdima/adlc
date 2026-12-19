@@ -95,6 +95,35 @@ def test_log_files_are_skipped_as_append_only():
     assert [p.name for p in tells_check.iter_files([d])] == ["page.md"]
     assert list(tells_check.iter_files([d / "log.md"])) == []
 
+def test_dash_or_curly_quote_in_a_wikilink_target_is_not_a_finding():
+    text = ("# Page\n\nSee [[Plan \u2014 phase one]], [[It\u2019s a page|the page]] and ![[Shot \u2013 one.png]].\n\n"
+            "| a |\n|---|\n| [[Plan \u2014 two\\|plan two]] |\n")
+    cats = _cats(text, "fix")
+    assert "dash" not in cats and "curly quotes" not in cats
+
+
+def test_dash_in_a_wikilink_alias_or_beside_a_link_is_still_a_finding():
+    assert "dash" in _cats("# Page\n\nSee [[Plan|the plan \u2014 phase one]].\n", "fix")
+    assert "dash" in _cats("# Page\n\nSee [[Plan]] \u2014 phase one.\n", "fix")
+    assert "curly quotes" in _cats("# Page\n\nSee [[Plan|the \u201cplan\u201d]].\n", "fix")
+
+
+def test_top_heading_equal_to_the_frontmatter_title_is_a_name():
+    d = pathlib.Path(tempfile.mkdtemp())
+    p = d / "product-overview.md"
+    p.write_text('---\ntype: note\ntitle: "Lending Desk For Branch Libraries"\n---\n\n'
+                 "# Lending Desk For Branch Libraries\n\n## Roles And Groups Here\n\nText.\n", encoding="utf-8")
+    found = [(f[1], f[3]) for f in tells_check.check_file(p)]
+    assert (6, "title case heading") not in found
+    assert (8, "title case heading") in found
+
+
+def test_top_heading_differing_from_title_and_filename_is_still_checked():
+    d = pathlib.Path(tempfile.mkdtemp())
+    p = d / "page.md"
+    p.write_text("---\ntitle: Something else\n---\n\n# Key Features And Benefits\n\nText.\n", encoding="utf-8")
+    assert "title case heading" in [f[3] for f in tells_check.check_file(p)]
+
 
 if __name__ == "__main__":
     failures = 0

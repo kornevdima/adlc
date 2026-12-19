@@ -7,6 +7,7 @@ index or the working tree (except `restore`, on paths you name), and nothing is 
 
     python3 build_snapshot.py snapshot  --repo services/<service> --story US-042
     python3 build_snapshot.py footprint --repo services/<service> --story US-042
+    python3 build_snapshot.py diff      --repo services/<service> --story US-042
     python3 build_snapshot.py restore   --repo services/<service> --story US-042 src/db/<module>.ts
     python3 build_snapshot.py clean     --repo services/<service> --story US-042
 
@@ -16,11 +17,21 @@ snapshot   Writes the working tree (tracked + untracked, minus ignored) as a com
 footprint  Compares the working tree with the latest snapshot. Every path that differs, or
            was written after the snapshot even if its content is back (an edit made and then
            reverted), must match a test glob. Defaults: *.test.* *.spec.* *.itest.* tests/**
-           e2e/**; pass --globs to use the service's own (its AGENTS.md "Test globs" line,
-           which also names files the suite regenerates, e.g. next-env.d.ts). Paths matching
-           an exempt glob are listed but never a violation: by default the service's code wiki
-           (wiki/**), where the dispatcher, the reviewer and the verifier write records during a
-           story. Pass --exempt to use the service's own (its AGENTS.md "Footprint exempt" line).
+           e2e/** __test-helpers__/** __fixtures__/** (a folder glob matches at any depth);
+           pass --globs to use the service's own (its AGENTS.md "Test globs" line, which also
+           names files the suite regenerates, e.g. next-env.d.ts). Paths matching an exempt
+           glob are listed but never a violation: by default the service's code wiki (wiki/**),
+           where the dispatcher, the reviewer and the verifier write records during a story.
+           Pass --exempt to use the service's own (its AGENTS.md "Footprint exempt" line).
+           A file rewritten with its content unchanged is a violation only when it is app
+           source (a code file by extension; --source-globs to name the service's own);
+           a lockfile, a build cache or a generated file rewritten identically is a note.
+           Pass --builder-paths with the globs a builder working in parallel owns: those
+           paths are listed and never counted against this worker.
+diff       Prints the diff from a snapshot to the working tree, untracked files included and
+           the exempt globs (the code wiki) left out. The latest snapshot unless --build <n>;
+           --name-only for the paths alone. This is the diff a reviewer reads: `git diff
+           <ref>` leaves out new files and shows the code wiki as deletions.
 restore    Puts the named paths back to the latest snapshot (worktree only, index untouched).
            The one sanctioned restore: never copy a file back from a copy taken earlier.
 clean      Deletes refs/adlc/<story>/*. Run it at the story commit.
@@ -35,8 +46,14 @@ import sys
 import tempfile
 import time
 
-DEFAULT_GLOBS = ["*.test.*", "*.spec.*", "*.itest.*", "tests/**", "e2e/**"]
+DEFAULT_GLOBS = ["*.test.*", "*.spec.*", "*.itest.*", "tests/**", "e2e/**",
+                 "__test-helpers__/**", "__fixtures__/**"]
 DEFAULT_EXEMPT = ["wiki/**"]
+# App source, for the rewritten-with-content-unchanged check: a code file by extension.
+SOURCE_EXT = ("js jsx mjs cjs ts tsx mts cts vue svelte astro py rb php go rs java kt kts scala "
+              "swift m mm c h cc cpp hpp cs fs ex exs erl clj dart lua pl sh bash zsh sql "
+              "css scss sass less html htm graphql gql proto tf").split()
+DEFAULT_SOURCE = [f"*.{e}" for e in SOURCE_EXT]
 
 
 def git(repo, *args, env=None, check=True):
@@ -97,8 +114,13 @@ def snapshot_time(repo, ref):
 
 
 def matches(path, globs):
+    """True when the path matches a glob. `dir/**` matches the folder at any depth, a glob
+    with no slash matches the file name, any other glob matches the whole path. A leading
+    `**/` (the form a service profile writes) means the same as leaving it out."""
     parts = path.split("/")
     for g in globs:
+        while g.startswith("**/"):
+            g = g[3:]
         if g.endswith("/**"):
             seg = g[:-3].strip("/").split("/")
             if any(parts[i:i + len(seg)] == seg for i in range(len(parts) - len(seg))):
@@ -134,12 +156,25 @@ def cmd_footprint(a):
             pass
     globs = a.globs or DEFAULT_GLOBS
     exempt_globs = DEFAULT_EXEMPT if a.exempt is None else a.exempt
-    exempt = sorted(p for p in set(changed) | set(touched) if matches(p, exempt_globs))
-    bad_changed = sorted(p for p in changed if not matches(p, globs) and p not in exempt)
-    bad_touched = sorted(p for p in touched if not matches(p, globs) and p not in exempt)
+    source_globs = a.source_globs or DEFAULT_SOURCE
+    builder_globs = a.builder_paths or []
+    everything = set(changed) | set(touched)
+    exempt = sorted(p for p in everything if matches(p, exempt_globs))
+    builder = sorted(p for p in everything if p not in exempt and matches(p, builder_globs))
+    skip = set(exempt) | set(builder)
+    bad_changed = sorted(p for p in changed if not matches(p, globs) and p not in skip)
+    rewritten = sorted(p for p in touched if not matches(p, globs) and p not in skip)
+    bad_touched = [p for p in rewritten if matches(p, source_globs)]
+    notes = [p for p in rewritten if not matches(p, source_globs)]
     print(f"footprint vs {ref}: {len(changed)} changed, {len(touched)} rewritten with content unchanged")
     if exempt:
         print(f"  exempt ({' '.join(exempt_globs)}): {len(exempt)} path(s), records written by other roles")
+    if builder:
+        print(f"  builder paths ({' '.join(builder_globs)}): {len(builder)} path(s), a parallel builder's")
+        for p in builder:
+            print(f"    {changed.get(p, 'rewritten')} {p}")
+    for p in notes:
+        print(f"  note: rewritten with content unchanged, not app source: {p}")
     for p in bad_changed:
         print(f"  VIOLATION {changed[p]} {p}")
     for p in bad_touched:
@@ -148,6 +183,36 @@ def cmd_footprint(a):
         print(f"globs: {' '.join(globs)}. Stop the story for a ruling; restore only with `restore`.")
         return 1
     print("clean: every path the tester touched matches a test glob")
+    return 0
+
+
+def exclude_specs(globs):
+    """Git pathspecs that leave the globs out, with the same meaning as `matches`."""
+    specs = []
+    for g in globs:
+        while g.startswith("**/"):
+            g = g[3:]
+        if g.endswith("/**") or "/" not in g:
+            specs.append(f":(exclude,glob)**/{g}")
+        else:
+            specs.append(f":(exclude,glob){g}")
+    return specs
+
+
+def cmd_diff(a):
+    if a.build is None:
+        ref = latest(a.repo, a.story)
+    else:
+        ref = f"{ref_prefix(a.story)}{a.build}"
+        if ref not in snapshots(a.repo, a.story):
+            sys.exit(f"no snapshot {ref}")
+    tree = worktree_tree(a.repo)
+    exempt_globs = DEFAULT_EXEMPT if a.exempt is None else a.exempt
+    args = ["diff", "--no-ext-diff", "--no-color"]
+    if a.name_only:
+        args.append("--name-status")
+    out = git(a.repo, *args, f"{ref}^{{tree}}", tree, "--", ".", *exclude_specs(exempt_globs))
+    sys.stdout.write(out)
     return 0
 
 
@@ -168,19 +233,25 @@ def cmd_clean(a):
     return 0
 
 
-def main():
+def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("command", choices=["snapshot", "footprint", "restore", "clean"])
+    p.add_argument("command", choices=["snapshot", "footprint", "diff", "restore", "clean"])
     p.add_argument("paths", nargs="*", help="restore: the paths to put back")
     p.add_argument("--repo", required=True, help="the service checkout")
     p.add_argument("--story", required=True, help="the story id, e.g. US-042")
     p.add_argument("--globs", nargs="+", help="test globs (default: %s)" % " ".join(DEFAULT_GLOBS))
     p.add_argument("--exempt", nargs="*", help="globs never counted as violations (default: %s; "
                    "pass --exempt with no globs to exempt nothing)" % " ".join(DEFAULT_EXEMPT))
-    a = p.parse_args()
+    p.add_argument("--source-globs", nargs="+", help="footprint: what counts as app source when a file "
+                   "is rewritten with its content unchanged (default: code files by extension)")
+    p.add_argument("--builder-paths", nargs="+", help="footprint: globs a parallel builder owns; "
+                   "listed, never a violation")
+    p.add_argument("--build", type=int, help="diff: the snapshot round to diff from (default: the latest)")
+    p.add_argument("--name-only", action="store_true", help="diff: print status and path only")
+    a = p.parse_args(argv)
     if not os.path.isdir(a.repo):
         sys.exit(f"no such repo: {a.repo}")
-    return {"snapshot": cmd_snapshot, "footprint": cmd_footprint,
+    return {"snapshot": cmd_snapshot, "footprint": cmd_footprint, "diff": cmd_diff,
             "restore": cmd_restore, "clean": cmd_clean}[a.command](a)
 
 

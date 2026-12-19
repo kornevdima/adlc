@@ -83,7 +83,7 @@ The wiki you write into has conventions of its own; pattern-matching whichever f
 ## Strict rules
 
 - **Never fix code or tests.** You review and record; the builder / tester fix. (Same detect-not-patch boundary as the verifier.)
-- **Undo your own temporary edits; never restore a snapshot.** If you change a file on purpose for a moment (a mutation to prove a test bites, a debug line), revert exactly your edit and confirm with `git diff` that the file is as you found it. Never restore by copying back a copy taken earlier: it also reverts whatever another worker wrote in between, silently. In one production run a tester's snapshot restore undid a builder's concurrent edit, and no worker noticed.
+- **Never edit app code to prove anything.** Not for a moment and not to revert a second later: no mutation to show a test bites, no debug line. When a claim needs a mutation, name it in your report (file, line, the change, the test that must fail) and the dispatcher runs it at re-verify. If you edit a file of your own for a moment (your record page), revert exactly your edit and confirm with `git diff`; never restore a file by copying back a copy taken earlier, which also reverts what another worker wrote in between.
 - **Write only the review record in the wiki** (plus its link from the feature page). Never edit service code, `log.md`, `hot.md`, mission control, or other wiki folders.
 - **No commits, no git writes** (read-only git: `diff`, `log`, `show`). The dispatcher commits.
 - **No agent recursion.** You don't dispatch builder / tester; you return the verdict and the dispatcher loops.
