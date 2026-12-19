@@ -171,6 +171,18 @@ class Discovery(VaultCase):
         for gate in ("backlog-fits", "index-clean", "links-resolve", "commercial-check"):
             code, data = self.step("exec", gate)
             self.assertEqual((code, data["exit_code"]), (0, 0), gate)
+        # a story that carries a blocking question stops the run until the question is answered
+        story = self.path("wiki/changes/EPIC-001/US-301/US-301.md")
+        with open(story, "a", encoding="utf-8") as f:
+            f.write("\n## Open\n\n- Blocking: may a guest pay by invoice? Answer: the shop owner.\n- The page title is not agreed; the designer answers.\n")
+        code, data = self.step("exec", "questions-answered")
+        self.assertEqual((code, data["status"], data["at"]), (1, "failed", "questions-answered"))
+        with open(story, encoding="utf-8") as f:
+            text = f.read()
+        self.write("wiki/changes/EPIC-001/US-301/US-301.md", text.replace("- Blocking: may a guest pay by invoice? Answer: the shop owner.\n", ""))
+        self.step("resume")
+        code, data = self.step("exec", "questions-answered")
+        self.assertEqual((code, data["exit_code"]), (0, 0))
         self.assertEqual((data["status"], self.keys(data)), ("paused", ["backlog-gate"]))
         code, data = self.step("gate", "backlog-gate", "approve", "--by", WHO)
         self.assertEqual(data["status"], "completed")
@@ -178,6 +190,26 @@ class Discovery(VaultCase):
         self.assertEqual((code, built["problems"], built["counts"]["requirements"]), (0, [], 3))
         self.assertEqual(self.json("sources", "vault", self.old, "--missing")[1]["missing"], [])
         self.assertEqual(self.json("lint", "--only", "links")[0], 0)
+
+    def test_a_services_architecture_is_put_to_the_operator_and_a_rejection_returns_to_it(self):
+        os.makedirs(self.path("services", "till"))
+        self.ok("profile", "set", "services.till", '{"path": "services/till", "layers": ["unit"], "gates": {"unit": {"run": "true"}}}')
+        self.to_draft()
+        self.step("exec", "capabilities-untouched")
+        self.step("gate", "capabilities-gate", "approve", "--by", WHO)
+        self.write_capabilities()
+        self.step("record", "capability-page[1]")
+        self.step("record", "capability-page[2]")
+        self.step("exec", "capabilities-match")
+        code, data = self.step("exec", "ids-kept")
+        self.assertEqual(self.keys(data), ["service-architecture[till]"])
+        code, data = self.step("record", "service-architecture[till]")
+        self.assertEqual((data["status"], self.keys(data)), ("paused", ["architecture-gate"]))
+        code, data = self.step("gate", "architecture-gate", "reject", "--by", WHO)
+        self.assertEqual((data["status"], self.keys(data)), ("running", ["service-architecture[till]"]))
+        self.step("record", "service-architecture[till]")
+        code, data = self.step("gate", "architecture-gate", "approve", "--by", WHO)
+        self.assertEqual(self.keys(data), ["backlog"])
 
     def test_a_capability_page_written_before_the_approval_stops_the_run(self):
         self.to_draft()

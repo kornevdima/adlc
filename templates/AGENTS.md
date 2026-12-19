@@ -14,6 +14,7 @@ This project is run with ADLC. Its knowledge is in `wiki/`, its settings are in 
 8. **A link to anything with an id is the id alone:** `[[FR-101]]`. `adlc index resolve <id>` says where it lives.
 9. **What a person decides is put to them as one question,** opening with the outcome the decision changes.
 10. **Leave nothing running** that you started, and never stop what you did not start.
+11. **A defect found outside a run becomes a story:** `kind: bug`, in its epic's folder, with an id from `adlc index next US`, once its cause was read or reproduced. It is built like any story.
 
 <!-- The project's own rules go here, one line each. Keep this file under 8 KB. -->
 

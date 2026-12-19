@@ -59,7 +59,7 @@ Not covered yet: `discover`, `research`, `write`, `export`, and the hooks refusi
 
 `_fixtures/use.sh <layer>...` copies layers into the case workspace in order.
 
-- `v3-library`: a lending-library vault in the version 3 layout. Three capabilities, an open epic with two stories that both change one requirement, a closed and archived epic, two decision records, one service whose gate command was never run. The unit tests copy it too.
+- `v3-library`: a lending-library vault in the version 3 layout. One domain page with four terms, three capabilities, an open epic with two stories that both change one requirement, a closed and archived epic, two decision records, one service whose gate command was never run. The unit tests copy it too.
 - `v3-governance`: on top of it, three accepted rulings on tools: two for one vendor with a far review date, one for another vendor past its date.
 - `v3-defects`: on top of it, one page with a link to an id that does not exist and a dated update block.
 - `ba-checkout`: a small vault in the 1.3 layout, used by the unit tests as the older vault given to discovery.

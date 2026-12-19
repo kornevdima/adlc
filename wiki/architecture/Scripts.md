@@ -29,12 +29,12 @@ The table lists each subcommand, its module and what it does.
 | `profile show`, `set`, `validate`, `verify-gates` | `profile.py` | Reads and writes the delivery profile; runs each gate command once and stamps the ones that exit 0 |
 | `ready` | `ready.py` | The readiness verdict for an epic: yes, yes-if or no, with each gap |
 | `run start`, `next`, `record`, `exec`, `gate`, `status`, `resume`, `abort`, `list`, `workflow` | `run.py`, `expr.py` | Drives a run from a workflow; evaluates conditions and fills templates |
-| `index build`, `resolve`, `register`, `board`, `change`, `capabilities`, `status`, `next` | `index.py`, `pages.py` | Ids to pages and sections, the registers, the board, an epic as one thing |
+| `index build`, `resolve`, `register`, `board`, `change`, `capabilities`, `status`, `next`, `glossary` | `index.py`, `pages.py` | Ids to pages and sections, the registers (the rulings on tools among them), the board, an epic as one thing, the project's terms and definitions. `status` closes and archives an epic with its last story |
 | `delta check`, `merge` | `delta.py` | A story's requirement changes against the capability pages |
 | `sources status`, `record`, `rebuild`, `vault`, `drop` | `sources.py` | What was ingested, and what an older vault holds |
 | `footprint snapshot`, `check`, `diff`, `restore`, `clean` | `footprint.py` | The build snapshot and the check that only test files changed since |
 | `handback check` | `handback.py` | A worker's report: its lines, its records, its gates' exit codes |
-| `lint` | `lint.py` | The writing check, history in a page, links by id; `--only commercial` on request |
+| `lint` | `lint.py` | The writing check, history in a page, links by id; `--only commercial` and `--only questions` on request |
 | `facts add`, `list`, `check`, `confirm`, `expire` | `facts.py` | Learned facts with a citation and a re-check date |
 | `work path`, `clean`, `size`, `copy` | `work.py` | The workspace; `clean` refuses any path outside it |
 | `hook <event>` | `hooks.py` | The plugin's hooks |

@@ -27,7 +27,7 @@ Writes `wiki/product/prd.md`, `context.md` and one page per domain. Method docum
 1. Read every source page the dispatch names, and each accepted ruling on a tool (`adlc index register approvals --status accepted`): what its compliance scope requires of the product goes under quality or scope, with the record's id.
 2. Write `prd.md`: frontmatter `type: product`, `title`, `status: draft`, then the sections below.
 3. Write `context.md`: the services, the outside systems, and who depends on whom, as a list or a Mermaid diagram.
-4. Write one page per domain, `wiki/product/<Domain>.md`: what it is responsible for, its terms with one line each, the services that implement it, its relations to the other domains.
+4. Write one page per domain, `wiki/product/<Domain>.md`: what it is responsible for, the services that implement it, its relations to the other domains, and a `## Terms` section with one line per term, `- **Term**: its definition`. A term is defined on one domain page only; `adlc index build` reports one defined twice with different words. A project that writes in a second language adds a `## Terms in translation` table: the term, then a column per language.
 
 The PRD says why and what, never how. Its sections: purpose; users (one line per role); what a user can do (one line per outcome, in the user's words, grouped by role); scope; non-goals (each with its reason, or it is an open question); quality (the thresholds the sources state); open questions (each with who can answer it and what it blocks).
 
@@ -74,7 +74,7 @@ Turn the capability pages into epics and stories. Method document: `references/b
 5. Write the story's requirement delta (below).
 6. Run `adlc delta check <story>` for each story, then `adlc delta check --all`, and fix what they report.
 
-A question nobody has evidence for becomes a story with `kind: spike`: its acceptance is the question and what counts as answered.
+A question nobody has evidence for becomes a story with `kind: spike`: its acceptance is the question and what counts as answered. A question a person must answer before a story can be built is a line under that story's `## Open` that starts with `Blocking:`, with who answers; the backlog is not accepted while one is there. Any other open point is a plain line.
 
 ### The requirement delta
 

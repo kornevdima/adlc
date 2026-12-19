@@ -162,6 +162,14 @@ Delta rules.
 - A new id is taken with `adlc index next <prefix>`, which counts the capability pages and the open stories' deltas, so two stories never mint the same number in one session. Two operators can: the index build reports an id two open stories add, and the merge stops on an id that already exists.
 - Until its story merges, an added requirement is in the index with the status `proposed` and the story page as its place, so a link to it resolves.
 
+## A domain page and its terms
+
+`product/<Domain>.md` says what the domain is responsible for and holds the project's terms: a `## Terms` section, one line per term, `- **Term**: its definition`. A term is defined on one domain page; the index reports one defined twice with different words. A project that writes in a second language adds a `## Terms in translation` table, the term first, then a column per language. `adlc index build` reads both into the index's `terms`, and `adlc index glossary` prints them with the id families, the tree of domains, capabilities and requirements, and a line for every id. No glossary page is committed.
+
+## Closing an epic
+
+An epic is closed when every one of its stories is done. The command does it when the last one is marked done: the epic's status becomes `done` and `changes/<EPIC-ID>/` moves to `changes/archive/<EPIC-ID>/`, in the product wiki and under the same path in each service's code wiki. An epic page that appears again outside the archive is reported by the index as an id on two pages.
+
 ## A decision record
 
 Numbered, append only, one folder for product decisions. A service's architecture decisions live in its code wiki's `architecture/` in the same form. A ruling on a tool or a vendor is a decision record with four more frontmatter lines: `scope: governance`, `tool`, `use_case` and `expires`. The index reports a governance record that names no tool or purpose, or whose date does not parse.

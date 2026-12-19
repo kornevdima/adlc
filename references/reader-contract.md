@@ -36,6 +36,7 @@ The table gives each thing a reader shows, the data it comes from, and the comma
 | Follows a link written as an id, `[[FR-101]]`, to its page and section | `index.json`: `ids[<id>].page` and `.section` | `adlc index resolve <id>` |
 | Shows the requirement, story, bug, epic and decision registers | `index.json`: `registers`, then each id's entry | `adlc index register <name>` |
 | Shows the rulings on tools and vendors, and which are due for review | `index.json`: `registers.approvals`; each entry's `tool`, `use_case` and `expires`. Due is computed, not stored: past the date, or within the profile's `governance.warn_days` (60 when absent) | `adlc index register approvals` |
+| Shows the project's definitions: the id families, the domains with their capabilities and terms, every id | `index.json`: `terms` (term, definition, domain, page, translations), `capabilities` and `ids` | `adlc index glossary` |
 | Shows the board: the stories of each open epic by status | `index.json`: entries of kind `story` and `bug`, their `epic` and `status` | `adlc index board` |
 | Opens an epic as one thing: its page, its stories, each story's records in the wiki and in every service's code wiki | `index.json`: a story's `records` and `service_records` | `adlc index change <epic>` |
 | Lists the capabilities first, each with its requirements | `index.json`: `capabilities` | `adlc index capabilities` |

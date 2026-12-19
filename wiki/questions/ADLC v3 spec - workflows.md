@@ -105,15 +105,19 @@ One story from contract to commit. It carries the current loop's stages, with it
 | `footprint` | gate (check) | `'e2e' in service.layers` | `adlc footprint check` passes; a failure stops the run for a ruling |
 | `review` | worker (reviewer) | | `review.md`, and the recorded `verdict` |
 | `review-gate` | gate (check, from `steps.review.verdict`) | | On `changes-requested`, back to `build`, at most 3 rounds |
-| `design-review` | worker (design reviewer) | `story.ui and profile.design` | The design review |
+| `design-review` | worker (design reviewer) | `story.ui and profile.design` | The design review, and the recorded `verdict` |
+| `design-gate` | gate (check, from `steps.design-review.verdict`) | `story.ui and profile.design` | On `changes-requested`, back to `build`, at most 3 rounds |
 | `cheap-gates` | gate (check) | | Lint, typecheck and unit exit 0, for the ones the service has |
-| `verify` | worker (verifier) | `service.runnable` | `verification.md` |
+| `verify` | worker (verifier) | `service.runnable` | `verification.md`, and the recorded `verdict` |
+| `verify-gate` | gate (check, from `steps.verify.verdict`) | `service.runnable` | On `fail`, back to `build`, at most 3 rounds |
 | `reverify` | fan-out over `story.services`, one gate (check) `all-gates` | | Every gate command of the service run again by the engine, whatever the workers reported |
 | `commit-gate` | gate | who: `profile.review.commit`; the operator's when `story.risk == 'high'` | The verdict |
 | `commit` | skill | | The commit with the story's id, made by the dispatcher |
 | `delta-merge` | script | | The capability pages updated |
 | `close` | script | | The story's status set to done |
 | `reconcile` | worker (method worker) | `true in steps.review.plan_impact` | Changes to the remaining stories |
+
+The last step, `close`, marks the story done. When that was the last open story of its epic, the command also sets the epic done and moves its folder to `changes/archive/`, in the product wiki and in each service's code wiki.
 
 Not in the workflow yet: showing that one mutation bites at `reverify`. The engine re-runs the gate commands; the mutation is still the dispatcher's act and has no check.
 
@@ -136,9 +140,11 @@ From sources to an approved backlog. It replaces the BA pass. It takes one optio
 | `capabilities-match` | gate (check) | The pages are exactly the approved list. A failure stops the run |
 | `ids-kept` | gate (check), only with `old_vault` | Every requirement id of the older vault is in this wiki or was dropped by a person's word. A failure stops the run |
 | `architecture` | fan-out over the profile's services, one skill step (fork) | The service's drivers, domain model and decision records |
+| `architecture-gate` | gate (operator), only when the profile has services | The operator's ruling on the services' architecture. A rejection returns to `architecture`, whose lanes all run again, at most 3 rounds |
 | `backlog` | skill | Epic folders and story pages with their requirement changes |
 | `backlog-fits`, `index-clean`, `links-resolve` | gates (check) | `adlc delta check --all`, `adlc index build` and the link and history checks of `adlc lint` pass; a failure returns to `backlog` |
 | `commercial-check` | gate (check) | No effort, staffing or rate figures in the product, capability and change pages |
+| `questions-answered` | gate (check) | `adlc lint --only questions wiki/changes` passes: no story has a line that starts with `Blocking:` under its `## Open`. A failure stops the run until each question was put to the operator and its line removed |
 | `backlog-gate` | gate (operator) | The accepted backlog and the first release |
 
 "Nothing is written to `capabilities/` before the operator approves the list" is held by three checks, not by a sentence: the baseline, the check before the gate, and the match after the pages are written. The list is the whole list, so a run on a vault that already has capabilities names them too.

@@ -301,6 +301,10 @@ class Run:
         """Forget the steps from `first` to `last`, so a fix round runs them again."""
         for step in siblings[first:last + 1]:
             self.steps.pop(step["id"] if item is None else f"{step['id']}[{item}]", None)
+            if step["type"] == "fan-out":  # its lanes run again too, over a list read afresh
+                for lane in self.state.get("fanout", {}).pop(step["id"], []):
+                    for inner in step["steps"]:
+                        self.steps.pop(f"{inner['id']}[{lane}]", None)
 
     def verdict(self, step, key, siblings, item, option, by, note=None):
         """Record a gate's verdict and do what a rejection does."""

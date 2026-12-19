@@ -27,7 +27,7 @@ Write for the reader named in the task. If none is named, write for someone who 
 
 ## Translating
 
-Keep the structure, the ids and the code as they are. Use the project's terms for the target language when it has them, and keep one term for one thing. Do not translate a product's own names, a command or a file name.
+Keep the structure, the ids and the code as they are. Use the project's terms for the target language when it has them (`adlc index glossary <term>`), and keep one term for one thing. Do not translate a product's own names, a command or a file name.
 
 ## The pass for machine-written patterns
 

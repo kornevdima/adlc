@@ -299,3 +299,59 @@ class Approvals(FixtureCase):
         code, data = self.json("index", "build")
         self.assertEqual(code, 1)
         self.assertEqual(len([p for p in data["problems"] if "DEC-0008" in p]), 2, data["problems"])
+
+
+class Glossary(FixtureCase):
+    def test_the_terms_of_a_domain_page_are_in_the_index_with_their_domain_and_page(self):
+        code, data = self.json("index", "build")
+        self.assertEqual((code, data["problems"]), (0, []))
+        with open(self.path(".adlc", "local", "index.json")) as f:
+            index = json.load(f)
+        self.assertEqual(schema.check(index, "index"), [])
+        self.assertEqual([t["term"] for t in index["terms"]], ["Fine", "Loan", "Loan limit", "Renewal"])
+        self.assertEqual({k: index["terms"][2][k] for k in ("definition", "domain", "page")},
+                         {"definition": "how many loans a member may hold at once.", "domain": "Lending", "page": "product/Lending.md"})
+
+    def test_the_glossary_prints_the_families_the_tree_the_terms_and_every_id(self):
+        code, data = self.json("index", "glossary")
+        self.assertEqual(code, 0)
+        self.assertEqual([f["prefix"] for f in data["families"]], ["BR", "DEC", "EPIC", "FR", "NFR", "SR", "US"])
+        lending = data["domains"][0]
+        self.assertEqual((lending["name"], [c["title"] for c in lending["capabilities"]], len(lending["terms"])),
+                         ("Lending", ["Borrow a book", "Renew a loan", "Return a book"], 4))
+        self.assertEqual(lending["capabilities"][1]["requirements"], [{"id": "FR-301", "title": "Renew a loan once"}])
+        self.assertEqual(len(data["ids"]), 14)
+        out = self.ok("index", "glossary")
+        self.assertIn("    FR: a functional requirement: something a user can do", out)
+        self.assertIn("    Renewal: a loan's due date moved later, once, at the member's request.", out)
+
+    def test_one_term_or_one_id_is_looked_up_and_an_unknown_name_exits_1(self):
+        code, data = self.json("index", "glossary", "loan LIMIT")
+        self.assertEqual((code, data["term"], data["domain"]), (0, "Loan limit", "Lending"))
+        code, data = self.json("index", "glossary", "DEC-0007")
+        self.assertEqual((code, data["kind"], data["where"]), (0, "decision", "decisions/DEC-0007 A loan is renewed once.md"))
+        self.assertEqual(self.json("index", "glossary", "Shelf"), (1, {"name": "Shelf", "found": False}))
+
+    def test_a_term_defined_twice_with_other_words_and_a_line_that_is_no_term_are_problems(self):
+        self.write("wiki/product/Catalogue.md", "---\ntype: product\n---\n\n# Catalogue\n\n## Terms\n\n"
+                   "- **Loan**: a book that is out.\n- **Copy**: one physical book.\n- a line with no definition\n"
+                   "- **Fine**: what a member owes for a late return, counted per day.\n\n"
+                   "## Terms in translation\n\n| Term | Ukrainian |\n|---|---|\n| Copy | примірник |\n")
+        code, data = self.json("index", "build")
+        self.assertEqual(code, 1)
+        self.assertEqual(sorted(data["problems"]),
+                         ["product/Catalogue.md: line 11: a term is written `- **Term**: its definition`",
+                          "the term Loan is defined twice with different text: product/Catalogue.md and product/Lending.md"])
+        code, data = self.json("index", "glossary", "copy")
+        self.assertEqual((data["domain"], data["translations"]), ("Catalogue", {"Ukrainian": "примірник"}))
+        self.assertIn("Copy (Ukrainian: примірник): one physical book.", self.ok("index", "glossary"))
+
+    def test_the_glossary_page_is_written_under_the_local_folder_only_on_request(self):
+        self.ok("index", "glossary")
+        self.assertFalse(os.path.exists(self.path(".adlc", "local", "exports", "glossary.md")))
+        self.assertIn("wrote .adlc/local/exports/glossary.md", self.ok("index", "glossary", "--out"))
+        with open(self.path(".adlc", "local", "exports", "glossary.md"), encoding="utf-8") as f:
+            page = f.read()
+        self.assertIn("### Lending", page)
+        self.assertIn("- Loan: a book a member holds, from checkout at the desk to its return.", page)
+        self.assertFalse(os.path.exists(self.path("wiki", "glossary.md")))

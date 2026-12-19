@@ -153,7 +153,21 @@
           "type": "worker",
           "worker": "design-reviewer",
           "if": "story.ui and profile.design",
-          "description": "Judge the built interface against the design system."
+          "description": "Judge the built interface against the design system. Record the verdict with --set verdict=approved or verdict=changes-requested."
+        },
+        {
+          "id": "design-gate",
+          "type": "gate",
+          "who": "check",
+          "if": "story.ui and profile.design",
+          "options": [
+            "approved",
+            "changes-requested"
+          ],
+          "verdict_from": "steps.design-review.verdict",
+          "on_reject": "build",
+          "max_rounds": 3,
+          "description": "A design review that asks for changes returns to the build, at most three rounds."
         },
         {
           "id": "cheap-gates",
@@ -174,7 +188,21 @@
           "produces": [
             "verification.md"
           ],
-          "description": "Judge the running system against the contract's scenarios."
+          "description": "Judge the running system against the contract's scenarios. Record the verdict with --set verdict=pass or verdict=fail."
+        },
+        {
+          "id": "verify-gate",
+          "type": "gate",
+          "who": "check",
+          "if": "service.runnable",
+          "options": [
+            "pass",
+            "fail"
+          ],
+          "verdict_from": "steps.verify.verdict",
+          "on_reject": "build",
+          "max_rounds": 3,
+          "description": "A failed verification returns to the build, at most three rounds."
         }
       ]
     },

@@ -39,9 +39,11 @@ A step that must leave a file is not recorded until the file exists. A failed st
 | `capabilities-match` | A check that the pages are exactly the approved list |
 | `ids-kept` | With an older vault: a check that each of its requirement ids is in this wiki |
 | `service-architecture` | Each service's drivers, domain model and decision records in its code wiki |
+| `architecture-gate` | The operator's ruling on the services' architecture: one question per service, with what its method reported as open. A rejection runs the architecture step again |
 | `backlog` | Epic folders and story pages under `wiki/changes/`, each story with its requirement changes |
 | `backlog-fits`, `index-clean`, `links-resolve` | Checks: every story's changes fit, every id parses once, every link by id resolves |
 | `commercial-check` | A check that no effort, staffing or rate figure was copied from a statement of work |
+| `questions-answered` | A check that no story carries a line that starts with `Blocking:` under its `## Open`. When it fails, put each such question to the operator, one at a time; write the answer where it belongs (a requirement, the story, a proposed decision), take the line out, then `adlc run resume` |
 | `backlog-gate` | The operator accepts the backlog and names the first release |
 
 ## Rules

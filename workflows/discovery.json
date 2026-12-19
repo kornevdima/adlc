@@ -147,6 +147,19 @@
       ]
     },
     {
+      "id": "architecture-gate",
+      "type": "gate",
+      "who": "operator",
+      "if": "profile.services",
+      "options": [
+        "approve",
+        "reject"
+      ],
+      "on_reject": "architecture",
+      "max_rounds": 3,
+      "description": "Each service's architecture is put to the operator: its requirements understood, its domain modelled, its decisions proposed, its gates in the profile. A rejection returns to the architecture step."
+    },
+    {
       "id": "backlog",
       "type": "skill",
       "skill": "ba-method",
@@ -203,6 +216,17 @@
       "on_reject": "backlog",
       "max_rounds": 3,
       "description": "No effort, staffing or rate figures copied from a statement of work."
+    },
+    {
+      "id": "questions-answered",
+      "type": "gate",
+      "who": "check",
+      "options": [
+        "pass",
+        "fail"
+      ],
+      "check": "adlc lint --only questions wiki/changes",
+      "description": "No story carries a blocking question. On a failure, put each one to the operator, one at a time, write the answer where it belongs and take the line out; then resume."
     },
     {
       "id": "backlog-gate",

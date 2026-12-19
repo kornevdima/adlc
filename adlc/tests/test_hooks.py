@@ -256,6 +256,16 @@ class Session(HookCase):
         out = fire("session-start", cwd=self.root, session_id="s1")[1]
         self.assertIn("ADLC approvals: 1 past its review date (DEC-0008). See `adlc index register approvals`.", out)
 
+    def test_session_start_names_the_skills_for_the_tools_the_profile_names(self):
+        self.assertNotIn("ADLC tools", fire("session-start", cwd=self.root)[1])
+        self.ok("profile", "set", "toolset", '{"reader": "Obsidian", "graph": true, "code_nav": ["Semble", "Serena"]}')
+        out = fire("session-start", cwd=self.root)[1]
+        self.assertIn("ADLC tools: the reader is Obsidian: load `reader-obsidian`", out)
+        self.assertIn("load `code-graph` before asking what calls or touches a piece of code", out)
+        self.assertIn("for finding code, use Semble, Serena before a text search.", out)
+        self.ok("profile", "set", "toolset", '{"reader": "wiki-renderer"}')
+        self.assertNotIn("ADLC tools", fire("session-start", cwd=self.root)[1])
+
     def test_another_host_gets_one_json_object_in_its_own_shape(self):
         def other(event_name, host, **event):
             out = io.StringIO()

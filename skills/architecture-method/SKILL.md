@@ -24,7 +24,7 @@ Nothing goes in the product wiki, and no page is named after a gate.
 
 ## The gates
 
-The method has four checkpoints, in order. Each is a decision a person takes. You prepare what they rule on; you never write a verdict. A verdict is a line under `## Gates` on the epic page, written by the dispatcher after the person rules.
+The method has four checkpoints, in order. Each is a decision a person takes. You prepare what they rule on; you never write a verdict. In discovery the operator rules on a service's architecture at the run's `architecture-gate`. For an epic planned later, a verdict is a line under `## Gates` on the epic page, written by the dispatcher after the person rules.
 
 | Gate | Question | What you prepare |
 |---|---|---|

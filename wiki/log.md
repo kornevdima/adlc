@@ -21,6 +21,15 @@ Append-only. New entries go at the TOP. Never edit past entries.
 
 Entry format: `## [YYYY-MM-DD] operation | Title`
 
+## [2026-12-19] build | The gaps in version 3, before its first install
+- **Trigger:** the operator had the clean-up committed and asked for the gaps to be built next.
+- **Delivery workflow:** a gate on the verifier's verdict and one on the design review's, each back to the build for at most three rounds. `deliver` states the story's branch, what goes in which commit, when the deploy worker is dispatched, what a spike's path is, and that a packet carries the facts stored about the service.
+- **Discovery workflow:** the operator's gate after the architecture step, and a check that no story carries a blocking question before the backlog is accepted (`adlc lint --only questions`).
+- **The command:** marking the last open story of an epic done closes the epic and moves it to the archive in every wiki. `adlc index glossary` prints the id families, the domains with their capabilities and terms, and every id; terms are read from a `## Terms` section on each domain page. The session-start hook names the skills for the tools the profile names.
+- **Fixed on the way:** a gate that returned to a fan-out step did not reopen its lanes.
+- **Checked:** the package tests, with new ones for each gate, the epic closing, the terms, the glossary, the question check and the hook line; the budget and references checks.
+- **Not done:** no session has run any of it and it has no eval case; six of the twelve are a line of text in a skill, not a check, and the plan page says which; the workflows keep version 1.0.0 as the plugin keeps 3.0.0.
+
 ## [2026-12-19] build | The clean-up before the first install of 3.0.0
 - **Trigger:** the operator accepted the last decision and asked for the clean-up before the release, at the same version: the plugin was not installed anywhere yet.
 - **Version:** back to 3.0.0 in the three manifests and the package. The governance fix logged below as 3.0.1 is part of 3.0.0.

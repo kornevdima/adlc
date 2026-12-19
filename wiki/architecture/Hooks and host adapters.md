@@ -30,7 +30,7 @@ The table lists each hook and what it does.
 | `PreToolUse` on the hand-back tool | Runs the hand-back check on a worker's report and refuses an incomplete one with what is missing; gives way after three refusals of one worker |
 | `SubagentStart` | Tells a worker where its workspace is and which lines its report ends with |
 | `SubagentStop` | The same report check, for a host that gives the report at the stop |
-| `SessionStart` | Adds the plugin's `bin/` to the shell path through the host's environment file, and prints the command's full path. Prints each open run and where it stands, the readiness at its start, the facts due and the rulings on tools past their review date; notes which ports of the profile's range already listen |
+| `SessionStart` | Adds the plugin's `bin/` to the shell path through the host's environment file, and prints the command's full path. Prints each open run and where it stands, the readiness at its start, the facts due, the rulings on tools past their review date, and the skills to load for the tools the profile names; notes which ports of the profile's range already listen |
 | `Stop` | Refuses the stop once while a port of the range listens that did not when the session started |
 
 ## What was learned about the host

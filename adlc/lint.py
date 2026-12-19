@@ -19,7 +19,9 @@ CHECKERS = {
     "commercial": os.path.join(PLUGIN, "adlc", "checks", "commercial_check.py"),
 }
 CHECKS = ("writing", "history", "links")  # what runs by default
-ON_REQUEST = ("commercial",)             # only with --only: a product may carry prices of its own
+ON_REQUEST = ("commercial", "questions")  # only with --only: a product may carry prices of its own,
+                                          # and a story may carry an open point into its build
+BLOCKING = re.compile(r"^\s*[-*]\s*\**blocking\b", re.I)
 # History is what these hold: a closed epic, a decision that supersedes another, a source as of its date.
 HISTORY_SKIP = ("changes/archive/", "decisions/", "sources/", "meta/")
 LINK_SKIP = ("changes/archive/", "sources/")
@@ -121,6 +123,23 @@ def check_links(v, paths, ids):
     return found
 
 
+def check_questions(v, paths):
+    """A story of an open epic whose `## Open` section holds a line marked as blocking."""
+    found = []
+    for path in paths:
+        rel = _rel(v, path)
+        parts = rel.split("/") if rel else []
+        if len(parts) != 4 or parts[0] != "changes" or parts[1] == "archive" or parts[3] != parts[2] + ".md":
+            continue
+        lines = index.read(path).split("\n")
+        span = pages.section(lines, "Open")
+        for n in range(span[0] + 1, span[1]) if span else ():
+            if BLOCKING.match(lines[n]):
+                found.append({"check": "questions", "file": v.rel(path), "line": n + 1,
+                              "text": "a blocking question is open: " + lines[n].strip()[:120]})
+    return found
+
+
 def cmd_lint(v, a):
     checks = a.only or list(CHECKS)
     paths = files(v, a.paths)
@@ -131,6 +150,8 @@ def cmd_lint(v, a):
         found += check_history(v, paths)
     if "commercial" in checks:
         found += check_commercial(v, paths, a.strict)
+    if "questions" in checks:
+        found += check_questions(v, paths)
     if "links" in checks:
         found += check_links(v, paths, index.refresh(v)[0]["ids"])
     found.sort(key=lambda f: (f["file"], f["line"], f["check"]))
@@ -145,6 +166,6 @@ def register(sub, common):
                        help="check pages: the writing check, no history in a page, a link by id resolves")
     p.add_argument("paths", nargs="*", help="files or folders (default: the whole wiki)")
     p.add_argument("--only", action="append", choices=CHECKS + ON_REQUEST,
-                   help="run one check (repeatable); `commercial` runs only when named")
+                   help="run one check (repeatable); `commercial` and `questions` run only when named")
     p.add_argument("--strict", action="store_true", help="writing check: report the findings marked for review too")
     p.set_defaults(run=cmd_lint)

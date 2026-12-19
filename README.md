@@ -69,7 +69,7 @@ wiki/
 services/          the services' repositories, each with its own code wiki
 ```
 
-A register is not a page. `adlc index register requirements` prints one, `adlc index board` prints the board, and `adlc index resolve FR-101` says where an id lives. A reader that knows the index shows the same; what a reader can rely on is in [`references/reader-contract.md`](references/reader-contract.md).
+A register is not a page. `adlc index register requirements` prints one, `adlc index board` prints the board, `adlc index resolve FR-101` says where an id lives, and `adlc index glossary` prints what the project's ids and terms mean. A reader that knows the index shows the same; what a reader can rely on is in [`references/reader-contract.md`](references/reader-contract.md).
 
 ## What the checks hold
 

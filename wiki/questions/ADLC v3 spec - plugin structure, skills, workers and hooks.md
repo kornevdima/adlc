@@ -200,7 +200,7 @@ Beside the budgets: every skill and worker a workflow or a worker definition nam
 - **38 method documents still describe another layout in their prose.** The index files of `ba/` and `shift-left/` and the PRD method were rewritten for version 3; the rest stay behind the sentence in the method skills that the skill's own formats apply where a document differs. Every other reference was brought to version 3 or deleted, and `adlc/checks/references_check.py` holds that.
 - **The graph scripts still write version 1 files.** `regenerate.py` rewrites the hot cache, appends to the log and writes a folder index, and several scripts print the old skill names.
 - **Two other hosts get two hooks.** Their hook files call `adlc hook session-start` and `adlc hook stop` with `--host`; the blocking hooks and the menu split are not available there. Neither was run on its host.
-- **A spike has no workflow.** `deliver` sends a story with `kind: spike` to the method worker with `spike-method`.
+- **A spike has no workflow, and a stated path.** `deliver` starts no run for a story with `kind: spike`: it sends it to the method worker with `spike-method`, puts the findings to the operator, and marks the story done with `adlc index status`.
 - **A service's decision records are outside the index,** and `adlc lint` does not check links on a code wiki page. Two services planned at once can take the same decision number.
 - **No page template** for a source page, a design brief, a spike's findings, the PRD or a service's architecture pages; the skills that write them carry the format.
 - **No worker has been dispatched in a run.** In an eval a session took a delivery run as far as the contract gate, which is before the first worker. `discover`, `research`, `write`, `export` and `govern` have no eval case.
@@ -217,7 +217,7 @@ As done. The check scripts moved to `adlc/checks/` and still run on their own; `
 | `board.py`, `glossary.py`, `build_index_json.py` | `adlc index` (the board and the registers are views of the index; the glossary's id tables come from it) |
 | `records_check.py`, `page_history_check.py` | `adlc lint` and the delta merge |
 | `guard_env.py` | The `PreToolUse` hook, with the script in `adlc/checks/` |
-| `toolset.py` | Removed. The profile has a `toolset` field and a `design` field; nothing reads `toolset` yet |
+| `toolset.py` | Removed. The profile has a `toolset` field and a `design` field; the session-start hook reads `toolset` and names the skills to load |
 | `tells_check.py`, `upstream_redact_check.py`, `commercial_check.py` | `adlc lint` for the first and the third, with all three in `adlc/checks/`; the redaction check is run as a script |
 | `relink.py` | Kept in `adlc/checks/` for page renames; no subcommand calls it |
 | `migrate_1_3.py`, `okf_export.py`, `board.py`, `glossary.py`, `build_index_json.py`, `records_check.py` | Removed |

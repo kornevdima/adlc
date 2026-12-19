@@ -18,7 +18,8 @@ It works for a requirement (`FR-101`), a story (`US-901`), an epic (`EPIC-901`) 
 
 When you do not have the id:
 
-- `adlc index register requirements` (also `stories`, `bugs`, `epics`, `decisions`); `--status <status>` narrows it.
+- `adlc index register requirements` (also `stories`, `bugs`, `epics`, `decisions`, `approvals`); `--status <status>` narrows it.
+- `adlc index glossary` prints what the project's words mean: what each family of ids is, the domains with their capabilities and terms, and one line for every id. `adlc index glossary <term or id>` prints one definition and where it lives. Read it before you ask what a word of the project means.
 - `adlc index board` shows each open epic's stories by status; `--all` adds archived epics.
 - The capability pages are the map of the product: list `wiki/capabilities/` and read the `Purpose` of the one that fits.
 

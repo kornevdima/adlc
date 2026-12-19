@@ -75,7 +75,7 @@ What the sources do not settle, one per line, each naming who can answer it and 
 
 ### Step 8: The context page and the domain pages
 
-`context.md`: the services, the outside systems, and who depends on whom, as a list or a Mermaid diagram. One page per domain: what it is responsible for, its terms with one line each, the services that implement it, its relations to the other domains.
+`context.md`: the services, the outside systems, and who depends on whom, as a list or a Mermaid diagram. One page per domain: what it is responsible for, the services that implement it, its relations to the other domains, and a `## Terms` section with one line per term, `- **Term**: its definition`.
 
 ## Output specification
 

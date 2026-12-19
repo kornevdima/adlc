@@ -41,10 +41,10 @@ Statuses: `[ ]` not started, `[→]` in progress, `[✓]` done, `[!]` blocked.
 - [✓] H3 The helper scripts and their documents (the two that install from the network were not run)
 - [✓] H4 The unloaded references: deleted, after the three things that passed the test
 - [✓] H5 Leftovers in the repository (the local branches are the operator's to delete)
-- [ ] H6 The gaps in version 3 itself
+- [✓] H6 The gaps in version 3 itself (built; no session has run them)
 - [✓] H7 The release check and the as-built pages
 
-**Built on 2026-12-19,** on branch `fix/govern-3.0.1`, uncommitted. The operator ruled that the version stays 3.0.0: the plugin was not installed anywhere yet, so the clean-up goes into the first release and nothing is bumped. What differs from the plan as written below is listed under "What the build changed".
+**Built on 2026-12-19,** on branch `fix/govern-3.0.1`: the clean-up in one commit, the gaps of H6 after it. The operator ruled that the version stays 3.0.0: the plugin was not installed anywhere yet, so the clean-up goes into the first release and nothing is bumped. What differs from the plan as written below is listed under "What the build changed".
 
 ## How the review was done
 
@@ -215,7 +215,7 @@ Open for the build: whether `adlc lint` flags a capitalised term a capability pa
 
 ## Order and releases
 
-One version. The operator ruled on 2026-12-19 that the clean-up ships as 3.0.0 with no bump, because the plugin was not installed anywhere yet. H0 to H5 and H7 are built. H6 is the next piece of work and gets its own proposal pages first; whether it also goes into 3.0.0 or follows as a later version is the operator's call when it is built.
+One version. The operator ruled on 2026-12-19 that the clean-up ships as 3.0.0 with no bump, because the plugin was not installed anywhere yet. Every package is built. The operator asked for H6 to be built straight after the clean-up, so its design is in the table under H6 and in the four specification pages, with no separate proposal pages. The two workflows keep version 1.0.0 for the same reason the plugin keeps 3.0.0.
 
 ## What the build changed
 
@@ -225,6 +225,29 @@ One version. The operator ruled on 2026-12-19 that the clean-up ships as 3.0.0 w
 - **The other hosts' hooks** go through a new option, `adlc hook <event> --host cursor|copilot`, so the shape each host reads is in one tested place. How each host names its plugin folder was not confirmed: the hook file tries a variable, then the shell path, then prints an empty object.
 - **`references_check.py`** treats a folder named with a trailing slash as loading the files directly in it, and a reference named by a loaded reference as loaded. That is how the 39 method files under `ba/` count as loaded.
 - **Not run:** `setup-ub-mode.sh` and `setup-graphify.sh`, which install from the network. Their messages and documents were changed; the scripts' logic was not.
+
+## What the build of H6 changed
+
+The table lists each gap and how it was closed. "Check" means a gate, a command or a hook holds it; "text" means a line in a skill, which nothing enforces.
+
+| # | Closed by | Held by |
+|---|---|---|
+| A1 | `verify-gate` in the delivery workflow: a `fail` returns to `build`, three rounds. `deliver` says a defect that is not the story's becomes a bug story | Check, and text for the bug story |
+| A2 | `design-gate`: `changes-requested` returns to `build`, three rounds | Check |
+| A3 | `architecture-gate` in discovery, the operator's. A rejection runs the architecture step again for every service. The verdict stays in the run's record: an epic page does not exist yet, and the ruling is about a service, so nothing is copied to an epic | Check |
+| A4 | `questions-answered` in discovery: `adlc lint --only questions` fails while a story has a line that starts with `Blocking:` under `## Open`. The BA method writes that form | Check |
+| A5 | `adlc index status <story> done` closes the epic with its last story and moves it to the archive in every wiki; it refuses over an existing archive folder | Check |
+| A6 | A paragraph in `deliver`: the `deployer` is dispatched only on the operator's word, with the authorisation in the packet | Text |
+| A7 | `deliver`: a branch named by the story id in each service, the service's records in the service's commit, the vault committed last with the same id | Text |
+| A8 | Rule 11 of the vault's `AGENTS.md` template | Text |
+| A9 | The session-start hook prints which skills to load and which tools to use first, from the profile's `toolset` | Check that it is said; loading is still the session's act |
+| A12 | `## Terms` on a domain page, read into the index; `adlc index glossary` with a lookup by term or id and `--out` | Check for a term defined twice or a malformed line |
+| A13 | A packet line in `deliver`: the facts stored about the service | Text |
+| A14 | `deliver`: a spike gets no run, goes to the method worker, and is marked done by the dispatcher after the operator read the findings | Text |
+
+Also found and fixed on the way: a gate that returned to a fan-out step left the fan-out's lanes marked complete, so nothing ran again. The engine now reopens them.
+
+Left out: a lint finding for a capitalised word a capability page uses and no domain page defines. It would need a list of ordinary capitalised words to be useful, and nobody has asked for it.
 
 ## Rulings
 
@@ -253,6 +276,6 @@ The operator ruled on 2026-12-19 (decided_by: the operator; evidence: the sessio
 - The 38 method documents, the advisor document and the BA orientation document were not read.
 - None of the helper scripts was run. Whether the mutation tool can be a profile gate at all is open.
 - Whether a session follows a method skill's override, or a path from the method document, has not been seen in a run.
-- No worker has been dispatched in a version 3 run, so A1, A2 and A6 are read from the workflow file, not observed.
+- No worker has been dispatched in a version 3 run. The new gates, the closing of an epic and the glossary are held by unit tests that walk the workflows with the test standing in for the skills and workers; no session has run them, and they have no eval case.
 - The test was applied by this session from the architecture page and the specification's table of what was left out. A rule marked "stays dropped" was not put to the operator one by one.
 - The glossary's form is a proposal from the ruling, checked against the header of the version 1 script. Its handling of stakeholder and open-question registers has no counterpart yet: version 3 has no such registers.

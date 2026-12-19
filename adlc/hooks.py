@@ -215,6 +215,20 @@ def command_on_path():
     return f"ADLC: the `adlc` command is {os.path.join(folder, 'adlc')}. If the shell says `adlc` is not found, call it by that path."
 
 
+def tools_line(profile):
+    """What the profile's `toolset` means for this session: the skills to load and the tools to use first."""
+    toolset = profile.get("toolset") if isinstance(profile.get("toolset"), dict) else {}
+    parts = []
+    if "obsidian" in str(toolset.get("reader") or "").lower():
+        parts.append("the reader is Obsidian: load `reader-obsidian` before setting it up or writing a page only it shows")
+    if toolset.get("graph") is True:
+        parts.append("the project keeps a code graph: load `code-graph` before asking what calls or touches a piece of code")
+    nav = [str(n) for n in toolset.get("code_nav") or [] if n]
+    if nav:
+        parts.append(f"for finding code, use {', '.join(nav)} before a text search")
+    return "ADLC tools: " + "; ".join(parts) + "." if parts else None
+
+
 def session_start(event, v):
     from . import run as runs
     lines = [command_on_path()]
@@ -244,6 +258,9 @@ def session_start(event, v):
     if expired:
         lines.append(f"ADLC approvals: {len(expired)} past its review date ({', '.join(expired)}). "
                      "See `adlc index register approvals`.")
+    tools = tools_line(read_profile(v))
+    if tools:
+        lines.append(tools)
     if os.path.exists(os.path.join(v.local, STOP_FILE)):
         lines.append(f"ADLC: a stop file exists ({v.rel(os.path.join(v.local, STOP_FILE))}); every tool call is refused until the operator removes it.")
     ports = read_profile(v).get("workspace", {}).get("ports")

@@ -85,7 +85,8 @@ class Walk(RunCase):
         self.assertEqual(schema.check(state, "run"), [])
         by = {k: e.get("status") for k, e in state["steps"].items()}
         self.assertEqual({k for k, s in by.items() if s == "skipped"},
-                         {"census", "design-brief", "test[desk]", "footprint[desk]", "design-review[desk]", "verify[desk]", "reconcile"})
+                         {"census", "design-brief", "test[desk]", "footprint[desk]", "design-review[desk]", "design-gate[desk]",
+                          "verify[desk]", "verify-gate[desk]", "reconcile"})
         self.assertTrue(all(s in ("completed", "skipped") for s in by.values()))
         self.assertEqual(state["steps"]["commit-gate"]["by"], "check")
         self.assertEqual(self.adlc("run", "next")[0], 2)  # no open run is left
@@ -129,6 +130,71 @@ class Walk(RunCase):
         data = self.step("resume")
         self.assertEqual((data["status"], self.keys(data)), ("running", ["footprint[desk]"]))
         self.assertEqual(self.keys(self.step("exec", "footprint[desk]")), ["review[desk]"])
+
+    def runnable(self):
+        self.ok("profile", "set", "services.desk.runnable", "true")
+        self.ok("profile", "verify-gates")
+        self.to_build()
+
+    def to_verify(self):
+        self.step("record", "build[desk]")
+        self.step("exec", "snapshot[desk]")
+        self.review("approved")
+        return self.step("exec", "cheap-gates[desk]")
+
+    def verify(self, verdict):
+        self.write(f"{CODE_WIKI}/verification.md", "# US-901 verification\n")
+        return self.step("record", "verify[desk]", "--set", f"verdict={verdict}")
+
+    def test_a_failed_verification_returns_to_build_and_a_pass_goes_on(self):
+        self.runnable()
+        self.assertEqual(self.keys(self.to_verify()), ["verify[desk]"])
+        data = self.verify("fail")
+        self.assertEqual((data["status"], self.keys(data)), ("running", ["build[desk]"]))
+        self.assertEqual(self.state()["rounds"], {"verify-gate[desk]": 2})
+        self.assertEqual(self.keys(self.to_verify()), ["verify[desk]"])
+        self.assertEqual(self.keys(self.verify("pass")), ["all-gates[desk]"])
+        self.assertEqual(self.state()["steps"]["verify-gate[desk]"]["verdict"], "pass")
+
+    def test_a_third_failed_verification_stops_for_the_operator_and_no_verdict_stops_at_the_gate(self):
+        self.runnable()
+        for _ in (1, 2):
+            self.to_verify()
+            self.verify("fail")
+        self.to_verify()
+        data = self.verify("fail")
+        self.assertEqual((data["status"], data["at"]), ("failed", "verify-gate[desk]"))
+        self.assertEqual(data["why"], "fail in round 3 of 3: stopped for the operator")
+
+    def test_a_verification_with_no_verdict_stops_the_run_at_the_gate(self):
+        self.runnable()
+        self.to_verify()
+        self.write(f"{CODE_WIKI}/verification.md", "# verification\n")
+        code, data = self.json("run", "record", "verify[desk]")
+        self.assertEqual((data["status"], data["at"]), ("failed", "verify-gate[desk]"))
+        self.assertIn("steps.verify.verdict is None, not one of: pass, fail", data["why"])
+
+    def test_a_design_review_that_asks_for_changes_returns_to_build(self):
+        self.edit(f"{STORY}/US-901.md", "kind: feature\n", "kind: feature\nui: true\n")
+        self.ok("profile", "set", "design", '{"system": "design-system"}')
+        self.start()
+        self.step("exec", "open")
+        self.step("record", "contract")
+        self.step("exec", "delta-check")
+        data = self.step("gate", "contract-gate", "approve", "--by", WHO)
+        self.assertEqual(self.keys(data), ["design-brief"])
+        self.write(f"{STORY}/design-brief.md", "# US-901 design brief\n")
+        self.assertEqual(self.keys(self.step("record", "design-brief")), ["build[desk]"])
+        self.step("record", "build[desk]")
+        self.step("exec", "snapshot[desk]")
+        self.assertEqual(self.keys(self.review("approved")), ["design-review[desk]"])
+        data = self.step("record", "design-review[desk]", "--set", "verdict=changes-requested")
+        self.assertEqual((data["status"], self.keys(data)), ("running", ["build[desk]"]))
+        self.step("record", "build[desk]")
+        self.step("exec", "snapshot[desk]")
+        self.review("approved")
+        data = self.step("record", "design-review[desk]", "--set", "verdict=approved")
+        self.assertEqual(self.keys(data), ["cheap-gates[desk]"])
 
     def test_a_rejected_review_returns_to_build_and_stops_after_three_rounds(self):
         self.to_build()
@@ -402,7 +468,7 @@ class Workflows(RunCase):
                 self.assertEqual(words[0], "adlc", command)
                 parsed = cli.parser().parse_args(words[1:])  # exits when the subcommand or an option does not exist
                 self.assertTrue(hasattr(parsed, "run"), command)
-        self.assertEqual(commands, 19)
+        self.assertEqual(commands, 20)
 
     def test_problems_names_what_a_schema_cannot_see(self):
         with open(os.path.join(run.SHIPPED, "delivery.json")) as f:
@@ -499,6 +565,39 @@ class Supporting(RunCase):
         self.ok("index", "status", "EPIC-901", "done")
         for argv in (("FR-101", "done"), ("US-900", "planned"), ("US-902", "Not A Status"), ("US-999", "done")):
             self.assertEqual(self.adlc("index", "status", *argv)[0], 2, argv)
+
+    def test_the_last_story_done_closes_its_epic_and_moves_it_to_the_archive_in_every_wiki(self):
+        self.write(f"{CODE_WIKI}/review.md", "# US-901 review\n")
+        code, data = self.json("index", "status", "US-901", "done")
+        self.assertNotIn("epic_closed", data)  # US-902 is still planned
+        self.assertTrue(os.path.isdir(self.path("wiki/changes/EPIC-901")))
+        code, data = self.json("index", "status", "US-902", "done")
+        self.assertEqual(code, 0)
+        self.assertEqual(data["epic_closed"], {"id": "EPIC-901", "stories": ["US-901", "US-902"],
+                                               "moved": ["wiki/changes/archive/EPIC-901", "services/desk/wiki/changes/archive/EPIC-901"]})
+        self.assertEqual(data["page"], "changes/archive/EPIC-901/US-902/US-902.md")
+        self.assertFalse(os.path.exists(self.path("wiki/changes/EPIC-901")))
+        self.assertTrue(os.path.isfile(self.path("services/desk/wiki/changes/archive/EPIC-901/US-901/review.md")))
+        epic = self.json("index", "resolve", "EPIC-901")[1]
+        self.assertEqual((epic["status"], epic["archived"], epic["page"]), ("done", True, "changes/archive/EPIC-901/EPIC-901.md"))
+        self.assertEqual(self.json("index", "resolve", "US-901")[1]["service_records"],
+                         {"desk": ["services/desk/wiki/changes/archive/EPIC-901/US-901/review.md"]})
+        self.assertEqual(self.json("index", "board")[1]["epics"], [])
+        self.assertEqual(self.json("index", "build")[1]["problems"], [])
+        # a new story for the archived epic is a problem the index names, and it cannot be started
+        self.write("wiki/changes/EPIC-901/EPIC-901.md", "---\ntype: epic\nid: EPIC-901\nstatus: planned\n---\n\n# EPIC-901 Again\n")
+        code, data = self.json("index", "build")
+        self.assertEqual(code, 1)
+        self.assertIn("EPIC-901 is on two pages", data["problems"][0])
+
+    def test_an_epic_is_not_archived_over_a_folder_that_is_already_there(self):
+        self.ok("index", "status", "US-901", "done")
+        os.makedirs(self.path("services/desk/wiki/changes/archive/EPIC-901"))
+        os.makedirs(self.path(CODE_WIKI), exist_ok=True)
+        code, _, err = self.adlc("index", "status", "US-902", "done")
+        self.assertEqual(code, 2)
+        self.assertIn("EPIC-901 cannot be archived: services/desk/wiki/changes/archive/EPIC-901 already exists", err)
+        self.assertTrue(os.path.isdir(self.path("wiki/changes/EPIC-901")))
 
     def test_the_commercial_check_runs_only_when_named(self):
         self.edit(f"{STORY}/US-901.md", "Nothing open.", "The team is 2 developers for 40 person-days.")

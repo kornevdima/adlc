@@ -16,7 +16,7 @@ description: Write or translate a document for a human reader: a guide, a help p
 
 ## Translating
 
-Keep the structure, the ids, the commands and the file names. One term for one thing, taken from the project's own terms for that language when it has them.
+Keep the structure, the ids, the commands and the file names. One term for one thing, taken from the project's own terms for that language when it has them: `adlc index glossary <term>` prints the word a domain page's `Terms in translation` table gives. A term the table lacks is put to the operator once and added to that table.
 
 ## Rules
 

@@ -127,6 +127,47 @@
           }
         }
       }
+    },
+    "terms": {
+      "type": "array",
+      "description": "The project's terms, read from the `## Terms` section of each domain page.",
+      "items": {
+        "type": "object",
+        "required": [
+          "term",
+          "definition",
+          "domain",
+          "page"
+        ],
+        "properties": {
+          "term": {
+            "type": "string",
+            "minLength": 1
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "page": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "translations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      }
     }
   }
 }

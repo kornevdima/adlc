@@ -240,3 +240,42 @@ def changes(lines):
         op, rid, req_title, capability = m.groups()
         found.append(Change(op, rid, (req_title or "").strip(), capability.strip(), i + 1, lines[i + 1:stop]))
     return found, problems
+
+
+# --- terms ---------------------------------------------------------------------------------
+
+TERM = re.compile(r"^\s*[-*]\s+(?:\*\*(?P<bold>[^*]+?)\*\*|(?P<plain>[^:|*`\[]+?))\s*:\s+(?P<text>\S.*?)\s*$")
+
+
+def terms(lines):
+    """A domain page's terms: (term, definition, line number) for every `- **Term**: definition`
+    line of its `## Terms` section, and what is wrong with the lines that do not parse."""
+    span = section(lines, "Terms")
+    found, bad = [], []
+    for n in range(span[0] + 1, span[1]) if span else ():
+        line = lines[n]
+        if not line.strip() or line.lstrip().startswith(("<!--", "#")):
+            continue
+        m = TERM.match(line)
+        if m:
+            found.append(((m.group("bold") or m.group("plain")).strip(), m.group("text"), n + 1))
+        elif line.lstrip().startswith(("-", "*")):
+            bad.append(f"line {n + 1}: a term is written `- **Term**: its definition`")
+    return found, bad
+
+
+def translations(lines):
+    """{term: {language: word}} from the table of a domain page's `## Terms in translation` section.
+    The first column is the term; each other column is headed by a language."""
+    span = section(lines, "Terms in translation")
+    rows = []
+    for n in range(span[0] + 1, span[1]) if span else ():
+        line = lines[n].strip()
+        if line.startswith("|") and not re.match(r"^\|[\s:|-]+\|?$", line):
+            rows.append([cell.strip() for cell in line.strip("|").split("|")])
+    out = {}
+    for row in rows[1:]:
+        words = {lang: word for lang, word in zip(rows[0][1:], row[1:]) if lang and word}
+        if row and row[0] and words:
+            out[row[0]] = words
+    return out

@@ -7,9 +7,17 @@ EPIC = "wiki/changes/EPIC-901/EPIC-901.md"
 
 
 class Lint(FixtureCase):
+    def test_a_blocking_question_on_a_story_is_found_only_when_asked_for(self):
+        page = "wiki/changes/EPIC-901/US-902/US-902.md"
+        self.edit(page, "## Open\n", "## Open\n\n- Blocking: is the reason shown to the member or only to the desk? Answer: the head librarian.\n")
+        self.assertEqual(self.json("lint", self.path(page))[1]["findings"], [])
+        code, data = self.json("lint", "--only", "questions", self.path("wiki/changes"))
+        self.assertEqual((code, [(f["check"], f["file"]) for f in data["findings"]]), (1, [("questions", page)]))
+        self.assertIn("a blocking question is open: - Blocking: is the reason shown", data["findings"][0]["text"])
+
     def test_the_fixture_is_clean(self):
         code, data = self.json("lint")
-        self.assertEqual((code, data["findings"], data["pages"]), (0, [], 15))
+        self.assertEqual((code, data["findings"], data["pages"]), (0, [], 16))
 
     def test_each_check_reports_its_finding_with_file_and_line(self):
         self.edit(BORROW, "A member takes a book home.", "A member takes a book home — for three weeks.")

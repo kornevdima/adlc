@@ -245,7 +245,7 @@ One command on the path, `adlc`, with subcommands. Each prints plain text for a 
 | `adlc profile validate` | Check the profile against its schema |
 | `adlc profile verify-gates` | Run each gate command once and stamp the ones that exit 0; `--service`, `--gate`, `--timeout` |
 | `adlc ready --epic <id>` | Write the readiness verdict; `--services`, `--accept`. `--last` prints the verdict on record and computes nothing |
-| `adlc index build`, `resolve <id>`, `register <name>`, `board`, `next <prefix>`, `status <id> <status>` | Build the index; print where an id lives; print a register or the board; print the next free id; set a story's or an epic's status on its page. `change <epic>` prints an epic with its stories and every record of each, and `capabilities` lists the capability pages |
+| `adlc index build`, `resolve <id>`, `register <name>`, `board`, `next <prefix>`, `status <id> <status>` | Build the index; print where an id lives; print a register or the board; print the next free id; set a story's or an epic's status on its page; setting the last open story of an epic to `done` closes the epic and moves it to the archive in every wiki, and refuses when an archive folder of that name is already there. `glossary [<term or id>]` prints the project's definitions: the id families, the domains with their capabilities and terms, one line for every id; `--out` writes them as a page under `local/exports/`. `change <epic>` prints an epic with its stories and every record of each, and `capabilities` lists the capability pages |
 | `adlc delta check`, `merge` | Check a change's requirement delta against its base; merge it into the capability pages |
 | `adlc run start`, `next`, `record`, `exec`, `gate`, `status`, `resume`, `abort`, `list`, `workflow` | Drive a run's state from a workflow |
 | `adlc handback check --worker <name>` | Check a worker's report: fields, record paths, exit codes |
@@ -257,7 +257,7 @@ One command on the path, `adlc`, with subcommands. Each prints plain text for a 
 | `adlc work copy <source> <story>` | Copy a tree into a story's folder without cache folders (`node_modules`, `.git`, `.next`, `.venv`, `target` and the like; `--exclude` adds one) and without env files (`.env.example` is kept) |
 | `adlc facts add`, `list`, `check`, `confirm`, `expire` | The fact store |
 | `adlc sources status`, `record`, `rebuild`, `vault <folder>`, `drop <id>` | What was ingested from `.raw/`, and what an older vault holds (below) |
-| `adlc lint` | The writing check, the page-history check, the check that a link by id resolves. `--only commercial` runs the check for commercial terms, which is not part of the default. The redaction check is not in it yet |
+| `adlc lint` | The writing check, the page-history check, the check that a link by id resolves. `--only commercial` runs the check for commercial terms and `--only questions` the check for a story that carries a blocking question; neither is part of the default. The redaction check is not in it yet |
 
 A subcommand finds the vault as the nearest folder upward that holds `.adlc/`, or takes `--vault`. The schemas are checked by a validator in the package that supports the keywords the schemas use and stops on any other keyword, so a schema cannot ask for a check that is not made.
 

@@ -167,6 +167,23 @@ def build(v):
     def of(kind):
         return sorted((i for i, e in ids.items() if e["kind"] == kind), key=_sort_key)
 
+    glossary, seen = [], {}
+    for name in _md(os.path.join(v.wiki, "product")):
+        lines = read(os.path.join(v.wiki, "product", name)).split("\n")
+        found, bad = pages.terms(lines)
+        problems += [f"product/{name}: {b}" for b in bad]
+        words = pages.translations(lines)
+        for term, text, line in found:
+            first = seen.get(term.lower())
+            if first is None:
+                seen[term.lower()] = entry = {"term": term, "definition": text, "domain": name[:-3], "page": f"product/{name}", "line": line}
+                if term in words:
+                    entry["translations"] = words[term]
+                glossary.append(entry)
+            elif first["definition"] != text:
+                problems.append(f"the term {term} is defined twice with different text: {first['page']} and product/{name}")
+    glossary.sort(key=lambda t: (t["domain"].lower(), t["term"].lower()))
+
     index = {
         "schema": "adlc.index/1",
         "built": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -175,6 +192,7 @@ def build(v):
                       "epics": of("epic"), "decisions": of("decision"),
                       "approvals": [i for i in of("decision") if ids[i].get("scope") == "governance"], "tests": []},
         "capabilities": [{k: x for k, x in c.items() if x is not None} for c in caps],
+        "terms": glossary,
     }
     return index, problems
 
@@ -317,6 +335,82 @@ def cmd_next(v, a):
     return Out(0, {"prefix": a.prefix, "id": ident}, [ident])
 
 
+# What each family of ids is, for a reader who meets one for the first time.
+FAMILIES = {
+    "FR": "a functional requirement: something a user can do",
+    "NFR": "a quality requirement: how fast, how many, how available, with a threshold",
+    "SR": "a security requirement",
+    "BR": "a business rule",
+    "EPIC": "an epic: one outcome a user will see, built as several stories",
+    "US": "a story: one slice of an epic that can be built and verified alone",
+    "DEC": "a decision record: what was decided, by whom, and what follows from it",
+}
+
+
+def _glossary(index):
+    """The project's definitions as data: the id families in use, the tree of domains, capabilities
+    and requirements, the terms, and one line for every id."""
+    ids = index["ids"]
+    prefixes = sorted({i.split("-")[0] for i in ids})
+    domains = {}
+    for cap in index["capabilities"]:
+        domains.setdefault(cap.get("domain") or "no domain", []).append(
+            {"title": cap["title"], "page": cap["page"],
+             "requirements": [{"id": r, "title": ids[r].get("title", "")} for r in cap.get("requirements", []) if r in ids]})
+    for term in index["terms"]:
+        domains.setdefault(term["domain"], [])
+    return {"families": [{"prefix": p, "is": FAMILIES.get(p, "an id family this project uses")} for p in prefixes],
+            "domains": [{"name": d, "capabilities": caps, "terms": [t for t in index["terms"] if t["domain"] == d]}
+                        for d, caps in sorted(domains.items(), key=lambda kv: kv[0].lower())],
+            "ids": [{"id": i, "kind": e["kind"], "title": e.get("title", ""), "status": e.get("status"), "where": _where(e)}
+                    for i, e in ids.items()]}
+
+
+def _glossary_lines(data, markdown=False):
+    h = (lambda level, text: [f"{'#' * level} {text}", ""]) if markdown else (lambda level, text: [text if level < 3 else f"  {text}"])
+    item = "- " if markdown else "    "
+    lines = h(2, "What the ids are")
+    lines += [f"{item}{f['prefix']}: {f['is']}" for f in data["families"]] + [""]
+    lines += h(2, "Domains, capabilities and terms")
+    for d in data["domains"]:
+        lines += h(3, d["name"])
+        for cap in d["capabilities"]:
+            lines.append(f"{item}{cap['title']}" + (": " + ", ".join(f"{r['id']} {r['title']}" for r in cap["requirements"]) if cap["requirements"] else ""))
+        for t in d["terms"]:
+            words = "".join(f" ({lang}: {word})" for lang, word in t.get("translations", {}).items())
+            lines.append(f"{item}{t['term']}{words}: {t['definition']}")
+        lines.append("")
+    lines += h(2, "Every id")
+    lines += [f"{item}{e['id']} {e['title']} ({e['kind']}{', ' + e['status'] if e['status'] else ''}): wiki/{e['where']}" for e in data["ids"]]
+    return lines
+
+
+def cmd_glossary(v, a):
+    index, _ = refresh(v)
+    data = _glossary(index)
+    if a.name:
+        entry = index["ids"].get(a.name)
+        if entry:
+            return Out(0, {"id": a.name, "kind": entry["kind"], "title": entry.get("title", ""), "status": entry.get("status"),
+                           "where": _where(entry)},
+                       [f"{a.name} {entry.get('title', '')} ({entry['kind']}{', ' + entry['status'] if entry.get('status') else ''}): wiki/{_where(entry)}"])
+        hits = [t for t in index["terms"] if t["term"].lower() == a.name.lower()]
+        if hits:
+            t = hits[0]
+            words = "".join(f" ({lang}: {word})" for lang, word in t.get("translations", {}).items())
+            return Out(0, dict(t, found=True), [f"{t['term']}{words}: {t['definition']}", f"  {t['domain']}: wiki/{t['page']}"])
+        return Out(1, {"name": a.name, "found": False}, [f"{a.name} is neither an id nor a term a domain page defines"])
+    if a.out:
+        path = os.path.join(v.local, "exports", "glossary.md")
+        vault.write_text(path, "\n".join(["# Glossary", "", f"Generated by `adlc index glossary --out` on {vault.today().isoformat()}. "
+                                          "Not a source: a term is defined on its domain page, an id on the page the last section lists.", ""]
+                                         + _glossary_lines(data, markdown=True)) + "\n")
+        return Out(0, dict(data, file=v.rel(path)), [f"wrote {v.rel(path)}"])
+    lines = _glossary_lines(data)
+    lines.append(f"{len(data['families'])} id families, {len(data['domains'])} domain(s), {len(index['terms'])} term(s), {len(data['ids'])} id(s)")
+    return Out(0, data, lines)
+
+
 def cmd_change(v, a):
     """An epic as one thing: its page, its stories, and each story's records wherever they sit."""
     index, _ = refresh(v)
@@ -387,6 +481,32 @@ def cmd_capabilities(v, a):
     return Out(0, {"capabilities": index["capabilities"]}, lines)
 
 
+def close_epic(v, index, epic):
+    """Close an epic whose stories are all done: its status, and its folder moved to the archive in the
+    product wiki and in each service's code wiki. Returns what moved, or None when a story is still open."""
+    ids = index["ids"]
+    entry = ids.get(epic)
+    if entry is None or entry["kind"] != "epic" or entry.get("archived"):
+        return None
+    stories = [i for i in index["registers"]["stories"] + index["registers"]["bugs"] if ids[i].get("epic") == epic]
+    if not stories or any(ids[i]["status"] != "done" for i in stories):
+        return None
+    roots = [("wiki", v.wiki)] + [(wiki, os.path.join(v.root, wiki)) for _, wiki in sorted(service_wikis(v).items())]
+    for rel, root in roots:  # nothing is moved unless everything can be
+        if os.path.exists(os.path.join(root, "changes", "archive", epic)) and os.path.isdir(os.path.join(root, "changes", epic)):
+            raise AdlcError(f"{epic} cannot be archived: {rel}/changes/archive/{epic} already exists")
+    page = os.path.join(v.wiki, entry["page"])
+    vault.write_text(page, pages.set_frontmatter(read(page), "status", "done"))
+    moved = []
+    for rel, root in roots:
+        source = os.path.join(root, "changes", epic)
+        if os.path.isdir(source):
+            os.makedirs(os.path.join(root, "changes", "archive"), exist_ok=True)
+            os.rename(source, os.path.join(root, "changes", "archive", epic))
+            moved.append(f"{rel}/changes/archive/{epic}")
+    return {"id": epic, "stories": stories, "moved": moved}
+
+
 def cmd_status(v, a):
     index, _ = refresh(v)
     entry = index["ids"].get(a.id)
@@ -398,9 +518,17 @@ def cmd_status(v, a):
         raise AdlcError(f"bad status: {a.status!r}")
     page = os.path.join(v.wiki, entry["page"])
     vault.write_text(page, pages.set_frontmatter(read(page), "status", a.status))
-    refresh(v)
-    return Out(0, {"id": a.id, "status": a.status, "was": entry["status"], "page": entry["page"]},
-               [f"{a.id}: {entry['status']} -> {a.status}"])
+    index, _ = refresh(v)
+    data = {"id": a.id, "status": a.status, "was": entry["status"], "page": entry["page"]}
+    lines = [f"{a.id}: {entry['status']} -> {a.status}"]
+    if a.status == "done" and entry["kind"] in ("story", "bug"):
+        closed = close_epic(v, index, entry.get("epic"))
+        if closed:  # the last open story of its epic
+            index, _ = refresh(v)
+            data["page"] = index["ids"][a.id]["page"]
+            data["epic_closed"] = closed
+            lines.append(f"{closed['id']}: closed, every story is done; moved to " + ", ".join(closed["moved"]))
+    return Out(0, data, lines)
 
 
 def register(sub, common):
@@ -419,6 +547,10 @@ def register(sub, common):
     x = s.add_parser("board", parents=[common], help="the stories of each open epic by status")
     x.add_argument("--all", action="store_true", help="include archived epics")
     x.set_defaults(run=cmd_board)
+    x = s.add_parser("glossary", parents=[common], help="the project's definitions: what the ids are, the domains with their capabilities and terms, every id")
+    x.add_argument("name", nargs="?", help="one id or one term")
+    x.add_argument("--out", action="store_true", help="write the glossary as a page under .adlc/local/exports/")
+    x.set_defaults(run=cmd_glossary)
     x = s.add_parser("change", parents=[common], help="an epic with its stories and every record of each, in the wiki and in the services' code wikis")
     x.add_argument("epic")
     x.set_defaults(run=cmd_change)
@@ -428,7 +560,7 @@ def register(sub, common):
     x.add_argument("--match-run", action="store_true", help="exit 1 unless the pages are exactly the list the run approved")
     x.add_argument("--step", default="capabilities-draft", help="the step that recorded the list (default: capabilities-draft)")
     x.set_defaults(run=cmd_capabilities)
-    x = s.add_parser("status", parents=[common], help="set a story's or an epic's status on its page")
+    x = s.add_parser("status", parents=[common], help="set a story's or an epic's status on its page; the last story done closes and archives its epic")
     x.add_argument("id")
     x.add_argument("status")
     x.set_defaults(run=cmd_status)
