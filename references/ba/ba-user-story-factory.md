@@ -22,8 +22,8 @@ Applies systematic story splitting and outputs a backlog-ready register plus a B
 ## Reference Files
 
 Read both before processing any input:
-- `skills/wiki/references/ba/references/invest-criteria.md` — INVEST test definitions, failure modes, and repair patterns
-- `skills/wiki/references/ba/references/story-splitting-patterns.md` — 9 splitting patterns with examples and application rules
+- `references/ba/references/invest-criteria.md` — INVEST test definitions, failure modes, and repair patterns
+- `references/ba/references/story-splitting-patterns.md` — 9 splitting patterns with examples and application rules
 
 ---
 
@@ -65,7 +65,7 @@ Example: `EPIC-001: Authentication — Enable secure, self-service access manage
 One epic per distinct capability cluster. Do not merge unrelated capabilities into a single epic.
 
 ### Step 2 — Apply Story Splitting
-Read `skills/wiki/references/ba/references/story-splitting-patterns.md`. For each epic, identify applicable splitting
+Read `references/ba/references/story-splitting-patterns.md`. For each epic, identify applicable splitting
 patterns and apply them to generate candidate stories.
 
 Apply a minimum of 2 splitting patterns per epic. Common first pass: workflow step split + role split.
@@ -93,7 +93,7 @@ Rules:
 - If the value is unclear, flag `[VALUE UNCLEAR — confirm with Product Owner]`
 
 ### Step 4 — Apply INVEST Test
-Read `skills/wiki/references/ba/references/invest-criteria.md`. Test every story against all 6 INVEST criteria.
+Read `references/ba/references/invest-criteria.md`. Test every story against all 6 INVEST criteria.
 Flag failures explicitly. Apply repair patterns from the reference file.
 
 Do not pass a story that fails I (Independent) or T (Testable) without a repair.
@@ -133,7 +133,7 @@ Tag every story with:
 
 L-sized stories must be flagged: `[NEEDS SPLITTING — too large for a single sprint item]`
 
-**In adlc** the tags become the story's frontmatter (`skills/wiki/references/frontmatter.md` § Work records): Story Type maps to `kind` (Functional and Technical Enabler to `feature`, NFR to `feature` with the NFR id in `traces_to`, Spike to `spike`; a defect from the bug route is `defect` with `caused_by`), Effort Indicator to `size`, MoSCoW to `priority`, Epic to `epic` (a wikilink to the record in `epics/`), Dependencies to `depends_on`; `services` names the services the story touches; `release` and `sprint` come from the epic record and the sprint plan when they exist, else stay empty. The loop writes `ready`, `started`, `done` and `history`; leave them empty. A Spike story also carries `question`, `time_box` (its size, two days at most), `feeds` (the decision the answer goes into) and an empty `mode`; its acceptance criteria are "what counts as answered" (`skills/adlc/references/routes.md` § Spikes). Each epic named in Step 1 gets a record page in `epics/` (`type: epic`, `release`, `feature`) if none exists; the epic's stories are listed by the board, never by hand on the epic page.
+**In adlc** the tags become the story's frontmatter (`references/frontmatter.md` § Work records): Story Type maps to `kind` (Functional and Technical Enabler to `feature`, NFR to `feature` with the NFR id in `traces_to`, Spike to `spike`; a defect from the bug route is `defect` with `caused_by`), Effort Indicator to `size`, MoSCoW to `priority`, Epic to `epic` (a wikilink to the record in `epics/`), Dependencies to `depends_on`; `services` names the services the story touches; `release` and `sprint` come from the epic record and the sprint plan when they exist, else stay empty. The loop writes `ready`, `started`, `done` and `history`; leave them empty. A Spike story also carries `question`, `time_box` (its size, two days at most), `feeds` (the decision the answer goes into) and an empty `mode`; its acceptance criteria are "what counts as answered" (`references/routes.md` § Spikes). Each epic named in Step 1 gets a record page in `epics/` (`type: epic`, `release`, `feature`) if none exists; the epic's stories are listed by the board, never by hand on the epic page.
 
 ### Step 7 — Build Dependency Map
 Identify sequencing constraints between stories:

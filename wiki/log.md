@@ -21,6 +21,15 @@ Append-only. New entries go at the TOP. Never edit past entries.
 
 Entry format: `## [YYYY-MM-DD] operation | Title`
 
+## [2026-12-19] build | version 3, work package 9
+- **Before it:** WP8 committed on `v3` as the ninth commit, on the operator's word.
+- **Built:** ten eval cases for the operator skills on the version 3 fixture, with the suites and fixtures of the removed skills taken out; the nine pages under `wiki/architecture/` rewritten to the plugin as built, with their index and a changelog row; `README.md` and the plugin's `AGENTS.md` for version 3; the manifests and the package at 3.0.0; six rows in `references/upstream-shipped.md`, each saying whether a check or only text holds it; `references/moving-to-v3.md`; moved paths corrected inside 24 reference files.
+- **Evals run, on the operator's word:** five runs, about 10 US dollars in all. The first showed a defect: `adlc` was not on the shell path in a session, so every skill's first call failed and the session searched for the binary. The session-start hook now adds the plugin's `bin/` to the path and prints the full path. After that fix and corrections to the graders, all ten cases scored 1.00 in one run each.
+- **Seen in a trace:** a session took a delivery run to the operator's contract gate through `adlc run next`, `exec` and `record`, with no order of steps in any prompt.
+- **Checked:** 196 tests for the package; the budget script; the writing check on every changed page.
+- **Not done:** WP9 is uncommitted; the operator has not read the diff; no worker was dispatched in a run; the references' prose and the graph scripts still describe version 1.
+- **Next:** the operator's review and the first run on a real story.
+
 ## [2026-12-19] build | version 3, work package 8
 - **Before it:** WP7 committed on `v3` as the eighth commit, on the operator's word.
 - **Built:** `references/reader-contract.md` in the plugin (the files a reader may read, the paths, what each view reads and the command that prints the same, how the files are versioned, what is not promised); a story's records in each service's code wiki in the index (`service_records`); `adlc index change <epic>`; `adlc ready --epic <id> --last`.

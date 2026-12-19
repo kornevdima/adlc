@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: autoresearch/new-topic
-context:
-  scaffold_script: scaffold.sh

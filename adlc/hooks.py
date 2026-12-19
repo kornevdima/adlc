@@ -8,7 +8,8 @@ standard input.
                      hand-back while its report is not complete
     subagent-start   tell a worker where its workspace is
     subagent-stop    the same report check, for a host that gives the report at the stop
-    session-start    print the open run, the readiness verdict and the facts due
+    session-start    put `adlc` on the shell path and say where it is; print the open run, the
+                     readiness verdict and the facts due
     stop             refuse the stop once while something this session started still listens
 
 In a folder with no `.adlc/` every event passes in silence. A fault in a hook passes with a
@@ -190,9 +191,32 @@ def listening(ports):
     return found
 
 
+def command_on_path():
+    """Make `adlc` a command in the session's shell, and say where it is in case that fails.
+
+    The host is documented to put a plugin's `bin/` on the shell path, and in an eval run it did
+    not. A session-start hook may append to the file `CLAUDE_ENV_FILE` names; its lines are run
+    before each shell command. The printed line is the fallback where neither works."""
+    folder = os.path.join(PLUGIN, "bin")
+    env_file = os.environ.get("CLAUDE_ENV_FILE")
+    if env_file:
+        line = f'export PATH="{folder}:$PATH"\n'
+        try:
+            existing = ""
+            if os.path.exists(env_file):
+                with open(env_file, encoding="utf-8") as f:
+                    existing = f.read()
+            if line not in existing:
+                with open(env_file, "a", encoding="utf-8") as f:
+                    f.write(line)
+        except OSError:
+            pass
+    return f"ADLC: the `adlc` command is {os.path.join(folder, 'adlc')}. If the shell says `adlc` is not found, call it by that path."
+
+
 def session_start(event, v):
     from . import run as runs
-    lines = []
+    lines = [command_on_path()]
     for rid in runs.run_ids(v):
         state = runs.read_state(v, rid)
         if state["status"] in runs.OVER:
@@ -203,7 +227,7 @@ def session_start(event, v):
                      f"Read it with `adlc run status --run {rid}`, go on with `adlc run next --run {rid}`.")
         if state.get("readiness"):
             lines.append(f"  readiness at its start: {state['readiness']}")
-    if not lines:
+    if len(lines) == 1:
         lines.append("ADLC: no run is open.")
     stored, bad = facts.read(v)
     today = vault.today()
@@ -295,6 +319,8 @@ def main(event_name, stream=None):
                 return 2
             return 0
         if v is None:
+            if event_name == "session-start":
+                print(command_on_path())  # `init` needs the command before there is a vault
             return 0
         if event_name == "session-start":
             print(session_start(event, v))

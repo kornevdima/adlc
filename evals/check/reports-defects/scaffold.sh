@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec bash "$(dirname "$0")/../../_fixtures/use.sh" v3-library v3-defects

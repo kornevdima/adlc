@@ -1,10 +1,10 @@
 # ba-suite integration (ADLC mode)
 
-The BA method set is **bundled** into adlc at `skills/wiki/references/ba/` (no external `ba-suite` plugin required). This doc defines how it plugs into an ADLC vault so its outputs land as canonical wiki Markdown and can be exported back out. Used by Mode ADLC (see [`modes.md`](modes.md)).
+The BA method set is **bundled** into adlc at `references/ba/` (no external `ba-suite` plugin required). This doc defines how it plugs into an ADLC vault so its outputs land as canonical wiki Markdown and can be exported back out. Used by Mode ADLC (see [`modes.md`](modes.md)).
 
 ## Principle
 
-The wiki is the system of record. The bundled BA method set (`skills/wiki/references/ba/`) is the engine at both ends:
+The wiki is the system of record. The bundled BA method set (`references/ba/`) is the engine at both ends:
 
 - **Ingest:** convert raw context (Confluence, Jira, meeting notes) into BA deliverables, written as Markdown into the ADLC folders.
 - **Export:** render wiki content to Office formats for distribution.

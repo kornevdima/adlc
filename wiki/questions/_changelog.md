@@ -12,6 +12,7 @@ Change history for pages in this folder. Pages show the current state only; hist
 
 | Date | Page | Change |
 |---|---|---|
+| 2026-12-19 | [[ADLC v3 implementation plan]], [[ADLC v3 spec - plugin structure, skills, workers and hooks]] | WP9 built: the plan says what is left for the operator; the structure specification's list of what is not done is brought up to date, and the session-start hook's new job is added |
 | 2026-12-19 | [[Reader work for ADLC v3]] | Filed: nine stories for the reader's own backlog, each with the file it reads and the command to check it against |
 | 2026-12-19 | [[ADLC v3 spec - wiki layout, capability pages and deltas]], [[ADLC v3 spec - the adlc folder, schemas and command]], [[ADLC v3 implementation plan]] | WP8 marked done; the layout specification points at the reader contract in the plugin and at the reader's stories |
 | 2026-12-19 | [[ADLC v3 spec - workflows]], [[ADLC v3 spec - the adlc folder, schemas and command]], [[ADLC v3 spec - wiki layout, capability pages and deltas]], [[ADLC v3 implementation plan]] | WP7 marked done; the discovery workflow's table follows the shipped file with its check gates; the manifest, the inventory of an older vault and the capability checks are specified as built |

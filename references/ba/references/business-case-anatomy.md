@@ -118,4 +118,4 @@ Do not say "based on the above analysis, it would appear that...". Say "Option 1
 ## Note
 Financial model formulas (NPV, ROI, payback period, discount factors, sensitivity analysis design,
 and standard cost/benefit categories) are in the companion reference file:
-`skills/wiki/references/ba/references/financial-model-formulas.md`
+`references/ba/references/financial-model-formulas.md`

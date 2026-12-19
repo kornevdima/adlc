@@ -238,7 +238,9 @@ class Handback(HookCase):
 
 class Session(HookCase):
     def test_session_start_prints_the_run_the_readiness_and_the_facts_due(self):
-        self.assertEqual(fire("session-start", cwd=self.root)[1], "ADLC: no run is open.\n")
+        out = fire("session-start", cwd=self.root)[1].splitlines()
+        self.assertEqual(out[1:], ["ADLC: no run is open."])
+        self.assertRegex(out[0], r"^ADLC: the `adlc` command is /.+/bin/adlc\. If the shell says")
         self.ok("profile", "verify-gates")
         self.ok("run", "start", "--epic", "EPIC-901", "--story", "US-901")
         self.ok("facts", "add", "--subject", "testing", "--fact", "x", "--reason", "y", "--cite", "session:s1")
@@ -266,6 +268,26 @@ class Session(HookCase):
             fire("session-start", cwd=self.root, session_id="s2")   # it was already up when this session started
             self.assertEqual(fire("stop", cwd=self.root, session_id="s2")[1], "")
 
+    def test_session_start_puts_the_command_on_the_shell_path_once(self):
+        env_file = os.path.join(self.root, "env-file")
+        old = os.environ.get("CLAUDE_ENV_FILE")
+        os.environ["CLAUDE_ENV_FILE"] = env_file
+        try:
+            fire("session-start", cwd=self.root)
+            fire("session-start", cwd=self.root)
+        finally:
+            if old is None:
+                del os.environ["CLAUDE_ENV_FILE"]
+            else:
+                os.environ["CLAUDE_ENV_FILE"] = old
+        with open(env_file) as f:
+            lines = f.read().splitlines()
+        self.assertEqual(len(lines), 1)
+        self.assertRegex(lines[0], r'^export PATH="/.+/bin:\$PATH"$')
+        import subprocess
+        r = subprocess.run(["bash", "-c", f". {env_file}; adlc --version"], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        self.assertEqual((r.returncode, r.stdout.startswith("adlc ")), (0, True), r.stderr)
+
     def test_a_worker_is_told_its_workspace_and_its_report_lines(self):
         out = fire("subagent-start", cwd=self.root, agent_type="adlc:reviewer", agent_id="r1")[1]
         text = json.loads(out)["hookSpecificOutput"]["additionalContext"]
@@ -275,8 +297,11 @@ class Session(HookCase):
 
     def test_outside_a_vault_every_other_event_passes_in_silence(self):
         with tempfile.TemporaryDirectory() as d:
-            for event in ("session-start", "stop", "subagent-start", "subagent-stop"):
+            for event in ("stop", "subagent-start", "subagent-stop"):
                 self.assertEqual(fire(event, cwd=d, agent_type="reviewer", last_assistant_message="x"), (0, "", ""), event)
+            code, out, err = fire("session-start", cwd=d)   # only where the command is: `init` needs it
+            self.assertEqual((code, len(out.splitlines()), err), (0, 1, ""))
+            self.assertIn("bin/adlc", out)
             self.assertEqual(fire("pre-tool-use", cwd=d, agent_type="reviewer", tool_name="SubagentHandback",
                                   tool_input={"message": "x"}), (0, "", ""))
 

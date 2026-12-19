@@ -1,41 +1,47 @@
 ---
 type: flow
 title: "Release and upstream flow"
+path: "references/upstream-shipped.md"
 created: 2026-10-22
-updated: 2026-10-22
+updated: 2026-12-19
 tags:
   - architecture
   - flow
   - release
-  - upstream
 status: active
 related:
   - "[[Plugin architecture overview]]"
   - "[[Upstream channel from vaults to the plugin]]"
+  - "[[Upstream ledgers reviewed on 2026-12-19]]"
   - "[[Evals]]"
-  - "[[Scripts]]"
 ---
 
 # Release and upstream flow
 
-How a lesson learned in a vault becomes a plugin change, and how a change becomes a version. The channel is described in [[Upstream channel from vaults to the plugin]]; this page is the as-built path.
+How a lesson from a vault becomes a change in the plugin and a version.
 
-## From a vault to this repo
+## From a vault to the plugin
 
-1. **The vault records it.** A skill step that misled, a worker rule that failed, a script that broke: one row in the vault's `wiki/meta/adlc-upstream.md`. A repeat, a plugin bug, or a design the operator approved becomes an `UP-nnn` entry with a kind, a target and a proposed fix.
-2. **The vault exports it.** `/adlc upstream` writes each ratified entry as a report with the mechanics and nothing that points back: no tracker ids, ledger names, hashes, URLs, source paths, product nouns or directory names, and a vault key that is an opaque alias (`vault-<letter>`). `upstream_redact_check.py --vault .` stops the export on a hit or a non-opaque key. The report becomes a GitHub issue titled `[upstream]` when `gh` works, or a file handed to this repo's `.raw/upstream/`.
-3. **This repo files it.** Each report becomes a page in `wiki/questions/` with `upstream: [<key>/UP-nnn]`, carrying what happened, the resolution and what the vault does after the release. The plugin session also reads the co-located vaults' ledgers directly, so an entry can be filed here before the vault has exported it; the vault then adds the matching entry so it can close it.
-4. **The fix lands** in the skill, reference, worker or script named as the target, following the placement rule of [[Shared references]]. A script that answers a report is checked on a copy of the reporting vault, and the numbers go on the question page.
+1. A vault keeps an upstream ledger, `wiki/meta/adlc-upstream.md`, in the form `references/adlc-upstream.md` gives. The `close` skill adds to it when a defect of the plugin itself shows.
+2. A report reaches this repository by hand, into `.raw/upstream/`, which git ignores here, or as an issue titled `[upstream]`.
+3. Each report is filed as a page under `wiki/questions/` with `upstream: [<vault key>/UP-nnn]`, redacted at filing: no tracker ids, page names, line numbers, commit hashes, addresses, source paths, product names or a vault's folder name. `python3 adlc/checks/upstream_redact_check.py --names "<the vault's names>" <files>` checks it.
+4. A release that ships a fix adds a row to `references/upstream-shipped.md`. A vault reads that file from the installed plugin to close its entries.
 
-## From a change to a version
+## Release steps
 
-1. **Evals** run locally, the fast set at least, the slow set for a release ([[Evals]]).
-2. **The version** is bumped in four manifests at once: `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.cursor-plugin/marketplace.json`, `.github/plugin/marketplace.json`.
-3. **The shipped table** `skills/adlc/references/upstream-shipped.md` gets one row per report: key, version, what changed. Vaults close their entries from this table at their next `/adlc` run, which looks the keys up in the installed plugin.
-4. **Redaction** runs on every touched page, log line and reference: `upstream_redact_check.py --vault <a co-located vault>` for each vault's names, never `--vault .` in this repo. The hot cache, the log and the question pages are the usual places a name slips in.
-5. **One commit**, `chore(plugin): <version>; <what shipped>`, no co-author trailer. The hot cache and the log entry record the release and the follow-ups each vault owes.
-6. **The vaults upgrade** (`claude plugin marketplace update`, then reload), flip their entries to `shipped (<version>)`, and remove the workarounds each question page's Open section names.
+1. `python3 -m unittest discover -s adlc/tests -t . < /dev/null`
+2. `python3 adlc/checks/budgets.py`
+3. The evals: `evals/README.md`.
+4. The writing check and the redaction check on every changed page.
+5. The version in the four manifests and in `adlc/__init__.py`.
+6. The as-built pages in this folder, with a row in the changelog.
+7. The operator reads the diff and commits. No co-author trailer; this repository's own git identity.
 
-## What stays private
+## Versions
 
-A vault's product, client, people, paths and ids never enter this repo, whose remote is public. The rule is written at both ends (`adlc-upstream.md` § Sending it upstream in the vault, `AGENTS.md` § Upstream intake here) and enforced by the script; what the script cannot see, product and feature nouns and quoted names, is a reading rule before the commit.
+- **1.3.3** is the last release for a vault in the version 1 layout.
+- **3.0.0** is designed clean: no migration and no compatibility layer. A vault moves by scaffolding a new one and running discovery with the old vault as a source; `references/moving-to-v3.md` has the steps.
+
+## What version 3 closes
+
+Six of the reports reviewed on [[Upstream ledgers reviewed on 2026-12-19]] have a row at 3.0.0 in `references/upstream-shipped.md`. Three of the six are held by a check, one of them in part; three are held by text only, and the rows say which.

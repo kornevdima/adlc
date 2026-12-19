@@ -2,4 +2,4 @@
 
 Standard library only. Entry point: `bin/adlc`, or `python3 -m adlc` from the plugin root.
 """
-__version__ = "3.0.0.dev0"
+__version__ = "3.0.0"

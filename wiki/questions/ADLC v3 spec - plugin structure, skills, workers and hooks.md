@@ -151,7 +151,7 @@ The table lists each hook, what it enforces and what it replaces.
 
 | Event | What it enforces | Replaces |
 |---|---|---|
-| `SessionStart` | Prints each open run with its status and where it stands, the readiness at its start, and how many facts are due. Records which ports of the profile's range already listen | The hot cache print, which stays beside it until the skills are rebuilt |
+| `SessionStart` | Adds the plugin's `bin/` to the shell path through the host's environment file and prints the command's full path, because an eval run showed the host had not put it there. Prints each open run with its status and where it stands, the readiness at its start, and how many facts are due. Records which ports of the profile's range already listen | The hot cache print, which stays beside it until the skills are rebuilt |
 | `PreToolUse` on Bash, Read, Edit, Write, NotebookEdit | No read of an env file and no command that prints resolved configuration (the old guard's own code and all its payload cases). No command the profile keeps for the operator (`access.<environment>.operator_commands`, matched by the words a command starts with). No write under `.adlc/` except by the `adlc` command; the workspace `.adlc/local/work/` is open. Every call is refused while `.adlc/local/stop` exists | `guard_env.py` and the packet rules |
 | `PreToolUse` in a worker | A worker does not call `rm`. A worker that is not the builder writes only wiki pages, its workspace and files outside the vault; the tester also writes files that match the service's test globs | The footprint check as the first line of defence; the footprint check stays as the second |
 | `PreToolUse` on the hand-back tool | `adlc handback check` on the worker's report. An incomplete report is refused with what is missing, and the worker hands back again. After three refusals of one worker the hook gives way and the dispatcher's own check takes over | The dispatcher's hand-back acceptance in prose |
@@ -197,15 +197,15 @@ Beside the budgets: every skill and worker a workflow or a worker definition nam
 
 ## What is not done in the prompt layer
 
-- **The method documents still describe 1.3.** 26 files under `references/` (the 16 BA documents and their library, the shift-left document, and others) name the old skill paths, the old folders and the old workers. The new method skills say that their own formats apply where a document differs. The documents need a pass of their own.
-- **The graph scripts still write 1.3 files.** `regenerate.py` rewrites the hot cache, appends to the log and writes a folder index, and several scripts print the old skill names. The `code-graph` skill does not mention those files.
-- **The eval suites are for the removed skills.** They are replaced in work package 9.
-- **`README.md`, the plugin's own `AGENTS.md` and the manifests** still describe 1.3, apart from the paths the moves broke.
-- **The hook files for two other hosts** still print the hot cache.
+- **The method documents still describe version 1 in their prose.** 18 files under `references/` (among them the 16 BA documents) name the old skills, folders and workers. Their file paths were corrected. The method skills say that their own formats apply where a document differs.
+- **The graph scripts still write version 1 files.** `regenerate.py` rewrites the hot cache, appends to the log and writes a folder index, and several scripts print the old skill names.
+- **The hook files and manifests for two other hosts** are from version 1.
 - **A spike has no workflow.** `deliver` sends a story with `kind: spike` to the method worker with `spike-method`.
 - **A service's decision records are outside the index,** and `adlc lint` does not check links on a code wiki page. Two services planned at once can take the same decision number.
 - **No page template** for a source page, a design brief, a spike's findings, the PRD or a service's architecture pages; the skills that write them carry the format.
-- **No live run.** The plan asked for a fresh session to run `deliver` for one story in the fixture as far as the commit gate. That needs the plugin installed from this branch, which this session cannot do.
+- **No worker has been dispatched in a run.** In an eval a session took a delivery run as far as the contract gate, which is before the first worker. `discover`, `research`, `write`, `export` and `govern` have no eval case.
+
+Done since this list was first written, in work package 9: the eval suites, `README.md`, the plugin's own `AGENTS.md` and the manifests are for version 3.
 
 ## Where the 1.3.2 scripts go
 

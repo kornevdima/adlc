@@ -51,7 +51,7 @@ This is the rule that keeps the reader's head free. Stories, sprints, epics, bug
 
 ## Pages that stay current
 
-A wiki page is read for what is true now. History kept inside the page makes every reader do the reconciliation the writer skipped. The operator of one vault put it as: the content of the page should be up to date; dated update blocks look like meta. Checked by `skills/wiki/scripts/page_history_check.py`.
+A wiki page is read for what is true now. History kept inside the page makes every reader do the reconciliation the writer skipped. The operator of one vault put it as: the content of the page should be up to date; dated update blocks look like meta. Checked by `adlc/checks/page_history_check.py`.
 
 - **A page holds the current state only.** No "Update YYYY-MM-DD", "Correction", "Revision" or "as filed" sections, no "superseded" sentences, no "was X, now Y" wording, no strikethrough of an old value. When a fact changes, rewrite the page so it reads as if written today.
 - **History goes to the folder's `_changelog.md`:** one table, newest first, columns `Date | Page | Change`, each change as one plain sentence with the pages it touched as wikilinks. Every folder with authored pages has one, linked from the folder's `_index.md`; the scaffold creates both. `sources/` is exempt (a summary describes its source as of its date), as are `log.md` and the ledgers and boards in `meta/`: those are records by design.

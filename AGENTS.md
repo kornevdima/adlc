@@ -1,100 +1,55 @@
-# adlc: Agent Instructions
+# adlc: instructions for agents
 
-This repo is a Claude Code plugin **and** an Obsidian vault that builds persistent, compounding knowledge bases using Andrej Karpathy's LLM Wiki pattern. Cursor reads this file natively; Claude Code reads it alongside the auto-loaded skill descriptions. Codex CLI, OpenCode, and other Agent Skills-compatible hosts can use the skills via the symlink pattern below.
+This repository is a Claude Code plugin and, under `wiki/`, a wiki about the plugin. The plugin is at version 3. Its own wiki is still in the version 1 layout: a hot cache, a log, per-folder indexes and changelogs.
 
-The skills follow the cross-platform Agent Skills spec. Frontmatter uses only `name` and `description` (no Claude-specific extensions).
+## Where things are
 
-## Project Structure
+The table lists each folder and what it holds.
 
-This single folder serves three roles simultaneously:
-
-| Role | What lives here |
+| Folder | Holds |
 |---|---|
-| Plugin source | `.claude-plugin/`, `agents/`, `hooks/`, `skills/`, `bin/` |
-| Obsidian vault | `wiki/` (knowledge base; `wiki/architecture/` describes the plugin as built), `.raw/` (immutable sources), `_attachments/` |
-| Working repo | git history, `README.md`, `LICENSE`, `ATTRIBUTION.md` |
+| `adlc/`, `bin/adlc` | The command: one Python package, standard library only, with its tests in `adlc/tests/` and the check scripts in `adlc/checks/` |
+| `schemas/` | One JSON Schema per file under a vault's `.adlc/` |
+| `workflows/` | The four workflows, as JSON |
+| `hooks/hooks.json` | Five hooks, each `adlc hook <event>` |
+| `skills/` | Twelve operator skills and sixteen technical ones (`user-invocable: false`) |
+| `agents/` | Eight worker definitions |
+| `references/`, `templates/` | Method documents loaded by route; what a vault is given |
+| `evals/` | Cases for `claude plugin eval`, and the fixture vaults |
+| `wiki/` | The plugin's own knowledge base; `wiki/architecture/` describes the plugin as built |
 
-Open the entire project folder as the Obsidian vault root, not just `wiki/`. The `.obsidian/app.json` `userIgnoreFilters` (set on first open) hides plugin directories (`agents/`, `hooks/`, `skills/`) from the Obsidian sidebar, so the same folder cleanly serves as vault + plugin + repo without UI clutter.
+## Before you change anything
 
-## Skills Discovery
+1. Read `wiki/hot.md` for the recent context.
+2. For how the plugin is built, read `wiki/architecture/_index.md` and the page for the part you touch, before the source.
+3. For why it is built that way, `wiki/questions/Proposed architecture for project scaffolding and rule enforcement.md` and the four `ADLC v3 spec` pages beside it.
 
-All skills live in `skills/<name>/SKILL.md`. Claude Code installs them via the plugin manifest (`.claude-plugin/plugin.json`); any Agent Skills-compatible host (Codex CLI, OpenCode, …) can pick them up by symlinking the directory into its own skill path:
+## Rules for a change
 
-```bash
-ln -s "$(pwd)/skills" ~/.codex/skills/adlc
-ln -s "$(pwd)/skills" ~/.opencode/skills/adlc
-```
-
-For the full skill list with trigger phrases, see [README.md](README.md). For individual skill behavior, read `skills/<name>/SKILL.md` directly.
-
-## Subagents
-
-Subagents (in `agents/<name>.md`) are dispatched by skills via the Agent tool with `subagent_type: "<name>"`. They run in their own context and return a single message — used for parallel batch work and context isolation.
-
-| Subagent | Dispatched by | Purpose |
-|---|---|---|
-| `wiki-ingest-subagent` | `wiki-ingest` skill (batch mode, 3+ sources) | Process one source fully (read, extract, file pages); returns a summary |
-| `wiki-lint-subagent` | `wiki-lint` skill (default for vaults ≥20 pages) | Read the whole vault and produce a structured lint report |
-| `graphify-extract-subagent` | `graphify-ingest` and `graphify-update` skills | Read a chunk of files, extract entities/edges/hyperedges per the graphify schema, write JSON to disk |
-| `research-subagent` | `autoresearch` skill (one per plan question) | Answer one research question: search, fetch, file source/entity/concept pages; returns a structured report |
-| `mechanical-scanner-subagent` | `project-profile` skill | Scan project configs and return structured AGENTS.md mechanical sections |
-| `ba-suite-subagent` | Mode ADLC ingest pass, `wrap-up` | Run one BA task with the bundled method docs; file deliverables as wiki Markdown with stable IDs |
-| `architecture-subagent` | Mode ADLC technical-planning pass | Refine requirements into a per-service shift-left spec (Gates 1 / 1.5 / 2 / 3) in that service's code wiki |
-| `ba-export-subagent` | `ba-export` skill | Render one wiki deliverable to Office / PlantUML under `.raw/exports/` |
-| `scope-analyst` | `adlc` loop (census before the contract when scope is unknown; reconcile after review) | Measure a story's real scope against the code; propose plan revisions. Never rules, never writes feature code |
-| `feature-builder` → `feature-tester` → `feature-reviewer` → `feature-verifier` → `doc-writer` | `adlc` loop, per story | The per-service build pipeline: build → test → review → verify → document |
-| `feature-designer` | `adlc` loop, only when the vault's `Toolset:` block names a design tool | `shape`: a design brief from the design system before the build; `review`: impeccable / taste-skill review of the built UI after the code review. Never edits code, never rules on taste |
-| `devops` | `adlc` loop, optional, only on the operator's word | Push, PR, deploy through the service's documented path, then verify the deployed revision. Never touches infra or secrets, never rolls back on its own |
-
-Skills handle orchestration; subagents handle isolated work.
-
-## Key Conventions
-
-- **Vault root**: the directory containing `wiki/` and `.raw/`
-- **Toolset**: a vault's `AGENTS.md` carries a `Toolset:` block (reader, code navigation, design tools, design-system folder); Obsidian and graphify are defaults, not requirements. Reference: `references/toolset.md`; script: `skills/wiki/scripts/toolset.py`
-- **Hot cache**: `wiki/hot.md` (read at session start, updated at session end)
-- **Source documents**: `.raw/` (immutable: agents never modify these)
-- **Generated knowledge**: `wiki/` (agent-owned, links to sources via wikilinks)
-- **Manifest**: `.raw/.manifest.json` tracks ingested sources (delta tracking)
-- **Upstream intake**: reports from vaults that use the plugin arrive in `.raw/upstream/` (hand-delivered; `.raw/` is gitignored in this repo, so a report stays on the machine it was delivered to and is never pushed) or as GitHub issues titled `[upstream]`. When reviewing new proposals, check there, and in the co-located vaults' `wiki/meta/adlc-upstream.md`, not only this repo. File each report as a `wiki/questions/` page with `upstream: [<vault_key>/UP-nnn]`; a release that ships one adds a row to `references/upstream-shipped.md`. **Redact at filing time** (`references/adlc-upstream.md` § On the plugin side): a page, log line or shipped row carries no tracker ids, ledger or record page names, line numbers, commit hashes, URLs, concrete source paths, product or feature nouns, or a vault's directory name; a vault is its opaque key only, aliased here when its own key is not opaque. Before committing, run `python3 adlc/checks/upstream_redact_check.py --names "<the vault's names>" <touched files>` and fix every hit.
+- **Run the tests:** `python3 -m unittest discover -s adlc/tests -t . < /dev/null`. They cover the command, the hooks, the check scripts and the prompts. Then `python3 adlc/checks/budgets.py`.
+- **A script has tests beside it.** Standard library only.
+- **A prompt holds a role, steps, a report shape and boundaries.** No story of an incident, no rule a hook or a check already holds, no rule for a tool the profile does not name. The budgets: 6 KB for a worker, 12 KB for a skill, 8 KB for a vault's `AGENTS.md`.
+- **A rule that a check can hold is a check.** Add it to a hook, a gate or a script before you add a sentence.
+- **Never run a command that writes inside a fixture.** The tests copy `evals/_fixtures/v3-library/`; work on a copy.
+- **A skill's frontmatter** uses `name`, `description`, and where they apply `user-invocable: false` and `context: fork`. Nothing else.
+- **The as-built pages follow the code.** A change to a part updates its page under `wiki/architecture/` and adds a row to `wiki/architecture/_changelog.md`.
+- **The operator commits.** Ask first. No co-author trailer. This repository's commits use the identity in its own git config.
 
 ## Writing for the operator
 
-Every reply, change report and wiki page a person reads in this repo follows `references/writing-style.md`, the same method the plugin gives its vaults (`technical-writer` skill, `doc-writer`, the `/adlc` and `wrap-up` reports). In short: lead with the answer; say what changed and where, in plain words, with the id in brackets after the words, never an id alone and never a string of sprint, epic and ticket codes the reader has to translate; every code explained where it first appears; a lead-in before every table; totals as numbers; one line for what is assumed or unverified; no recap of the request and no filler. The operator should understand a report without the board, the ledger or a ticket open.
+Every reply, change report and wiki page a person reads follows `references/writing-style.md`. In short: lead with the answer; say what changed and where, in plain words, with the id in brackets after the words, never an id alone; every code explained where it first appears; a lead-in before every table; totals as numbers; one line for what is assumed or was not verified; no recap of the request and no filler. Check a page with `python3 adlc/checks/tells_check.py <file>`.
 
-## Bootstrap
+## Reports from vaults
 
-When the user opens this project for the first time:
+Reports from vaults that use the plugin arrive in `.raw/upstream/` (by hand; git ignores `.raw/` here, so a report stays on the machine it was delivered to) or as issues titled `[upstream]`. File each as a page under `wiki/questions/` with `upstream: [<vault key>/UP-nnn]`. A release that ships a fix adds a row to `references/upstream-shipped.md`.
 
-1. Read this file (`AGENTS.md`) for full context.
-2. Read `skills/wiki/SKILL.md` for the orchestration pattern.
-3. If `wiki/hot.md` exists, read it silently to restore recent context.
-4. For how the plugin is built (skills, shared references, workers, hooks, scripts, evals), read `wiki/architecture/_index.md` before the source tree.
-5. If the user types `/wiki` (or "set up wiki"), follow the wiki skill's scaffold workflow.
+**Redact at filing** (`references/adlc-upstream.md`, "On the plugin side"): a page, a log line or a shipped row carries no tracker ids, ledger or record page names, line numbers, commit hashes, addresses, concrete source paths, product or feature names, or a vault's folder name. A vault is its opaque key only. Before committing, run `python3 adlc/checks/upstream_redact_check.py --names "<the vault's names>" <touched files>` and fix every hit. Examples in the plugin's own files use an invented lending library.
 
-## Cross-Project Access
+## This repository's wiki
 
-To reference this vault as a knowledge base from another project, add to that project's `AGENTS.md`:
-
-```markdown
-## Wiki Knowledge Base
-Path: /path/to/adlc
-
-When you need context not already in this project:
-1. Read wiki/hot.md first (recent context, ~500 words)
-2. If not enough, read wiki/index.md
-3. If you need domain specifics, read wiki/<domain>/_index.md
-4. Only then read individual wiki pages
-
-Do NOT read the wiki for general coding questions or things already in this project.
-```
-
-## MCP (Optional)
-
-If you configure an Obsidian MCP server, an agent can read and write vault notes directly. See `references/mcp-setup.md`.
+`wiki/` is opened as an Obsidian vault from the project root. A page there shows the current state; its history goes in the folder's `_changelog.md`. `wiki/log.md` is append-only, newest first. `wiki/hot.md` is rewritten at the end of a session. `.raw/` holds sources and is never changed.
 
 ## Reference
 
-- Pattern source: https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f
-- Local copy of the LLM Wiki Pattern spec: [`references/llm-wiki-pattern-spec.md`](references/llm-wiki-pattern-spec.md)
-- Cross-reference: https://github.com/kepano/obsidian-skills (authoritative Obsidian-specific skills)
+- The pattern the wiki follows: [`references/llm-wiki-pattern-spec.md`](references/llm-wiki-pattern-spec.md).
+- What a reader of a vault can rely on: [`references/reader-contract.md`](references/reader-contract.md).

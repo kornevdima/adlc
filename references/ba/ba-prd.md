@@ -19,9 +19,9 @@ Writes the one page that says what the product is for and what it will do, for a
 ## Reference files
 
 Read before processing input:
-- `skills/wiki/references/ba/ba-suite-orientation.md` for the id schemes and the writing standards
-- `skills/wiki/references/ba/ba-elicitation-synthesizer.md` for where the requirements register and its sources live
-- `skills/wiki/references/writing-style.md` for the sentences; the PRD is read by people who did not write it
+- `references/ba/ba-suite-orientation.md` for the id schemes and the writing standards
+- `references/ba/ba-elicitation-synthesizer.md` for where the requirements register and its sources live
+- `references/writing-style.md` for the sentences; the PRD is read by people who did not write it
 
 ## Scope boundaries
 

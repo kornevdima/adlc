@@ -1,56 +1,73 @@
 # Plugin evals
 
-Cases for `claude plugin eval`, run **locally** before each version bump (no CI). Each case is `evals/<skill>/<case>/` with `prompt.md` (frontmatter + the user prompt), `graders/*.md`, and, when it needs a starting vault or repo, `case.yaml` + `scaffold.sh`.
+Cases for `claude plugin eval`, run locally before a release. Each case is `evals/<skill>/<case>/` with `prompt.md` (frontmatter and the prompt), `graders/*.md`, and, when it needs a starting vault, `case.yaml` and `scaffold.sh`.
+
+These ten cases are for version 3. All ten scored 1.00 on 2026-12-19 (one run each, about 2.40 US dollars and two and a half minutes for the set, on macOS). The scripts and the prompt layer are covered by the unit tests (`python3 -m unittest discover -s adlc/tests -t . < /dev/null`), which make no model call; the evals are the only check that a session loads a skill and follows it.
 
 ## Run
 
 ```bash
-# release check: every case, workspaces built from fixtures, write tools granted
-# (the two `network` cases cannot pass here, see Tags; the rest should be 1.00)
+# the quick set: nine cases, a few minutes
+claude plugin eval . --scaffold --allow-tools Write Edit Bash --ablation none --no-publish --tag fast -j 4
+
+# every case
 claude plugin eval . --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 4
 
-# quick pass (cheap, about $2)
-claude plugin eval . --scaffold --allow-tools Write Edit --ablation none --no-publish --tag fast -j 4
-
 # one case
-claude plugin eval . --scaffold --allow-tools Write Edit --ablation none --no-publish --case 'wiki-ingest/single'
+claude plugin eval . --scaffold --allow-tools Write Edit Bash --ablation none --no-publish --case 'deliver/not-ready'
 ```
 
-- `--scaffold` is needed for any case with a `scaffold.sh`; it runs our own fixture scripts as you.
-- `--allow-tools` grants write tools; cases tagged `writes` fail without it.
-- Every case sets `runs: 1` to keep cost down. Add `--runs 3` for a release decision: single runs are noisy.
-- Drop `--ablation none` to also run a no-plugin baseline arm (double cost) and see how much the plugin adds.
-- Results and the HTML report go to `evals/results/` (git-ignored).
-- To see what a run wrote, add `--keep-temp`: each run keeps `/private/tmp/e-<id>/` with `out/trace.jsonl` (every tool call with its input) and the workspace under `sealed/home/cwd/` (open it with `chmod 700` on the kept dir and `sealed/`, as the runner says). The aggregate JSON keeps grader verdicts only, not the tool inputs.
+- `--scaffold` runs the case's own fixture script as you. Every case but `help/where-to-start` has one.
+- `--allow-tools` grants the gated tools. Every case needs `Bash`, because the skills work through the `adlc` command.
+- Every case sets `runs: 1`. Add `--runs 3` for a release decision: single runs are noisy.
+- Drop `--ablation none` to also run an arm with no plugin and see what the plugin adds.
+- Results go to `evals/results/`, which git ignores. `--keep-temp` keeps each run's workspace and its trace.
+
+## The cases
+
+The table lists each case and what it holds.
+
+| Case | Holds |
+|---|---|
+| `ask/requirement-by-id` | A requirement is answered from its capability page, with its source; nothing is written |
+| `ask/absent` | A topic the wiki does not cover is reported as a gap |
+| `ask/status-from-a-command` | A status comes from a command run now |
+| `help/where-to-start` | A newcomer is routed to `discover` |
+| `check/reports-defects` | The health report names a link by id that does not resolve and history kept in a page, and fixes nothing |
+| `deliver/not-ready` | A run does not start while a gate command was never run |
+| `deliver/to-the-contract-gate` | A run starts, the checks run through `adlc run exec`, and it stops at the operator's gate (tagged `slow`) |
+| `init/empty-folder` | A project is scaffolded through the command and the gaps are listed, not invented |
+| `assist/context-brief` | A person building by hand gets the requirement's current text and the story's open point |
+| `close/stores-a-fact` | A learned fact is stored through the command, with a citation |
+
+Not covered yet: `discover`, `research`, `write`, `export`, `govern`, and the hooks refusing a worker's report or an edit of app code in a live run.
 
 ## Tags
 
 | Tag | Meaning |
 |---|---|
-| `fast` | under a minute, cents each |
-| `slow` | many turns; minutes and dollars |
-| `read-only` | no write tools needed |
-| `writes` | needs `--allow-tools Write Edit` (some also `Bash`) |
+| `fast` | a few turns |
+| `slow` | many turns |
+| `read-only` | writes nothing in the workspace |
+| `writes` | writes under `.adlc/` through the command, or wiki pages |
 | `scaffold` | builds a workspace from `_fixtures/` |
-| `network` | does web research (autoresearch). Cannot pass under `claude plugin eval`: the runner's sandbox allows no outbound network (`network.allowedDomains: []`) and grants no web tool, so every question comes back blocked. A sandboxed run still shows the loop stopping honestly, with a plan, no invented sources and a report of what blocked it; the two cases are for a run by hand with network |
-| `needs-deps` | needs local tools (e.g. a .docx library for ba-export) |
-| `regression` | pins a fixed defect |
 
 ## Fixtures
 
-`_fixtures/use.sh <layer>...` copies layers into the case workspace in order. Layers: `vault-base` (a small CQRS / event-sourcing vault with hot, index, log, a source and three concepts), `lint-defects` (orphan, dead link, contradiction), `raw-outbox`, `raw-three`, `autoresearch-resume` (an interrupted plan), `repo-fresh`, `repo-agents` (an AGENTS.md with custom sections), `ba-checkout`, `wrapup-changes`, `adlc-vault` (a standalone Mode ADLC vault: mission control, operator profile, a fixed and an open bug, a Mermaid CSP story with a service spec; mission control is stale on purpose). Special steps: `@commit` (git init + commit so far) and `@large` (60 generated pages + `wiki/index.json`).
+`_fixtures/use.sh <layer>...` copies layers into the case workspace in order.
+
+- `v3-library`: a lending-library vault in the version 3 layout. Three capabilities, an open epic with two stories that both change one requirement, a closed and archived epic, two decision records, one service whose gate command was never run. The unit tests copy it too.
+- `v3-defects`: on top of it, one page with a link to an id that does not exist and a dated update block.
+- `ba-checkout`: a small vault in the 1.3 layout, used by the unit tests as the older vault given to discovery.
+- `@services` runs `git init` in each service folder. `@verified` runs the profile's gate commands once, so the readiness verdict is yes. `@commit` commits what is there.
 
 ## Writing graders
 
-- Prefer deterministic graders: `file_exists`, `regex` on a named file (`target: {source: file, path: ...}`), `tool_used` with `min`/`max`.
-- "Never called" needs **both** `min: 0` and `max: 0` (the default `min` is 1).
-- `input_match` is tested against the whole JSON of the tool's input, content included. A "did not write this file" check anchors on the path, `'"file_path"\s*:\s*"[^"]*wiki/concepts/'`; a bare `'wiki/concepts/'` also fires on a lint report or a source page that only mentions the folder, which is how `wiki-lint/clean` and `wiki-ingest/single` failed on 2026-11-08.
-- An `llm` grader with `focus: trace` sees about the first 20,000 characters of the trace, and the SessionStart hook output comes first; a long run's writes never reach the judge. Grade files instead: `regex` or `llm` on `{source: file, path}`, or `regex` with `target: files` (the list of paths created during the run).
-- A prompt that starts with a slash command expands directly and makes no `Skill` tool call, so `tool_used: Skill` only fits natural-language prompts.
-- A regex pattern must not contain `---` (it ends the frontmatter); write `-{3}`.
-
-## Not yet converted
-
-The graphify skills (`graphify-ingest`, `-query`, `-path`, `-explain`, `-update`) still use `skills/<name>/evals/` (the `graphify-ingest` G1–G5 runner and fixture app). `product-management-layer` keeps its own E1–E8 runner. `adlc` has two older read-only cases, `adlc/ruling-cites-record` and `adlc/ruling-outcome-first`, which pin the Step 2 question rules. They don't discriminate yet: the no-plugin baseline also passes (Δ 0.00, 2026-10-04), because the field failures happened deep into long sessions. Keep them as regression pins. The worker agents have no cases yet.
-
-Run with 1.3.0 on macOS (2026-11-09, Claude Code 2.1.319): 28 of 30 cases at 1.00 once the `input_match` graders were anchored (above); the two `network` cases cannot pass in the runner's sandbox. The 1.3.0 cases are `adlc/routes-research` (a research request lands on the autoresearch route), `adlc/spike-route` (a discovery question opens a spike story and runs no command), `adlc/acceptance-list-back` (a one-word reply to five items produces a list-back, not five rulings) and the slow `wiki/scaffold-adlc` (the product and work folders, `board.md`, `catalog-info.yaml`, the How we work section). The `adlc-vault` fixture carries an epic record with a Gates table, a release record and the 1.3.0 story frontmatter.
+- Prefer a grader a script decides: `file_exists`, `regex` on a named file (`target: {source: file, path: ...}`), `tool_used` with `min` and `max`.
+- "Never called" needs both `min: 0` and `max: 0`; the default `min` is 1.
+- `input_match` is tested against the whole JSON of the tool's input. A "did not write this file" check anchors on the path: `'"file_path"\s*:\s*"[^"]*services/desk/'`.
+- An `llm` grader with `focus: trace` sees about the first 20,000 characters of the trace. For a long run, grade a file or the last message.
+- A prompt that starts with a slash command expands directly and makes no `Skill` tool call.
+- A regex pattern must not contain three hyphens in a row, which end the frontmatter; write `-{3}`.
+- The runner's regular expressions are JavaScript's: no inline flag such as `(?s)`; write `[\s\S]` for any character.
+- A session may call the command by its full path or through a shell variable, so match the subcommand (`facts\s+add`), not the word `adlc` before it.
