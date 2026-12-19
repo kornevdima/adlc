@@ -1,6 +1,6 @@
 ---
 name: govern
-description: Decide whether a tool or a vendor may be used for a purpose before anything is built on it: intake, vendor review, buy or build, compliance scope, and what to do when a vendor is acquired or closes. Use when asked whether a tool is approved, to compare buying with building, to review a vendor, or for the state of the approvals.
+description: Rule on whether a tool or a vendor may be used for a purpose: intake, vendor review, buy or build, compliance scope, a vendor event. Use when asked whether a tool is approved, to compare buying with building, or which approvals are due.
 ---
 
 # Govern: a ruling on a tool or a vendor

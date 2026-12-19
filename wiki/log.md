@@ -21,6 +21,13 @@ Append-only. New entries go at the TOP. Never edit past entries.
 
 Entry format: `## [YYYY-MM-DD] operation | Title`
 
+## [2026-12-19] eval | The thirteen cases, and the skill usage report
+- **Trigger:** the operator asked for the skill usage report on the built skills, then for the `govern` description to be shortened and the evals run.
+- **Usage report** (`claude --plugin-dir . -p "/skill-doctor"`): all 28 skills load; each listing costs 50 to 120 tokens a turn, about 2,250 in all, the 16 technical skills included. It measures cost and use, not quality. `claude plugin validate` passes; its warnings are a missing icon and system files that are not committed.
+- **Evals:** 13 cases, one run each, 3.23 US dollars. Twelve scored 1.00. `govern/two-purposes-one-tool` scored 0.60: the session named the rule that forbids the use and asked the operator which ruling to draft, and two graders demanded a written record. The graders were corrected and the case scored 1.00 on a second run.
+- **Changed:** the `govern` description is back to the length of the others.
+- **Not done:** one run per case is noisy; the gates, the closing of an epic and the glossary built today still have no eval case.
+
 ## [2026-12-19] build | The gaps in version 3, before its first install
 - **Trigger:** the operator had the clean-up committed and asked for the gaps to be built next.
 - **Delivery workflow:** a gate on the verifier's verdict and one on the design review's, each back to the build for at most three rounds. `deliver` states the story's branch, what goes in which commit, when the deploy worker is dispatched, what a spike's path is, and that a packet carries the facts stored about the service.

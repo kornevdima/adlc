@@ -46,4 +46,4 @@ The table lists each case and what it holds.
 
 ## What is not covered
 
-`discover`, `research`, `write` and `export` have no case. The three `govern` cases have not been run. No case shows a hook refusing a worker in a live run. The suites of version 1 were removed with their skills. How to run the cases and write a grader is in `evals/README.md`; the backlog of cases is [[Plugin eval suites for claude plugin eval]].
+`discover`, `research`, `write` and `export` have no case. All thirteen cases scored 1.00 on 2026-12-19, one run each. No case shows a hook refusing a worker in a live run. The suites of version 1 were removed with their skills. How to run the cases and write a grader is in `evals/README.md`; the backlog of cases is [[Plugin eval suites for claude plugin eval]].

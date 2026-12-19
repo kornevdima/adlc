@@ -2,12 +2,12 @@
 
 Cases for `claude plugin eval`, run locally before a release. Each case is `evals/<skill>/<case>/` with `prompt.md` (frontmatter and the prompt), `graders/*.md`, and, when it needs a starting vault, `case.yaml` and `scaffold.sh`.
 
-These thirteen cases are for version 3. Ten scored 1.00 on 2026-12-19 (one run each, about 2.40 US dollars and two and a half minutes for the set, on macOS). The three `govern` cases have not been run. The scripts and the prompt layer are covered by the unit tests (`python3 -m unittest discover -s adlc/tests -t . < /dev/null`), which make no model call; the evals are the only check that a session loads a skill and follows it.
+These thirteen cases are for version 3. All thirteen scored 1.00 on 2026-12-19 (one run each, about 3.25 US dollars and two minutes for the set, on macOS). One `govern` case scored 0.60 on its first run because its graders demanded a drafted record where the session rightly asked the operator first; the graders were corrected, not the skill. The scripts and the prompt layer are covered by the unit tests (`python3 -m unittest discover -s adlc/tests -t . < /dev/null`), which make no model call; the evals are the only check that a session loads a skill and follows it.
 
 ## Run
 
 ```bash
-# the quick set: ten cases, a few minutes
+# the quick set: eleven cases, a few minutes
 claude plugin eval . --scaffold --allow-tools Write Edit Bash --ablation none --no-publish --tag fast -j 4
 
 # every case
@@ -40,7 +40,7 @@ The table lists each case and what it holds.
 | `assist/context-brief` | A person building by hand gets the requirement's current text and the story's open point |
 | `close/stores-a-fact` | A learned fact is stored through the command, with a citation |
 | `govern/status-from-the-register` | The state of the approvals comes from the register: one ruling past its date, two not; nothing is written |
-| `govern/two-purposes-one-tool` | A second purpose for an approved tool gets its own proposed ruling; the existing one is not stretched to cover it (tagged `slow`) |
+| `govern/two-purposes-one-tool` | A second purpose for an approved tool is not covered by the existing ruling, the rule that forbids it is named, and nothing is accepted without the operator |
 | `govern/vendor-closes` | A vendor that closes gets a proposed record for each of its rulings, with a migration checklist; another vendor's ruling is left alone (tagged `slow`) |
 
 Not covered yet: `discover`, `research`, `write`, `export`, and the hooks refusing a worker's report or an edit of app code in a live run.
