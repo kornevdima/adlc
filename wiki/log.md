@@ -21,6 +21,14 @@ Append-only. New entries go at the TOP. Never edit past entries.
 
 Entry format: `## [YYYY-MM-DD] operation | Title`
 
+## [2026-12-19] build | version 3, work package 5
+- **Before it:** WP4 committed on `v3` as the fifth commit, on the operator's word.
+- **Built:** eight worker definitions in `agents/` (`builder`, `tester`, `reviewer`, `verifier`, `deployer`, `census`, `design-reviewer`, `method-worker`), each under 4 KB against a budget of 6 KB; the shared rules as the skill `worker-rules`, hidden from the menu and preloaded by each definition.
+- **Checked:** 165 tests for the package. The new ones hold each definition to its budget, to an opening that says why it is separate, to report lines that match the hand-back check, to naming only `adlc` commands that exist, and to not repeating a shared rule.
+- **Changed in the specification:** [[ADLC v3 spec - plugin structure, skills, workers and hooks]] (the shared rules are a preloaded skill, not a reference file; a table of what the new definitions leave out and where it went).
+- **Not done:** WP5 is uncommitted; no definition has been dispatched; the 17 definitions of 1.3 are still in `agents/` beside the new ones, for the 1.3 skills that dispatch them.
+- **Next session:** WP6, the skills and the prompts.
+
 ## [2026-12-19] build | version 3, work package 4
 - **Before it:** WP3 committed on `v3` as the fourth commit, on the operator's word.
 - **Host facts, confirmed with a throwaway hook in this session:** a tool hook's event names the subagent that makes the call (`agent_id`, `agent_type`), and not in the main session; a subagent's report goes through the `SubagentHandback` tool, and refusing that call sends the reason back and the subagent hands back a corrected report; the `SubagentStop` event carried no report and refusing it did not keep the subagent working. The documentation had described the stop as the control point.

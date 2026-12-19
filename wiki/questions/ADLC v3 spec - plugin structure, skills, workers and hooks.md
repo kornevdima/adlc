@@ -112,14 +112,31 @@ Eight definitions. Each states in its first lines why it is separate.
 | `design-reviewer` | An independent judgment of built UI | `feature-designer` (review mode) | `design-method` |
 | `method-worker` | One general worker for a method that needs its own context and tools | `ba-suite-subagent`, `architecture-subagent`, `doc-writer`, `spike`, `feature-designer` (brief mode), `scope-analyst` (reconcile mode) | The method named in the dispatch |
 
-Rules shared by all eight, stated once in `references/worker-rules.md` and included by each file:
+The eight definitions are built (work package 5 of [[ADLC v3 implementation plan]]) in `agents/`, each under 4 KB against a budget of 6 KB. Each opens with why it is separate, then what it gets, its steps, its boundaries and its report, which ends with the lines the hand-back check reads. The definitions of 1.3 stay in the same folder under their old names until the skills that dispatch them are rebuilt.
 
-- Never write the log, the index or anything in `.adlc/` except through the `adlc` command.
-- Never change app code unless you are the builder. To show that a test bites, name the mutation; the dispatcher runs it.
-- Never read an env file or print resolved configuration.
-- Work in the story's workspace folder and nowhere else; never call `rm`.
-- A command the permission check refuses is not retried in another form and not handed to the dispatcher. Say what it leaves behind.
-- Your report has the fields your definition lists, every record you name exists, and every gate that covers a file you changed has an exit code. The stop hook checks it.
+**The shared rules are a skill, not a reference file.** They are `skills/worker-rules/SKILL.md`, marked not user-invocable and preloaded by every definition through its `skills` field. A worker file has no way to include a reference, and a preloaded skill is the host's own way to give eight workers one copy. A test fails when a definition repeats one of the shared rules.
+
+The shared rules, in two groups.
+
+- **Held by a hook:** only the builder changes app code; no env file and no resolved configuration; nothing under `.adlc/` is written except by the `adlc` command; no `rm`, with the workspace commands in its place; the report's closing lines.
+- **Held by nothing but the text:** a refused command stays refused and is not handed on; a worker does not start, skip or reorder a step; report only what was observed, with a cause held as a hypothesis until measured; an exit code counts only from a command that ended, captured without a pipe; leave nothing running and never stop a process by name; ports come from the profile; ask after reading.
+
+`page-dialect` and `design-method` are not preloaded yet: those skills are built in the next package, and a definition names only skills that exist.
+
+**What the new definitions leave out of the 1.3 files.** The table says where each thing went.
+
+| Left out | Where it is now |
+|---|---|
+| The stories of incidents behind each rule | Dropped from the prompts; the evidence is on the plugin wiki's question pages |
+| "Never read an env file", "never modify app code", "never write the log", "undo your own temporary edits" | The access hook and the shared rules |
+| The section on wiki work through the plugin's skills, and the filing rules for the vault's dialect | The shared rules, three lines: find an id with `adlc index resolve`, write a record where the packet says, run `adlc lint` on it |
+| Rules for one code navigation tool (the graph tool, the IDE server) | Dropped from the definitions; they load with a technical skill when the project names the tool, in the next package |
+| The engineering mode's extra gates | Dropped from the definitions; they are gate commands in the profile |
+| The assertion-coverage ledger the tester kept | Dropped: a register is a view of the index, and the test register is not built yet |
+| The verifier bumping a date in the contract, and filing a bug page on a failure | Dropped: the run records the verdict, and a defect story is the dispatcher's to file |
+| The reviewer's passes for another review policy and for the engineering mode | The review policy stays as an input when the service has one; the rest is dropped |
+| The scope analyst's reconcile mode, the designer's brief mode, the BA worker, the architecture worker, the doc writer and the spike worker | One `method-worker`, which loads the method named in its dispatch |
+| The six workers that only kept a large read out of the main context | No definition; they become skills that fork, in the next package |
 
 ## Hooks
 
