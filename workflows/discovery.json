@@ -17,13 +17,38 @@
     ]
   },
   "readiness": "none",
+  "inputs": {
+    "old_vault": {
+      "type": "string",
+      "description": "The root folder of an older vault to read as a source."
+    }
+  },
   "steps": [
+    {
+      "id": "baseline",
+      "type": "script",
+      "run": "adlc index capabilities --baseline",
+      "description": "Note the capability pages that exist as the run starts."
+    },
     {
       "id": "ingest",
       "type": "skill",
       "skill": "ingest-source",
       "fork": true,
-      "description": "One source page per new source, and the manifest."
+      "description": "For each source `adlc sources status` lists as new or changed: one source page, then `adlc sources record <file> --page <page>`."
+    },
+    {
+      "id": "sources-recorded",
+      "type": "gate",
+      "who": "check",
+      "options": [
+        "pass",
+        "fail"
+      ],
+      "check": "adlc sources status --pending",
+      "on_reject": "ingest",
+      "max_rounds": 3,
+      "description": "Every file under .raw/ is ingested and recorded."
     },
     {
       "id": "product",
@@ -38,7 +63,18 @@
       "id": "capabilities-draft",
       "type": "skill",
       "skill": "ba-method",
-      "description": "A proposed capability list with one line each. Record it with --set capabilities='[\"<name>\", ...]'."
+      "description": "The whole capability list, one line each, shown to the operator. Record it with --set capabilities='[\"<name>\", ...]'. Write no capability page yet."
+    },
+    {
+      "id": "capabilities-untouched",
+      "type": "gate",
+      "who": "check",
+      "options": [
+        "pass",
+        "fail"
+      ],
+      "check": "adlc index capabilities --none-new",
+      "description": "No capability page was written before the list is approved. A failure stops the run."
     },
     {
       "id": "capabilities-gate",
@@ -50,7 +86,7 @@
       ],
       "on_reject": "capabilities-draft",
       "max_rounds": 3,
-      "description": "The capability list is approved. Nothing is written to capabilities/ before it."
+      "description": "The capability list is approved."
     },
     {
       "id": "requirements",
@@ -66,9 +102,32 @@
           "produces": [
             "capabilities/{{capability.name}}.md"
           ],
-          "description": "The capability page with its requirements and scenarios."
+          "description": "The capability page with its requirements and scenarios. A requirement from a source keeps its id."
         }
       ]
+    },
+    {
+      "id": "capabilities-match",
+      "type": "gate",
+      "who": "check",
+      "options": [
+        "pass",
+        "fail"
+      ],
+      "check": "adlc index capabilities --match-run",
+      "description": "The capability pages are exactly the approved list."
+    },
+    {
+      "id": "ids-kept",
+      "type": "gate",
+      "who": "check",
+      "options": [
+        "pass",
+        "fail"
+      ],
+      "if": "inputs.old_vault",
+      "check": "adlc sources vault \"{{inputs.old_vault}}\" --missing",
+      "description": "Every requirement id of the older vault is in this wiki, or was dropped by a person's word."
     },
     {
       "id": "architecture",
@@ -94,6 +153,45 @@
       "description": "Epic folders and story pages with their requirement changes."
     },
     {
+      "id": "backlog-fits",
+      "type": "gate",
+      "who": "check",
+      "options": [
+        "pass",
+        "fail"
+      ],
+      "check": "adlc delta check --all",
+      "on_reject": "backlog",
+      "max_rounds": 3,
+      "description": "Every story's requirement changes fit the capability pages."
+    },
+    {
+      "id": "index-clean",
+      "type": "gate",
+      "who": "check",
+      "options": [
+        "pass",
+        "fail"
+      ],
+      "check": "adlc index build",
+      "on_reject": "backlog",
+      "max_rounds": 3,
+      "description": "Every page with an id parses and no id is on two pages."
+    },
+    {
+      "id": "links-resolve",
+      "type": "gate",
+      "who": "check",
+      "options": [
+        "pass",
+        "fail"
+      ],
+      "check": "adlc lint --only links --only history",
+      "on_reject": "backlog",
+      "max_rounds": 3,
+      "description": "Every link by id resolves and no page holds history."
+    },
+    {
       "id": "commercial-check",
       "type": "gate",
       "who": "check",
@@ -101,7 +199,7 @@
         "pass",
         "fail"
       ],
-      "check": "adlc lint --only commercial",
+      "check": "adlc lint --only commercial wiki/product wiki/capabilities wiki/changes",
       "on_reject": "backlog",
       "max_rounds": 3,
       "description": "No effort, staffing or rate figures copied from a statement of work."

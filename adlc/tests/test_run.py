@@ -3,6 +3,7 @@ records their results. Script steps and check gates run their real commands."""
 import json
 import os
 import re
+import shlex
 import subprocess
 import unittest
 
@@ -386,7 +387,7 @@ class Workflows(RunCase):
 
     def test_the_shipped_workflows_are_sound_and_name_only_commands_that_exist(self):
         self.assertEqual(run.shipped_ids(), ["delivery", "discovery", "manual", "research"])
-        ctx = {"inputs": {"story": "US-901", "epic": "EPIC-901"}, "service": {"name": "desk"}}
+        ctx = {"inputs": {"story": "US-901", "epic": "EPIC-901", "old_vault": "/an old/vault"}, "service": {"name": "desk"}}
         commands = 0
         for wid in run.shipped_ids():
             with open(os.path.join(run.SHIPPED, f"{wid}.json")) as f:
@@ -397,11 +398,11 @@ class Workflows(RunCase):
                 if not command:
                     continue
                 commands += 1
-                words = expr.fill(command, ctx).split()
+                words = shlex.split(expr.fill(command, ctx))
                 self.assertEqual(words[0], "adlc", command)
                 parsed = cli.parser().parse_args(words[1:])  # exits when the subcommand or an option does not exist
                 self.assertTrue(hasattr(parsed, "run"), command)
-        self.assertEqual(commands, 11)
+        self.assertEqual(commands, 19)
 
     def test_problems_names_what_a_schema_cannot_see(self):
         with open(os.path.join(run.SHIPPED, "delivery.json")) as f:

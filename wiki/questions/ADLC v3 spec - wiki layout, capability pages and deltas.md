@@ -237,6 +237,8 @@ The same answers are available from the `adlc` command for a vault with no reade
 
 There is no migration. A version 3 vault is scaffolded empty, the old vault's raw sources are ingested again, and the old wiki is given to the BA pass as a source: its requirement pages, stories and decisions are read as input, and the pass writes capability pages and changes in the new layout. Closed epics may be brought over as archive folders or left in the old vault as history; that is the operator's choice per vault.
 
+Built (work package 7 of [[ADLC v3 implementation plan]]): `adlc sources vault <folder>` lists what the old vault holds by id, the discovery workflow takes the old vault as its `old_vault` input, and its `ids-kept` gate stops the run while a requirement id of the old vault is neither in the new wiki nor dropped by a person's word. Nothing copies a page: the BA pass writes each one in the new layout.
+
 ## Not decided here
 
 - Whether a service's records stay in the service's code wiki (proposed, and written above) or move to the product wiki.

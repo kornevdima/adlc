@@ -24,7 +24,7 @@ sources:
 
 # ADLC v3 spec - the adlc folder, schemas and command
 
-**What this page is.** The specification of the folder the plugin owns in a vault, the files in it, and the one command that reads and writes them. The folder, the six schemas and the `init`, `profile`, `ready`, `facts` and `work` subcommands are built (work package 1 of [[ADLC v3 implementation plan]]), and so are `index`, `delta` and `lint` (work package 2, specified in [[ADLC v3 spec - wiki layout, capability pages and deltas]]): the package is `adlc/` at the plugin root, the schemas are in `schemas/`, the entry is `bin/adlc`, and the tests are in `adlc/tests/`. `run` and `footprint` are built too (work package 3, specified in [[ADLC v3 spec - workflows]]). `handback` and `hook` are built as well (work package 4, specified in [[ADLC v3 spec - plugin structure, skills, workers and hooks]]). It turns parts 1, 3 and 8 of [[Proposed architecture for project scaffolding and rule enforcement]] into something a session can build. Field names and examples are a first draft: the implementer may rename a field, and must not change the split between committed and local or the rule that scripts are the only writers.
+**What this page is.** The specification of the folder the plugin owns in a vault, the files in it, and the one command that reads and writes them. The folder, the six schemas and the `init`, `profile`, `ready`, `facts` and `work` subcommands are built (work package 1 of [[ADLC v3 implementation plan]]), and so are `index`, `delta` and `lint` (work package 2, specified in [[ADLC v3 spec - wiki layout, capability pages and deltas]]): the package is `adlc/` at the plugin root, the schemas are in `schemas/`, the entry is `bin/adlc`, and the tests are in `adlc/tests/`. `sources` is built (work package 7). `run` and `footprint` are built too (work package 3, specified in [[ADLC v3 spec - workflows]]). `handback` and `hook` are built as well (work package 4, specified in [[ADLC v3 spec - plugin structure, skills, workers and hooks]]). It turns parts 1, 3 and 8 of [[Proposed architecture for project scaffolding and rule enforcement]] into something a session can build. Field names and examples are a first draft: the implementer may rename a field, and must not change the split between committed and local or the rule that scripts are the only writers.
 
 ## Rules that are decided
 
@@ -224,6 +224,14 @@ A citation is a file with a line range, a wiki page with an optional section, or
 }
 ```
 
+## The manifest and an older vault
+
+`local/manifest.json` says, for each file under `.raw/`, its hash when it was ingested, the source page written from it and the date. `adlc sources status` compares it with the files: new, changed, ingested, or gone. `adlc sources record <file> --page <page>` writes the entry and puts `source_file` and `source_hash` into the page's frontmatter, so a second operator's `adlc sources rebuild` can make their own manifest from the pages (decision D12). A source page with no file, such as one written from a web page, is not in the manifest.
+
+`adlc sources vault <folder>` reads an older vault given as a source: every page with an id, in its frontmatter or at the start of its file name, by kind. With `--missing` it lists the requirement ids this wiki does not hold and exits 1 while there are any. `adlc sources drop <id> --why "..." --by "<name>"` records that a person chose not to carry one over; the manifest keeps who and why.
+
+`adlc index capabilities` lists the capability pages. Its three checks serve a discovery run: `--baseline` notes the pages at the start, `--none-new` fails when one was written since, `--match-run` fails unless the pages are exactly the list the run approved.
+
 ## The command
 
 One command on the path, `adlc`, with subcommands. Each prints plain text for a person and takes `--json` for a tool. Exit code 0 is success, 1 is a finding, 2 is bad input.
@@ -247,6 +255,7 @@ One command on the path, `adlc`, with subcommands. Each prints plain text for a 
 | `adlc work size [<story>]` | Files and bytes per story folder |
 | `adlc work copy <source> <story>` | Copy a tree into a story's folder without cache folders (`node_modules`, `.git`, `.next`, `.venv`, `target` and the like; `--exclude` adds one) and without env files (`.env.example` is kept) |
 | `adlc facts add`, `list`, `check`, `confirm`, `expire` | The fact store |
+| `adlc sources status`, `record`, `rebuild`, `vault <folder>`, `drop <id>` | What was ingested from `.raw/`, and what an older vault holds (below) |
 | `adlc lint` | The writing check, the page-history check, the check that a link by id resolves. `--only commercial` runs the check for commercial terms, which is not part of the default. The redaction check is not in it yet |
 
 A subcommand finds the vault as the nearest folder upward that holds `.adlc/`, or takes `--vault`. The schemas are checked by a validator in the package that supports the keywords the schemas use and stops on any other keyword, so a schema cannot ask for a check that is not made.

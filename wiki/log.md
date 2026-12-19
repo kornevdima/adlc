@@ -21,6 +21,13 @@ Append-only. New entries go at the TOP. Never edit past entries.
 
 Entry format: `## [YYYY-MM-DD] operation | Title`
 
+## [2026-12-19] build | version 3, work package 7
+- **Before it:** WP6 committed on `v3` as the seventh commit, on the operator's word.
+- **Built:** `adlc sources status|record|rebuild|vault|drop` with the manifest under `.adlc/local/` and its schema; `adlc index capabilities` with three checks; the discovery workflow with an `old_vault` input and eight check gates (sources recorded, no capability page before the approval, the pages match the approved list, the older vault's requirement ids are kept, the backlog fits, the index is clean, links resolve, no commercial terms); the `discover` skill follows it.
+- **Checked:** 186 tests for the package. A test walks discovery to its end on a new vault with a 1.3-layout fixture as the older vault: the list is approved, the three requirements keep their ids, the index has no problem. Other tests show each gate stopping the run: a page written early, a page not on the list, a lost id until a person drops it, a source left unrecorded.
+- **Not done:** WP7 is uncommitted; the first real vault, which the plan leaves to the operator; no live session.
+- **Next session:** WP8, the reader contract, then WP9.
+
 ## [2026-12-19] build | version 3, work package 6
 - **Before it:** WP5 committed on `v3` as the sixth commit, on the operator's word.
 - **Built:** twelve operator skills (`init`, `discover`, `deliver`, `assist`, `ask`, `write`, `research`, `close`, `export`, `govern`, `check`, `help`) and sixteen technical skills, five of them forked; `references/` at the plugin root (the method documents moved out of the old wiki skill); `templates/AGENTS.md` for a vault; `adlc/checks/` with the check scripts and `budgets.py`; `references/permissions.md` rewritten. The 20 skills and 17 worker files of 1.3 are removed, with six scripts that version 3 replaces. `hooks/hooks.json` holds only the five `adlc` hooks.

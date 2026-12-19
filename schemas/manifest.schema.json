@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "adlc.manifest/1",
+  "title": "What was ingested, .adlc/local/manifest.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "sources"
+  ],
+  "properties": {
+    "schema": {
+      "const": "adlc.manifest/1"
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hash",
+          "page",
+          "ingested"
+        ],
+        "properties": {
+          "hash": {
+            "type": "string",
+            "minLength": 1
+          },
+          "page": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ingested": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    },
+    "dropped": {
+      "description": "Requirement ids of an older vault that a person said are not carried over.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "why",
+          "by",
+          "on"
+        ],
+        "properties": {
+          "why": {
+            "type": "string",
+            "minLength": 1
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "on": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    }
+  }
+}

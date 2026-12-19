@@ -24,7 +24,7 @@ sources:
 
 # ADLC v3 spec - workflows
 
-**What this page is.** The specification of a workflow as data and of the four workflows the plugin ships. The four files (`workflows/`), the condition evaluator (`adlc/expr.py`) and the run engine (`adlc run`, in `adlc/run.py`) are built: work package 3 of [[ADLC v3 implementation plan]]. The skills and workers the steps name are not built yet, so no run has been driven by a live session. It turns part 4 of [[Proposed architecture for project scaffolding and rule enforcement]] into something a session can build. The format follows one spec tool's workflow format, reduced to what the plugin needs (Source: [[spec-kit-workflows-overview]]).
+**What this page is.** The specification of a workflow as data and of the four workflows the plugin ships. The four files (`workflows/`), the condition evaluator (`adlc/expr.py`) and the run engine (`adlc run`, in `adlc/run.py`) are built: work package 3 of [[ADLC v3 implementation plan]]. The skills and workers the steps name are built too; no run has yet been driven by a live session. It turns part 4 of [[Proposed architecture for project scaffolding and rule enforcement]] into something a session can build. The format follows one spec tool's workflow format, reduced to what the plugin needs (Source: [[spec-kit-workflows-overview]]).
 
 ## Rules that are decided
 
@@ -121,19 +121,27 @@ Branches that used to be rulings in a run and are now conditions: a service with
 
 ### discovery
 
-From sources to an approved backlog. It replaces the BA pass.
+From sources to an approved backlog. It replaces the BA pass. It takes one optional input, `old_vault`: the folder of an older vault to read as a source.
 
 | Step | Type | Leaves behind |
 |---|---|---|
-| `ingest` | skill (fork), fan-out over new sources | Source pages, the manifest |
+| `baseline` | script | The capability pages that exist as the run starts, noted in the run's folder |
+| `ingest` | skill (fork) | A source page per new or changed file under `.raw/`, each recorded with `adlc sources record` |
+| `sources-recorded` | gate (check) | `adlc sources status --pending` passes; a failure returns to `ingest` |
 | `product` | skill | `product/prd.md`, the domain pages |
-| `capabilities-draft` | skill | A proposed capability list with one line each |
-| `capabilities-gate` | gate (operator) | The approved list; nothing is written to `capabilities/` before it |
-| `requirements` | skill, fan-out over capabilities | Capability pages with requirements and scenarios |
-| `architecture` | skill (fork), fan-out over services | The service's drivers, domain model and decision records |
-| `backlog` | skill | Epic folders and story pages with their requirement deltas |
-| `commercial-check` | gate (check) | No effort, staffing or rate figures copied from a statement of work |
+| `capabilities-draft` | skill | The whole capability list with one line each, recorded in the run |
+| `capabilities-untouched` | gate (check) | No capability page was written since the baseline. A failure stops the run |
+| `capabilities-gate` | gate (operator) | The approved list |
+| `requirements` | fan-out over the approved list, one skill step `capability-page` | Capability pages with requirements and scenarios |
+| `capabilities-match` | gate (check) | The pages are exactly the approved list. A failure stops the run |
+| `ids-kept` | gate (check), only with `old_vault` | Every requirement id of the older vault is in this wiki or was dropped by a person's word. A failure stops the run |
+| `architecture` | fan-out over the profile's services, one skill step (fork) | The service's drivers, domain model and decision records |
+| `backlog` | skill | Epic folders and story pages with their requirement changes |
+| `backlog-fits`, `index-clean`, `links-resolve` | gates (check) | `adlc delta check --all`, `adlc index build` and the link and history checks of `adlc lint` pass; a failure returns to `backlog` |
+| `commercial-check` | gate (check) | No effort, staffing or rate figures in the product, capability and change pages |
 | `backlog-gate` | gate (operator) | The accepted backlog and the first release |
+
+"Nothing is written to `capabilities/` before the operator approves the list" is held by three checks, not by a sentence: the baseline, the check before the gate, and the match after the pages are written. The list is the whole list, so a run on a vault that already has capabilities names them too.
 
 ### manual
 
@@ -203,4 +211,4 @@ A project changes a shipped workflow with a file of edits, `.adlc/workflows/<id>
 - The default of `profile.review.contract` and `profile.review.commit` per autonomy level. Proposed: `operator` for the contract at the delegated level and `check` above it; `check` for the commit unless the story's risk is high.
 - Whether `manual` and `research` need run state at all, or only a log line. Built with run state, like the other two.
 - The expression language is the smallest that covers the tables above; anything more waits for a need.
-- `discovery` and `research` name steps as the tables say, with one difference: ingest is one step whose skill handles its own batch, since the list of new sources is not in the run.
+- In `discovery`, ingest is one step whose skill handles its own batch, since the list of new sources is not in the run; the check after it holds that nothing is left.

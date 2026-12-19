@@ -235,6 +235,45 @@ def cmd_next(v, a):
     return Out(0, {"prefix": a.prefix, "id": ident}, [ident])
 
 
+def _run_folder(v):
+    """The folder of the run a check belongs to: the one `adlc run exec` names, or the one open run."""
+    from . import run as runs
+    return os.path.join(runs.runs_dir(v), runs.pick(v, os.environ.get("ADLC_RUN")))
+
+
+def cmd_capabilities(v, a):
+    """The capability pages, and three checks that hold "no page before the list is approved"."""
+    index, _ = refresh(v)
+    names = [c["title"] for c in index["capabilities"]]
+    if sum(map(bool, (a.baseline, a.none_new, a.match_run))) > 1:
+        raise AdlcError("take one of --baseline, --none-new, --match-run")
+    if a.baseline:
+        vault.write_json(os.path.join(_run_folder(v), "capabilities-baseline.json"), {"capabilities": names})
+        return Out(0, {"capabilities": names, "baseline": True}, [f"{len(names)} capability page(s) at the start of the run"])
+    if a.none_new:
+        path = os.path.join(_run_folder(v), "capabilities-baseline.json")
+        before = vault.read_json(path)["capabilities"] if os.path.exists(path) else []
+        new = [n for n in names if n not in before]
+        lines = [f"written before the list was approved: wiki/capabilities/{n}.md" for n in new]
+        lines.append("no capability page was written before the approval" if not new
+                     else f"{len(new)} capability page(s) written before the list was approved: take them out, then resume")
+        return Out(1 if new else 0, {"capabilities": names, "new": new}, lines)
+    if a.match_run:
+        state = vault.read_json(os.path.join(_run_folder(v), "state.json"))
+        approved = state["steps"].get(a.step, {}).get("out", {}).get("capabilities")
+        if not isinstance(approved, list):
+            raise AdlcError(f"the run's step {a.step} recorded no capability list")
+        extra = [n for n in names if n not in approved]
+        absent = [n for n in approved if n not in names]
+        lines = [f"not on the approved list: wiki/capabilities/{n}.md" for n in extra]
+        lines += [f"approved and not written: {n}" for n in absent]
+        lines.append(f"{len(approved)} approved, {len(names)} written" + ("" if extra or absent else ": they match"))
+        return Out(1 if extra or absent else 0, {"approved": approved, "capabilities": names, "extra": extra, "absent": absent}, lines)
+    lines = [f"{c.get('status') or '-':<12} {c['title']}  ({len(c.get('requirements', []))} requirement(s))" for c in index["capabilities"]]
+    lines.append(f"{len(names)} capability page(s)")
+    return Out(0, {"capabilities": index["capabilities"]}, lines)
+
+
 def cmd_status(v, a):
     index, _ = refresh(v)
     entry = index["ids"].get(a.id)
@@ -266,6 +305,12 @@ def register(sub, common):
     x = s.add_parser("board", parents=[common], help="the stories of each open epic by status")
     x.add_argument("--all", action="store_true", help="include archived epics")
     x.set_defaults(run=cmd_board)
+    x = s.add_parser("capabilities", parents=[common], help="the capability pages, and the checks on them a discovery run makes")
+    x.add_argument("--baseline", action="store_true", help="note the pages that exist as the run starts")
+    x.add_argument("--none-new", action="store_true", help="exit 1 when a page was written since the baseline")
+    x.add_argument("--match-run", action="store_true", help="exit 1 unless the pages are exactly the list the run approved")
+    x.add_argument("--step", default="capabilities-draft", help="the step that recorded the list (default: capabilities-draft)")
+    x.set_defaults(run=cmd_capabilities)
     x = s.add_parser("status", parents=[common], help="set a story's or an epic's status on its page")
     x.add_argument("id")
     x.add_argument("status")
