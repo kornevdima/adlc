@@ -21,6 +21,14 @@ Append-only. New entries go at the TOP. Never edit past entries.
 
 Entry format: `## [YYYY-MM-DD] operation | Title`
 
+## [2026-12-19] build | version 3, work package 2
+- **Before it:** WP0 and WP1 committed on `v3` as two commits, on the operator's word; not pushed.
+- **Built:** `adlc/pages.py` (frontmatter, requirement sections, deltas, the base hash); `adlc index build|resolve|register|board|next`; `adlc delta check|merge`; `adlc lint` (writing, history, links by id); seven page templates in `templates/pages/`; the fixture vault `evals/_fixtures/v3-library/`; `adlc ready` writes its line into the epic page's Gates section.
+- **Checked:** 89 tests for the package. On a copy of the fixture: a story that adds, modifies and removes a requirement merges and the page shows only the current text; a second story written against the old text stops with the reason and writes nothing; the board follows the stories' statuses; `adlc lint` is clean.
+- **Changed in the specifications:** [[ADLC v3 spec - wiki layout, capability pages and deltas]] (an added requirement carries its title in the delta heading; what the base hash covers; `since` is the last epic to write the text; `merged` on the story; a proposed requirement resolves to its story; the lint's three checks and what each leaves out).
+- **Not done:** WP2 is uncommitted; no eval; the redaction check is not in `adlc lint`; the test register is empty.
+- **Next session:** WP3, workflows as data and the run engine.
+
 ## [2026-12-19] build | version 3, work packages 0 and 1
 - **Trigger:** the operator asked to check the wiki on branch `v3` and start version 3.
 - **WP0, as 1.3.3:** one rule on editing app code in `feature-reviewer`, `feature-verifier`, `devops` and `scope-analyst` (vault-a/UP-028); `build_snapshot.py` with test-support folders, notes for identical rewrites of files that are not app source, `--builder-paths`, `--source-globs` and a `diff` command, and its first test file (vault-a/UP-029); `tells_check.py` skips a wikilink's target and a top heading equal to the frontmatter title (vault-g/UP-001, vault-g/UP-002); four rows in `upstream-shipped.md`; the four manifests at 1.3.3.

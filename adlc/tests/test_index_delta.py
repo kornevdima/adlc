@@ -1,0 +1,217 @@
+import json
+import os
+import unittest
+
+from adlc import pages, schema
+from adlc.tests.helpers import TODAY, FixtureCase
+
+BORROW = "wiki/capabilities/Borrow a book.md"
+US901 = "wiki/changes/EPIC-901/US-901/US-901.md"
+US902 = "wiki/changes/EPIC-901/US-902/US-902.md"
+
+
+class Index(FixtureCase):
+    def test_build_lists_every_requirement_with_its_page_and_section(self):
+        code, data = self.json("index", "build")
+        self.assertEqual((code, data["problems"]), (0, []))
+        self.assertEqual(data["counts"], {"requirements": 7, "stories": 3, "bugs": 0, "epics": 2, "decisions": 2, "tests": 0})
+        with open(self.path(".adlc", "local", "index.json")) as f:
+            index = json.load(f)
+        self.assertEqual(schema.check(index, "index"), [])
+        self.assertEqual(index["registers"]["requirements"],
+                         ["BR-101", "FR-101", "FR-201", "FR-202", "FR-301", "NFR-101", "SR-101"])
+        self.assertEqual({k: index["ids"]["FR-202"][k] for k in ("kind", "page", "section", "status", "capability")},
+                         {"kind": "requirement", "page": "capabilities/Return a book.md", "section": "FR-202 Fine for a late return",
+                          "status": "implemented", "capability": "Return a book"})
+        self.assertEqual([c["title"] for c in index["capabilities"]], ["Borrow a book", "Renew a loan", "Return a book"])
+        for ident, entry in index["ids"].items():
+            self.assertTrue(os.path.isfile(self.path("wiki", entry["page"])), ident)
+
+    def test_resolve_finds_a_requirement_a_story_an_epic_and_a_decision(self):
+        code, data = self.json("index", "resolve", "FR-101")
+        self.assertEqual((code, data["page"], data["section"], data["base"]),
+                         (0, "capabilities/Borrow a book.md", "FR-101 Borrow an available book", "e11e86"))
+        code, data = self.json("index", "resolve", "US-901")
+        self.assertEqual((data["kind"], data["page"], data["epic"], data["status"], data["records"]),
+                         ("story", "changes/EPIC-901/US-901/US-901.md", "EPIC-901", "in-progress", ["contract.md"]))
+        self.assertEqual(self.json("index", "resolve", "US-900")[1]["archived"], True)
+        self.assertEqual(self.json("index", "resolve", "EPIC-901")[1]["title"], "Raise the loan limit")
+        self.assertEqual(self.json("index", "resolve", "DEC-0007")[1]["page"], "decisions/DEC-0007 A loan is renewed once.md")
+        self.assertIn("wiki/capabilities/Borrow a book.md#FR-101 Borrow an available book", self.ok("index", "resolve", "FR-101"))
+        self.assertEqual(self.json("index", "resolve", "FR-999"), (1, {"id": "FR-999", "found": False}))
+
+    def test_a_requirement_an_open_story_adds_resolves_to_the_story_as_proposed(self):
+        code, data = self.json("index", "resolve", "SR-101")
+        self.assertEqual((data["status"], data["page"], data["story"]), ("proposed", "changes/EPIC-901/US-901/US-901.md", "US-901"))
+
+    def test_the_index_is_never_stale(self):
+        self.edit(BORROW, "### NFR-101 Checkout time", "### NFR-101 Checkout speed")
+        self.assertEqual(self.json("index", "resolve", "NFR-101")[1]["section"], "NFR-101 Checkout speed")
+
+    def test_registers(self):
+        code, data = self.json("index", "register", "requirements", "--status", "specified")
+        self.assertEqual([r["id"] for r in data["rows"]], ["FR-301", "NFR-101"])
+        self.assertEqual([r["id"] for r in self.json("index", "register", "stories")[1]["rows"]], ["US-900", "US-901", "US-902"])
+        self.assertIn("2 in the decisions register", self.ok("index", "register", "decisions"))
+        self.assertEqual(self.adlc("index", "register", "wishes")[0], 2)
+
+    def test_the_board_matches_the_stories_statuses(self):
+        code, data = self.json("index", "board")
+        self.assertEqual([e["id"] for e in data["epics"]], ["EPIC-901"])
+        self.assertEqual({s: [c["id"] for c in cards] for s, cards in data["epics"][0]["columns"].items()},
+                         {"planned": ["US-902"], "in-progress": ["US-901"]})
+        self.assertEqual(list(data["epics"][0]["columns"]), ["planned", "in-progress"])
+        self.edit(US902, "status: planned", "status: blocked")
+        self.assertEqual(list(self.json("index", "board")[1]["epics"][0]["columns"]), ["in-progress", "blocked"])
+        code, data = self.json("index", "board", "--all")
+        self.assertEqual([(e["id"], e["archived"]) for e in data["epics"]], [("EPIC-900", True), ("EPIC-901", False)])
+        self.assertIn("  in-progress  US-901 Let a member hold up to five loans", self.ok("index", "board"))
+
+    def test_next_id_counts_pages_and_open_deltas(self):
+        self.assertEqual(self.ok("index", "next", "FR"), "FR-302\n")
+        self.assertEqual(self.ok("index", "next", "SR"), "SR-102\n")  # SR-101 exists only as US-901's delta
+        self.assertEqual(self.ok("index", "next", "US"), "US-903\n")
+        self.assertEqual(self.ok("index", "next", "DEC"), "DEC-0008\n")
+        self.assertEqual(self.ok("index", "next", "BUG"), "BUG-001\n")
+        self.assertEqual(self.adlc("index", "next", "fr")[0], 2)
+
+    def test_build_reports_what_does_not_parse_and_still_writes_the_index(self):
+        self.edit(BORROW, "### NFR-101 Checkout time", "### FR-201 Checkout time")
+        self.edit(US902, "epic: EPIC-901", "epic: EPIC-900")
+        os.makedirs(self.path("wiki", "changes", "EPIC-902", "US-910"))
+        self.write("wiki/capabilities/Join the library.md", "# Join the library\n\n## Purpose\n\nText.\n")
+        code, data = self.json("index", "build")
+        self.assertEqual(code, 1)
+        problems = "\n".join(data["problems"])
+        for text in ("FR-201 is on two pages", "frontmatter says epic EPIC-900, the folder is EPIC-901",
+                     "changes/EPIC-902/: no epic page EPIC-902.md", "changes/EPIC-902/US-910/: no story page US-910.md",
+                     "capabilities/Join the library.md: no `## Requirements` section"):
+            self.assertIn(text, problems)
+        self.assertTrue(os.path.isfile(self.path(".adlc", "local", "index.json")))
+
+    def test_two_open_stories_adding_the_same_id_is_a_problem(self):
+        self.edit(US902, "## Open", "### ADDED SR-101 Another rule in [[Borrow a book]]\n\nThe system MUST do something else.\n\n## Open")
+        code, data = self.json("index", "build")
+        self.assertEqual(data["problems"], ["SR-101 is added by two open stories: US-901 and US-902"])
+
+
+class Delta(FixtureCase):
+    def reqs(self):
+        return {r.id: r for r in pages.requirements(self.read(BORROW).split("\n"))[0]}
+
+    def test_check_passes_and_notes_two_stories_on_one_requirement(self):
+        code, data = self.json("delta", "check", "--all")
+        self.assertEqual(code, 0)
+        self.assertEqual([(s["story"], s["state"]) for s in data["stories"]], [("US-901", "ready"), ("US-902", "ready")])
+        self.assertEqual(data["shared"], {"FR-101": ["US-901", "US-902"]})
+        self.assertEqual(self.json("delta", "check", "US-901")[1]["stories"][0]["changes"],
+                         [{"op": "MODIFIED", "id": "FR-101", "capability": "Borrow a book", "base": "e11e86"},
+                          {"op": "ADDED", "id": "SR-101", "capability": "Borrow a book", "base": None},
+                          {"op": "REMOVED", "id": "BR-101", "capability": "Borrow a book", "base": "2daebf"}])
+
+    def test_merge_adds_modifies_and_removes_and_the_page_shows_only_the_current_text(self):
+        before = self.read(BORROW)
+        code, data = self.json("delta", "merge", "US-901")
+        self.assertEqual((code, data["state"], data["pages"]), (0, "merged", ["capabilities/Borrow a book.md"]))
+        after = self.read(BORROW)
+        reqs = self.reqs()
+        self.assertEqual(list(reqs), ["FR-101", "NFR-101", "SR-101"])
+        self.assertIn("up to five loans at once", after)
+        self.assertIn("#### Scenario: a sixth loan", after)
+        self.assertNotIn("Three loans at once", after)
+        self.assertNotIn("MODIFIED", after)
+        self.assertEqual((reqs["FR-101"].status, reqs["FR-101"].since, reqs["FR-101"].title),
+                         ("implemented", "EPIC-901", "Borrow an available book"))
+        self.assertEqual((reqs["SR-101"].status, reqs["SR-101"].since), ("implemented", "EPIC-901"))
+        self.assertEqual(reqs["NFR-101"].status, "specified")
+        # everything outside the Requirements section, and the untouched requirement, is as it was
+        self.assertEqual(after.split("## Requirements")[0], before.split("## Requirements")[0])
+        self.assertIn(before[before.index("### NFR-101"):].strip(), after)
+        self.assertNotIn("\n\n\n", after)
+        self.assertEqual(pages.frontmatter(self.read(US901))["merged"], TODAY)
+        self.assertEqual(self.read("wiki/capabilities/Return a book.md").count("FR-20"), 2)
+        self.assertEqual(self.json("index", "resolve", "SR-101")[1]["page"], "capabilities/Borrow a book.md")
+        self.assertEqual(self.json("index", "resolve", "BR-101")[0], 1)
+
+    def test_a_second_story_written_against_the_old_text_stops_with_the_reason(self):
+        self.ok("delta", "merge", "US-901")
+        page = self.read(BORROW)
+        code, data = self.json("delta", "merge", "US-902")
+        self.assertEqual((code, data["state"], data["pages"]), (1, "stops", []))
+        self.assertEqual(len(data["problems"]), 1)
+        self.assertIn("MODIFIED FR-101: the requirement has moved. The delta was written against e11e86", data["problems"][0])
+        self.assertIn(f"the page is now {self.reqs()['FR-101'].hash}", data["problems"][0])
+        self.assertEqual(self.read(BORROW), page)
+        self.assertNotIn("merged", pages.frontmatter(self.read(US902)))
+        self.assertEqual(self.json("delta", "check", "--all")[0], 1)
+
+    def test_the_stopped_story_merges_once_its_delta_is_rewritten_on_the_new_base(self):
+        self.ok("delta", "merge", "US-901")
+        new = self.json("index", "resolve", "FR-101")[1]["base"]
+        self.edit(US902, "base: e11e86", f"base: {new}")
+        self.ok("delta", "merge", "US-902")
+        self.assertIn("MUST name the overdue loan when it refuses", self.read(BORROW))
+        self.assertEqual(self.json("delta", "check", "--all")[1]["stories"], [])
+
+    def test_merging_twice_changes_nothing(self):
+        self.ok("delta", "merge", "US-901")
+        page = self.read(BORROW)
+        code, out, _ = self.adlc("delta", "merge", "US-901")
+        self.assertEqual(code, 0)
+        self.assertIn(f"already merged on {TODAY}", out)
+        self.assertEqual(self.read(BORROW), page)
+        self.assertEqual(self.json("delta", "check", "US-901")[1]["stories"][0]["state"], "merged")
+
+    def test_a_merge_that_would_stop_writes_nothing_even_when_other_changes_are_fine(self):
+        self.edit(BORROW, "A member MUST NOT hold more than three loans at once.", "A member MUST NOT hold more than four loans at once.")
+        page = self.read(BORROW)
+        code, data = self.json("delta", "merge", "US-901")
+        self.assertEqual(code, 1)
+        self.assertIn("REMOVED BR-101: the requirement has moved", data["problems"][0])
+        self.assertEqual(self.read(BORROW), page)
+
+    def test_a_change_of_status_alone_does_not_move_the_base(self):
+        self.edit(BORROW, "- status: implemented\n- since: EPIC-900\n\n#### Scenario: a book on the shelf",
+                  "- status: verified\n- since: EPIC-900\n\n#### Scenario: a book on the shelf")
+        self.assertEqual(self.json("delta", "check", "US-901")[0], 0)
+
+    def test_check_names_each_thing_that_is_wrong_with_a_delta(self):
+        self.edit(US901, "### ADDED SR-101 Record who changed a loan limit in [[Borrow a book]]",
+                  "### ADDED FR-201 in [[Borrow a book]]")
+        self.edit(US901, "base: 2daebf\n", "")
+        self.edit(US901, "## Open", "### MODIFIED FR-301 in [[Borrow a book]]\n\nbase: aaaaaa\n\nText.\n\n"
+                  "### REMOVED FR-777 in [[Lend a tool]]\n\n### MODIFIED US-900 in [[Borrow a book]]\n\nbase: aaaaaa\n\nText.\n\n"
+                  "### MODIFIED FR-101 in [[Borrow a book]]\n\nbase: e11e86\n\n## Open")
+        code, data = self.json("delta", "check", "US-901")
+        problems = "\n".join(data["stories"][0]["problems"])
+        self.assertEqual(code, 1)
+        for text in ("ADDED FR-201: FR-201 already exists on [[Return a book]]",
+                     "ADDED FR-201: an added requirement needs a title",
+                     "REMOVED BR-101: no `base:` line; the requirement's hash is 2daebf",
+                     "MODIFIED FR-301: FR-301 is not on [[Borrow a book]]; it is on [[Renew a loan]]",
+                     "REMOVED FR-777: no capability page [[Lend a tool]]",
+                     "MODIFIED US-900: a requirement id is FR, NFR, SR or BR",
+                     "MODIFIED FR-101: the story changes FR-101 twice",
+                     "MODIFIED FR-101: no requirement text"):
+            self.assertIn(text, problems)
+
+    def test_bad_input(self):
+        for argv in (("delta", "check"), ("delta", "check", "US-901", "--all"), ("delta", "merge", "US-999"),
+                     ("delta", "merge", "US-900")):
+            self.assertEqual(self.adlc(*argv)[0], 2, argv)
+        self.assertIn("archived with its epic", self.adlc("delta", "merge", "US-900")[2])
+
+    def test_an_added_requirement_lands_before_the_next_section_of_the_page(self):
+        self.edit("wiki/capabilities/Renew a loan.md", "- status: specified\n", "- status: specified\n\n## Contracts\n\nNone yet.\n")
+        self.edit(US902, "## Open", "### ADDED FR-302 Renew at the desk in [[Renew a loan]]\n\nThe system MUST let a librarian renew a loan.\n\n## Open")
+        self.edit(US902, "### MODIFIED FR-101 in [[Borrow a book]]", "### MODIFIED FR-101 Borrow a book that is in in [[Borrow a book]]")
+        self.ok("delta", "merge", "US-902")
+        page = self.read("wiki/capabilities/Renew a loan.md")
+        self.assertLess(page.index("### FR-302 Renew at the desk"), page.index("## Contracts"))
+        self.assertLess(page.index("### FR-301"), page.index("### FR-302"))
+        self.assertTrue(page.endswith("## Contracts\n\nNone yet.\n"))
+        self.assertIn("### FR-101 Borrow a book that is in\n", self.read(BORROW))  # a title in the delta renames it
+
+
+if __name__ == "__main__":
+    unittest.main()

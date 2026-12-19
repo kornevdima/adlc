@@ -81,6 +81,11 @@ def _write_atomic(path, text):
         raise
 
 
+def write_text(path, text):
+    """Replace a page in one step."""
+    _write_atomic(path, text)
+
+
 def write_json(path, data):
     """Write the whole file in one step, so a reader never sees half of it."""
     _write_atomic(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")

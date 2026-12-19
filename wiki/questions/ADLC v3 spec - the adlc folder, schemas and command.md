@@ -24,7 +24,7 @@ sources:
 
 # ADLC v3 spec - the adlc folder, schemas and command
 
-**What this page is.** The specification of the folder the plugin owns in a vault, the files in it, and the one command that reads and writes them. The folder, the six schemas and the `init`, `profile`, `ready`, `facts` and `work` subcommands are built (work package 1 of [[ADLC v3 implementation plan]]): the package is `adlc/` at the plugin root, the schemas are in `schemas/`, the entry is `bin/adlc`, and the tests are in `adlc/tests/`. The other subcommands in the table at the end are not built yet. It turns parts 1, 3 and 8 of [[Proposed architecture for project scaffolding and rule enforcement]] into something a session can build. Field names and examples are a first draft: the implementer may rename a field, and must not change the split between committed and local or the rule that scripts are the only writers.
+**What this page is.** The specification of the folder the plugin owns in a vault, the files in it, and the one command that reads and writes them. The folder, the six schemas and the `init`, `profile`, `ready`, `facts` and `work` subcommands are built (work package 1 of [[ADLC v3 implementation plan]]), and so are `index`, `delta` and `lint` (work package 2, specified in [[ADLC v3 spec - wiki layout, capability pages and deltas]]): the package is `adlc/` at the plugin root, the schemas are in `schemas/`, the entry is `bin/adlc`, and the tests are in `adlc/tests/`. `run`, `handback` and `footprint` in the table at the end are not built yet. It turns parts 1, 3 and 8 of [[Proposed architecture for project scaffolding and rule enforcement]] into something a session can build. Field names and examples are a first draft: the implementer may rename a field, and must not change the split between committed and local or the rule that scripts are the only writers.
 
 ## Rules that are decided
 
@@ -152,7 +152,7 @@ The table lists what gives each kind of gap.
 | `discovery.baseline`, `discovery.target` or `models` is absent | No |
 | An environment other than `local` has no `read` line | No |
 
-`line` is the one line the epic page carries. The command prints it; writing it on the epic page belongs to the change-folder work of work package 2.
+`line` is the one line the epic page carries. When `wiki/changes/<epic>/<epic>.md` exists, the command writes it as the one readiness line of the page's `Gates` section, replacing an earlier one.
 
 Required before a first epic (proposed default): `phase`, `autonomy`, `risk`, `discovery.owner`, `services` with paths, layers and verified gates, `access.local`, `workspace.ports`, `review`, `stop`.
 
@@ -208,10 +208,11 @@ A citation is a file with a line range, a wiki page with an optional section, or
   "schema": "adlc.index/1",
   "built": "2026-12-19T09:00:00Z",
   "ids": {
-    "FR-101": { "kind": "requirement", "page": "capabilities/Borrow a book.md", "section": "FR-101 Borrow an available book", "status": "implemented", "capability": "Borrow a book" },
-    "US-901": { "kind": "story", "page": "changes/EPIC-901/US-901/US-901.md", "epic": "EPIC-901", "status": "in-progress" }
+    "FR-101": { "kind": "requirement", "page": "capabilities/Borrow a book.md", "section": "FR-101 Borrow an available book", "title": "Borrow an available book", "status": "implemented", "capability": "Borrow a book", "since": "EPIC-901", "base": "3f9a1c" },
+    "US-901": { "kind": "story", "page": "changes/EPIC-901/US-901/US-901.md", "title": "Let a member hold up to five loans", "epic": "EPIC-901", "status": "in-progress", "services": ["web"], "records": ["contract.md"], "changes": [{ "op": "MODIFIED", "id": "FR-101", "capability": "Borrow a book" }] }
   },
-  "registers": { "requirements": ["FR-101"], "stories": ["US-901"], "bugs": [], "tests": [] }
+  "registers": { "requirements": ["FR-101"], "stories": ["US-901"], "bugs": [], "epics": [], "decisions": [], "tests": [] },
+  "capabilities": [{ "title": "Borrow a book", "page": "capabilities/Borrow a book.md", "status": "live", "domain": "Lending", "requirements": ["FR-101"] }]
 }
 ```
 
@@ -227,7 +228,7 @@ One command on the path, `adlc`, with subcommands. Each prints plain text for a 
 | `adlc profile validate` | Check the profile against its schema |
 | `adlc profile verify-gates` | Run each gate command once and stamp the ones that exit 0; `--service`, `--gate`, `--timeout` |
 | `adlc ready --epic <id>` | Write the readiness verdict; `--services`, `--accept` |
-| `adlc index build`, `resolve <id>`, `register <name>`, `board` | Build the index; print where an id lives; print a register or the board |
+| `adlc index build`, `resolve <id>`, `register <name>`, `board`, `next <prefix>` | Build the index; print where an id lives; print a register or the board; print the next free id |
 | `adlc delta check`, `merge` | Check a change's requirement delta against its base; merge it into the capability pages |
 | `adlc run start`, `status`, `next`, `record`, `gate`, `resume` | Drive a run's state from a workflow |
 | `adlc handback check` | Check a worker's report: fields, record paths, exit codes |
@@ -237,7 +238,7 @@ One command on the path, `adlc`, with subcommands. Each prints plain text for a 
 | `adlc work size [<story>]` | Files and bytes per story folder |
 | `adlc work copy <source> <story>` | Copy a tree into a story's folder without cache folders (`node_modules`, `.git`, `.next`, `.venv`, `target` and the like; `--exclude` adds one) and without env files (`.env.example` is kept) |
 | `adlc facts add`, `list`, `check`, `confirm`, `expire` | The fact store |
-| `adlc lint` | The writing check, the page-history check, the redaction check |
+| `adlc lint` | The writing check, the page-history check, the check that a link by id resolves. The redaction check is not in it yet |
 
 A subcommand finds the vault as the nearest folder upward that holds `.adlc/`, or takes `--vault`. The schemas are checked by a validator in the package that supports the keywords the schemas use and stops on any other keyword, so a schema cannot ask for a check that is not made.
 

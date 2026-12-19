@@ -24,7 +24,7 @@ sources:
 
 # ADLC v3 spec - wiki layout, capability pages and deltas
 
-**What this page is.** The draft specification of a version 3 vault's wiki: the tree, the format of a capability page, a change folder, a decision record and a requirement delta, and what the reader must do with them. It turns parts 2 and 9 of [[Proposed architecture for project scaffolding and rule enforcement]] into something a session can build. Page formats are a first draft; the decided rules are listed first.
+**What this page is.** The specification of a version 3 vault's wiki: the tree, the format of a capability page, a change folder, a decision record and a requirement delta, and what the reader must do with them. It turns parts 2 and 9 of [[Proposed architecture for project scaffolding and rule enforcement]] into something a session can build. The page formats, the index, the delta check and merge and the lint are built (work package 2 of [[ADLC v3 implementation plan]]): templates in `templates/pages/`, the parser in `adlc/pages.py`, a fixture vault in `evals/_fixtures/v3-library/`. The reader's part is not built. The decided rules are listed first.
 
 ## Rules that are decided
 
@@ -108,7 +108,8 @@ Format rules.
 
 - A requirement heading is the id, a space and a short title. The id is `FR`, `NFR`, `SR` or `BR`, a hyphen and a number, never renumbered.
 - The first paragraph is the requirement in one or two sentences with MUST, SHOULD or MAY. It states what a user or a downstream system can observe, not how it is built.
-- The small list under it carries `status` and `since`. Nothing else: who approved it and why it changed are in the change.
+- The small list under it carries `status` and `since`. Nothing else: who approved it and why it changed are in the change. `since` is the epic whose story last wrote the requirement's text.
+- A requirement is a level-3 heading under `## Requirements`. A level-3 heading there that is not an id and a title is reported by `adlc index build`.
 - A scenario is a given, when, then list. A requirement without a scenario is allowed for a non-functional requirement that states its own threshold, sample and instrument.
 - A lite page (the default) has the purpose, the plan and the requirements. A capability that crosses services, exposes a contract or handles personal data adds sections for those, and nothing forces them otherwise.
 
@@ -142,7 +143,7 @@ The system MUST let a member with no overdue loan borrow a book that is on the s
 - WHEN they try to borrow a book
 - THEN they are told the limit, and no loan is recorded
 
-### ADDED SR-101 in [[Borrow a book]]
+### ADDED SR-101 Record who changed a loan limit in [[Borrow a book]]
 The system MUST record who changed a member's loan limit and when.
 
 ## Open
@@ -151,11 +152,14 @@ One line per open point: what is needed, who answers.
 
 Delta rules.
 
-- Three kinds: `ADDED`, `MODIFIED`, `REMOVED`, each naming the id and the capability page.
-- `MODIFIED` and `REMOVED` carry `base`, a short hash of the requirement's text when the delta was written.
-- `adlc delta check` passes when every base matches the page. `adlc delta merge`, run when the story closes, rewrites the capability page: an added requirement is appended, a modified one replaces the section, a removed one is deleted. It sets `status` and `since`.
-- When a base does not match, the merge stops. The dispatcher resolves it, keeping the requirement that matches what is built, and records the choice on the story.
-- A new id is taken from the index, so two stories never mint the same number in one session. Two operators can; the merge reports it.
+- Three kinds: `ADDED`, `MODIFIED`, `REMOVED`, each naming the id and the capability page as a plain link with no alias.
+- `ADDED` carries the new requirement's title between the id and `in`. `MODIFIED` may carry one, which renames the requirement; without one the title stays.
+- `MODIFIED` and `REMOVED` carry `base` as the first line under the heading: the short hash of the requirement when the delta was written. The hash covers the title, the statement and the scenarios. It leaves out the `status` and `since` lines and blank lines, so a change of status does not move a base. `adlc index resolve <id>` prints it.
+- `adlc delta check <story>` passes when every base matches the page, every added id is free, and every modified or removed id is on the page the delta names. `--all` checks every open story not yet merged, and notes a requirement that two of them change.
+- `adlc delta merge <story>`, run when the story closes, rewrites the capability page: an added requirement goes at the end of the requirements section, a modified one replaces its section, a removed one is deleted. It writes `status: implemented` and `since: <the story's epic>`, sets `merged: <date>` in the story's frontmatter and rebuilds the index. A second merge of the same story changes nothing.
+- When anything in a story's delta fails the check, the merge stops and writes nothing, not even the changes that were fine. The dispatcher resolves it, keeping the requirement that matches what is built, rewrites the delta on the new base and records the choice on the story.
+- A new id is taken with `adlc index next <prefix>`, which counts the capability pages and the open stories' deltas, so two stories never mint the same number in one session. Two operators can: the index build reports an id two open stories add, and the merge stops on an id that already exists.
+- Until its story merges, an added requirement is in the index with the status `proposed` and the story page as its place, so a link to it resolves.
 
 ## A decision record
 
@@ -191,6 +195,26 @@ A record is never edited after it is accepted; a change of mind is a new record 
 A link to anything with an id is written as the id alone, `[[FR-101]]` or `[[US-901]]`. The index maps the id to its page and section. The reader and `adlc index resolve` follow it. In an editor that knows nothing of the index the link shows as unresolved text, which is accepted: the page still reads.
 
 A link to a page without an id is an ordinary wikilink to its file name.
+
+## The index and the checks
+
+`adlc index build` reads every capability page, every epic and story folder under `changes/` and `changes/archive/`, and every decision record, and writes `.adlc/local/index.json`. Every other `index`, `delta` and `lint` command rebuilds it first, so it is never read stale.
+
+- **An entry** has the kind (`requirement`, `epic`, `story`, `bug`, `decision`), the page, the title and the status. A requirement adds its section, capability, `since` and `base`. A story adds its epic, services, the records present in its folder, its changes and its merge date. An archived epic or story is marked.
+- **A story's status** is whatever its frontmatter says. The board orders the columns `planned`, `ready`, `in-progress`, `review`, `blocked`, `done`, then any other status by name. A story with `kind: bug` is in the bug register.
+- **`adlc index build` reports and exits 1 on:** an id on two pages, an epic folder with no epic page, a story folder with no story page, a story whose frontmatter names another epic than its folder, a capability page with no requirements section, a heading that does not parse.
+- **`adlc index register <name>`** prints `requirements`, `stories`, `bugs`, `epics`, `decisions` or `tests`. The test register is empty until a later package fills it.
+- **`adlc index board`** prints the stories of each open epic by status; `--all` adds archived epics.
+
+`adlc lint` runs three checks over the wiki, or over the files and folders it is given.
+
+| Check | What it reports | Not checked |
+|---|---|---|
+| `writing` | The writing checker's findings marked `fix`; `--strict` adds the ones marked for review | `log.md` |
+| `history` | History kept in a page: a dated update block, "superseded by", "(was ...)" | `changes/archive/`, `decisions/`, `sources/`, `meta/` |
+| `links` | A link written as an id that the index does not hold | `changes/archive/`, `sources/` |
+
+After a merge removes a requirement, a link to its id from an open page is a `links` finding: the page still describes something that is gone.
 
 ## What the reader does
 

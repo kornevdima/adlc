@@ -89,3 +89,29 @@ class VaultCase(unittest.TestCase):
         """A profile with every required field, one service and its folder; the gate is not yet run."""
         os.makedirs(self.path("services", "desk"), exist_ok=True)
         self.ok("profile", "set", *FULL)
+
+
+FIXTURE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                       "evals", "_fixtures", "v3-library")
+
+
+class FixtureCase(VaultCase):
+    """A copy of the lending-library fixture vault per test: three capabilities, an open epic
+    with two stories that both change FR-101, and one closed, archived epic."""
+
+    def setUp(self):
+        import shutil
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = os.path.join(os.path.realpath(self._tmp.name), "vault")
+        shutil.copytree(FIXTURE, self.root, ignore=lambda folder, names: ["local"] if folder.endswith(".adlc") else [])
+        self._today = os.environ.get("ADLC_TODAY")
+        os.environ["ADLC_TODAY"] = TODAY
+
+    def read(self, rel):
+        with open(self.path(rel), encoding="utf-8") as f:
+            return f.read()
+
+    def edit(self, rel, old, new):
+        text = self.read(rel)
+        self.assertEqual(text.count(old), 1, f"{old!r} in {rel}")
+        self.write(rel, text.replace(old, new))

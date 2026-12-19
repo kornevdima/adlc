@@ -12,6 +12,7 @@ Change history for pages in this folder. Pages show the current state only; hist
 
 | Date | Page | Change |
 |---|---|---|
+| 2026-12-19 | [[ADLC v3 spec - wiki layout, capability pages and deltas]], [[ADLC v3 spec - the adlc folder, schemas and command]], [[ADLC v3 implementation plan]] | WP2 marked done; the layout specification states the delta rules, the base hash, the index and the three lint checks as built; the folder specification's index example and command table follow |
 | 2026-12-19 | [[ADLC v3 implementation plan]], [[ADLC v3 spec - the adlc folder, schemas and command]], [[Upstream ledgers reviewed on 2026-12-19]] | First build session: WP0 (the four defects, 1.3.3) and WP1 (the `adlc` command, six schemas, the `.adlc` folder) marked done; the folder specification now states the readiness rules, `set_by`, the gate stamp rules and each subcommand as built |
 | 2026-12-19 | [[ADLC v3 implementation plan]], the four `ADLC v3 spec` pages, [[Upstream ledgers reviewed on 2026-12-19]] | Filed so the next session can build version 3 from the wiki alone; the architecture page now points at them |
 | 2026-12-19 | [[Proposed architecture for project scaffolding and rule enforcement]] | Ruling 11: only the settings that affect the plugin for the team are committed; the `.adlc` folder split into committed settings and a local folder; verdicts the team needs are written on wiki pages |

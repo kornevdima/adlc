@@ -15,6 +15,8 @@ def spec_examples():
         text = f.read()
     found = {}
     for block in re.findall(r"```json\n(.*?)```", text, re.S):
+        if not block.lstrip().startswith("{"):
+            continue  # a fragment of a file, not a whole one
         data = json.loads(block)
         found[data["schema"].split("/")[0].split(".")[1]] = data
     return found

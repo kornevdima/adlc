@@ -1,0 +1,63 @@
+{
+  "schema": "adlc.profile/1",
+  "project": "lending-library",
+  "phase": "iteration",
+  "autonomy": "delegated",
+  "risk": {
+    "tier": "low",
+    "touches": [
+      "the members' loan records"
+    ]
+  },
+  "discovery": {
+    "baseline": "12 loans an hour at the desk",
+    "target": "30 loans an hour by the end of March",
+    "constraints": [
+      "the member card format does not change"
+    ],
+    "owner": "the head librarian"
+  },
+  "services": {
+    "desk": {
+      "path": "services/desk",
+      "layers": [
+        "unit"
+      ],
+      "runnable": false,
+      "gates": {
+        "unit": {
+          "run": "sh check.sh",
+          "verified": null
+        }
+      }
+    }
+  },
+  "access": {
+    "local": {
+      "read": "any",
+      "write": "service source and tests",
+      "identity": "the session"
+    }
+  },
+  "workspace": {
+    "ports": [
+      4100,
+      4199
+    ]
+  },
+  "review": {
+    "contract": "operator",
+    "commit": "check",
+    "release": "operator"
+  },
+  "stop": {
+    "conditions": [
+      "three failed fix rounds"
+    ],
+    "how": "the operator stops the run",
+    "tell": "the operator"
+  },
+  "models": {
+    "default": "inherit"
+  }
+}

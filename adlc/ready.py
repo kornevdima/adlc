@@ -9,7 +9,7 @@ import datetime
 import os
 import re
 
-from . import profile, schema, vault
+from . import pages, profile, schema, vault
 from .out import Out
 from .vault import AdlcError
 
@@ -101,6 +101,18 @@ def verdict_of(found):
     return "yes-if" if found else "yes"
 
 
+def epic_line(v, epic, line):
+    """Write the verdict as the one readiness line of the epic page's Gates section, because the
+    team needs it and `.adlc/local/` is not shared. Returns the page, or None when there is none."""
+    page = os.path.join(v.wiki, "changes", epic, f"{epic}.md")
+    if not os.path.isfile(page):
+        return None
+    with open(page, encoding="utf-8") as f:
+        text = f.read()
+    vault.write_text(page, pages.set_section_line(text, "Gates", "- Readiness ", "- " + line))
+    return v.rel(page)
+
+
 def cmd_ready(v, a):
     if not EPIC.match(a.epic):
         raise AdlcError(f"bad epic id: {a.epic!r}")
@@ -134,15 +146,17 @@ def cmd_ready(v, a):
         raise RuntimeError(f"readiness record does not fit its schema: {errors}")
     path = os.path.join(v.readiness, f"{today.isoformat()}-{a.epic}.json")
     vault.write_json(path, record)
+    on_page = epic_line(v, a.epic, line)
     lines = [line]
     for g in found:
         lines.append(f"  {'blocks' if g['blocks'] else 'open  '} {g['field']}: {g['why']} (owner: {g['owner']})")
     lines += lines_extra
     if verdict == "yes-if" and not accepted:
         lines.append(f"a run starts only after a person accepts the gaps: adlc ready --epic {a.epic} --accept \"<name>\"")
-    lines.append(f"written to {v.rel(path)}; the epic page carries the line above")
+    lines.append(f"written to {v.rel(path)}" + (f" and to the Gates section of {on_page}" if on_page
+                 else f"; no epic page wiki/changes/{a.epic}/{a.epic}.md to carry the line"))
     starts = verdict == "yes" or (verdict == "yes-if" and accepted is not None)
-    return Out(0 if starts else 1, dict(record, file=v.rel(path), starts=starts), lines)
+    return Out(0 if starts else 1, dict(record, file=v.rel(path), starts=starts, epic_page=on_page), lines)
 
 
 def register(sub, common):
