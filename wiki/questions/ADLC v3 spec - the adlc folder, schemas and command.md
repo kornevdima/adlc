@@ -24,7 +24,7 @@ sources:
 
 # ADLC v3 spec - the adlc folder, schemas and command
 
-**What this page is.** The draft specification of the folder the plugin owns in a vault, the files in it, and the one command that reads and writes them. It turns parts 1, 3 and 8 of [[Proposed architecture for project scaffolding and rule enforcement]] into something a session can build. Field names and examples are a first draft: the implementer may rename a field, and must not change the split between committed and local or the rule that scripts are the only writers.
+**What this page is.** The specification of the folder the plugin owns in a vault, the files in it, and the one command that reads and writes them. The folder, the six schemas and the `init`, `profile`, `ready`, `facts` and `work` subcommands are built (work package 1 of [[ADLC v3 implementation plan]]): the package is `adlc/` at the plugin root, the schemas are in `schemas/`, the entry is `bin/adlc`, and the tests are in `adlc/tests/`. The other subcommands in the table at the end are not built yet. It turns parts 1, 3 and 8 of [[Proposed architecture for project scaffolding and rule enforcement]] into something a session can build. Field names and examples are a first draft: the implementer may rename a field, and must not change the split between committed and local or the rule that scripts are the only writers.
 
 ## Rules that are decided
 
@@ -56,7 +56,7 @@ The scaffold writes `.adlc/local/` into the vault's `.gitignore`.
 
 ## profile.json
 
-One object. `set_by` on a field says whether a person answered it or a script measured it; `verified` on a gate command says whether it was run.
+One object. Only `schema` and `project` are required by the schema, so a new vault's empty profile is valid; `adlc ready` says which absent fields block an epic. `verified` on a gate command says whether it was run.
 
 ```json
 {
@@ -104,7 +104,17 @@ One object. `set_by` on a field says whether a person answered it or a script me
 }
 ```
 
-Allowed values. `phase`: `qualify`, `scope`, `discovery`, `design`, `handoff`, `monitoring`, `iteration`. `autonomy`: `assisted`, `delegated`, `rewired`, `orchestrated` (the published ladder's outer steps, ad hoc and AI-native, are not states a project scaffolds into). `risk.tier`: `low`, `medium`, `high`.
+**Who gave a value.** The profile carries one more field, `set_by`, written by `adlc profile set` and never by hand: a map from a field's dotted path to who gave the value and when.
+
+```json
+"set_by": { "phase": { "by": "operator", "on": "2026-12-19" }, "services.web.layers": { "by": "measured", "on": "2026-12-19" } }
+```
+
+**A gate's `verified` date** is written only by `adlc profile verify-gates`, when the command exits 0 in the service's folder with the gate's `env`. `adlc profile set` cannot write it, directly or through a parent field, and a gate whose `run` or `env` changes is unverified again. A run that fails removes an earlier date.
+
+**Names.** A service, a gate and an environment are named with letters, digits, `-` and `_`, because a field is addressed by a dotted path. A service may also carry `runnable` (whether there is an app to start, which the delivery workflow reads). An environment under `access` may carry `tool`.
+
+Allowed values. `layers`: `unit`, `integration`, `e2e`, `image`. `phase`: `qualify`, `scope`, `discovery`, `design`, `handoff`, `monitoring`, `iteration`. `autonomy`: `assisted`, `delegated`, `rewired`, `orchestrated` (the published ladder's outer steps, ad hoc and AI-native, are not states a project scaffolds into). `risk.tier`: `low`, `medium`, `high`.
 
 ## The readiness verdict
 
@@ -116,15 +126,33 @@ Allowed values. `phase`: `qualify`, `scope`, `discovery`, `design`, `handoff`, `
   "epic": "EPIC-901",
   "date": "2026-12-19",
   "verdict": "yes-if",
+  "services": ["web"],
   "gaps": [
-    { "field": "services.web.gates.e2e.verified", "why": "the command was never run", "owner": "the operator", "blocks": true },
-    { "field": "access.staging.read", "why": "no read-only probe succeeded", "owner": "the operator", "blocks": false }
+    { "field": "discovery.baseline", "why": "no measured baseline", "owner": "the operator", "blocks": false },
+    { "field": "access.staging.read", "why": "what an agent may read in staging is not set", "owner": "the operator", "blocks": false }
   ],
-  "accepted_by": null
+  "accepted_by": null,
+  "accepted_on": null,
+  "line": "Readiness 2026-12-19: yes-if, 2 gap(s)"
 }
 ```
 
-Rules for the first version. A missing required field, an unverified gate command for a service the epic touches, or no `owner` gives `no`. A non-blocking gap gives `yes-if`. A run does not start on `no`; it starts on `yes-if` only after a person's name is recorded in `accepted_by`.
+Rules for the first version. A run does not start on `no`; it starts on `yes-if` only after a person's name is recorded in `accepted_by` (`adlc ready --epic <id> --accept "<name>"`). A `no` cannot be accepted. The command exits 0 when a run may start and 1 when it may not. `--services` names the services the epic touches; without it every service is checked.
+
+The table lists what gives each kind of gap.
+
+| Gap | Blocks |
+|---|---|
+| A required field is absent (the list below) | Yes |
+| No service is described, or the epic touches one the profile does not describe | Yes |
+| A service's folder does not exist, or its `layers` are not set, or it has no gate command | Yes |
+| A service has a `unit`, `integration`, `e2e` or `image` layer and no gate command of that name | Yes |
+| A gate command was never run (`verified` is null) | Yes |
+| A gate command was last run longer ago than `facts.recheck_days` (90 by default) | No |
+| `discovery.baseline`, `discovery.target` or `models` is absent | No |
+| An environment other than `local` has no `read` line | No |
+
+`line` is the one line the epic page carries. The command prints it; writing it on the epic page belongs to the change-folder work of work package 2.
 
 Required before a first epic (proposed default): `phase`, `autonomy`, `risk`, `discovery.owner`, `services` with paths, layers and verified gates, `access.local`, `workspace.ports`, `review`, `stop`.
 
@@ -163,7 +191,13 @@ One object per line in `local/facts.jsonl`. The form follows the platform's publ
 {"schema":"adlc.fact/1","id":"f-0042","subject":"testing","fact":"The e2e suite needs PORT=4110.","reason":"A run without it recreated shared containers.","citations":[{"type":"file","path":"services/<service>/e2e.config.ts","lines":[12,18]}],"stored":"2026-12-19","recheck":"2027-03-19","scope":"vault"}
 ```
 
-A citation is a file with a line range, a wiki page with an optional section, or a session reference for the operator's words. `adlc facts check` lists facts with no citation, a citation that no longer resolves, or a re-check date in the past. A fact confirmed in use gets a new re-check date; reading it does not.
+A citation is a file with a line range, a wiki page with an optional section, or a session reference for the operator's words. On the command line: `--cite file:<path>[:<from>-<to>]`, `--cite "page:<page>[#<section>]"`, `--cite session:<ref>`. A file path is relative to the vault root and must stay inside it; a page is found by its path under `wiki/` or by its file name.
+
+- `adlc facts add` refuses a fact with no citation, or with one that does not resolve when it is stored.
+- `adlc facts check` lists facts with no citation, a citation that no longer resolves (the file is gone, or shorter than the cited lines; the page or its section is gone), or a re-check date in the past. It exits 1 when it lists any.
+- `adlc facts confirm <id>` gives a fact a new re-check date and a `confirmed` date, and refuses when its citation no longer holds. Reading a fact (`list`, `check`) changes nothing.
+- `adlc facts expire <id>...` drops facts by id; `--due` drops every fact past its date.
+- A line that is not JSON or does not fit the schema is reported by `check`, and every command that rewrites the file stops until it is fixed.
 
 ## The index
 
@@ -187,20 +221,29 @@ One command on the path, `adlc`, with subcommands. Each prints plain text for a 
 
 | Subcommand | What it does |
 |---|---|
-| `adlc init` | Create `.adlc/`, the ignore line, an empty profile and the wiki tree |
-| `adlc profile show`, `set`, `validate`, `verify-gates` | Read, write and check the profile; run each gate command once and stamp it |
-| `adlc ready --epic <id>` | Write the readiness verdict |
+| `adlc init` | Create `.adlc/`, the ignore line, an empty profile and the wiki tree. Safe to run again: it keeps what exists. It refuses a `.gitignore` that ignores all of `.adlc/` |
+| `adlc profile show [<path>]` | Print the profile with who gave each value, or one field |
+| `adlc profile set <path> <value> ...` | Set fields by dotted path, several pairs in one call; a value is JSON or a bare word; `--by measured` for a value a script measured; `--unset <path>`. Nothing is written when the result would not fit the schema |
+| `adlc profile validate` | Check the profile against its schema |
+| `adlc profile verify-gates` | Run each gate command once and stamp the ones that exit 0; `--service`, `--gate`, `--timeout` |
+| `adlc ready --epic <id>` | Write the readiness verdict; `--services`, `--accept` |
 | `adlc index build`, `resolve <id>`, `register <name>`, `board` | Build the index; print where an id lives; print a register or the board |
 | `adlc delta check`, `merge` | Check a change's requirement delta against its base; merge it into the capability pages |
 | `adlc run start`, `status`, `next`, `record`, `gate`, `resume` | Drive a run's state from a workflow |
 | `adlc handback check` | Check a worker's report: fields, record paths, exit codes |
 | `adlc footprint snapshot`, `check`, `diff`, `restore`, `clean` | The build snapshot and footprint check, moved from its script |
-| `adlc work path`, `clean`, `size`, `copy` | The workspace: a story's folder, empty it, report size, copy a tree without cache folders |
-| `adlc facts add`, `check`, `confirm`, `expire` | The fact store |
+| `adlc work path <story>` | Print a story's workspace folder, creating it |
+| `adlc work clean <story>` | Empty a story's folder. `--path` takes a folder inside the workspace, `--all` every story's folder. Any path that resolves outside `.adlc/local/work/` is refused, a link is removed and never followed |
+| `adlc work size [<story>]` | Files and bytes per story folder |
+| `adlc work copy <source> <story>` | Copy a tree into a story's folder without cache folders (`node_modules`, `.git`, `.next`, `.venv`, `target` and the like; `--exclude` adds one) and without env files (`.env.example` is kept) |
+| `adlc facts add`, `list`, `check`, `confirm`, `expire` | The fact store |
 | `adlc lint` | The writing check, the page-history check, the redaction check |
+
+A subcommand finds the vault as the nearest folder upward that holds `.adlc/`, or takes `--vault`. The schemas are checked by a validator in the package that supports the keywords the schemas use and stops on any other keyword, so a schema cannot ask for a check that is not made.
 
 ## Not decided here
 
 - Whether the operator profile moves under `local/` (architecture page, open question 9).
 - Whether the ingest manifest is rebuilt from the source pages for a second operator.
-- The exact required-field list and the readiness rules are proposed defaults.
+- The exact required-field list and the readiness rules are proposed defaults, built as written above.
+- A fact's id is the highest id in the file plus one, so the id of a dropped last fact is used again. Whether that matters waits for a use that keeps ids outside the file.

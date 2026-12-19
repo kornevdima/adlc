@@ -27,8 +27,8 @@ related:
 
 Statuses: `[ ]` not started, `[→]` in progress, `[✓]` done, `[!]` blocked.
 
-- [ ] WP0 The four defects, on the current version
-- [ ] WP1 The command, the schemas and the folder
+- [✓] WP0 The four defects, on the current version
+- [✓] WP1 The command, the schemas and the folder
 - [ ] WP2 The wiki layout: templates, the index, links by id, the delta merge
 - [ ] WP3 Workflows as data and the run engine
 - [ ] WP4 The hooks
@@ -51,11 +51,12 @@ Statuses: `[ ]` not started, `[→]` in progress, `[✓]` done, `[!]` blocked.
 7. The as-built pages for 1.3.2: [[Plugin architecture overview]], [[Skills and routing]], [[Workers and the dispatch pipeline]], [[Scripts]], [[Hooks and host adapters]], [[Shared references]], [[Evals]], [[Release and upstream flow]].
 8. Background: [[Knowledge Management in AI-Enabled SDLCs]], [[Research FDE governance and wiki structure]], [[cca-professional-practitioner-guide]], [[claude-code-plugin-components-and-skill-visibility]], [[spec-kit-workflows-overview]], [[openspec-concepts]], [[github-docs-copilot-memory-and-instructions]].
 
-**The state of the repository on 2026-12-19.**
+**The state of the repository on 2026-12-19, after the first build session.**
 
-- Branch `release/1.3.2`, one commit for 1.3.2, not pushed. On top of it, uncommitted: the raw folder untracked and ignored, the pattern spec moved to `skills/wiki/references/`, and about 50 new wiki pages from the review and the research. Check `git status` first.
+- Branch `v3`, pushed, holds 1.3.2 and the design pages. On top of it, uncommitted: WP0 and WP1. Check `git status` first.
+- The two packages touch different files, so they can be two commits. WP0 (1.3.3) is `agents/`, `skills/adlc/`, `skills/technical-writer/scripts/`, the four manifest files with the version, and the as-built pages under `wiki/architecture/`. WP1 is `adlc/`, `schemas/`, `templates/` and `bin/adlc`. The wiki pages under `wiki/questions/`, the log and the hot cache record both.
 - The operator commits. Ask before any commit, and never add a co-author trailer.
-- Version 3 work goes on a new branch `v3` cut from the branch that holds 1.3.2 and this session's wiki pages, once the operator has committed them.
+- Run the tests with `python3 -m unittest discover -s adlc/tests -t .` for the `adlc` package and `python3 <file>` for each `skills/*/scripts/test_*.py`. `pytest` is not installed on the build machine.
 
 **Rules for the work.**
 
@@ -245,7 +246,7 @@ The operator has not ruled on these. Use the default, and say so.
 
 The packages depend on each other in the order written, with two exceptions: WP0 stands alone, and WP8 can be written any time after WP2. WP1 to WP3 are scripts with tests and can be built and checked without a live vault. WP4 to WP6 need a live session to prove. WP7 needs the operator for its gates.
 
-One session should aim to finish WP0 and WP1 and start WP2. Stop at a package boundary, mark the list at the top of this page, and put what you learned that changes a specification into that specification page, not into this plan.
+The first build session finished WP0 and WP1. The next one starts at WP2. Stop at a package boundary, mark the list at the top of this page, and put what you learned that changes a specification into that specification page, not into this plan.
 
 ## What version 3 closes
 
@@ -253,6 +254,7 @@ The reports in [[Upstream ledgers reviewed on 2026-12-19]], through the parts na
 
 ## Not verified
 
-- Nothing in this plan has been built or run.
+- WP0 and WP1 are built and their tests pass (53 tests for the `adlc` package, 13 for the footprint script, 17 for the writing checker). The command was run by hand in one empty folder. No vault, no worker and no hook has used it, and no eval was run.
+- WP1 used the defaults of D5 (the required fields) and D7 (the fact store), and wrote the readiness rules the specification left open. They are in the folder specification.
 - The specifications are a first draft by the design session. The implementer is expected to find gaps; a gap is fixed in the specification page, with the reason.
 - Two host facts that WP4 depends on are unconfirmed in practice.

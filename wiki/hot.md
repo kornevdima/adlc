@@ -22,6 +22,8 @@ Navigation: [[index]] | [[log]]
 
 ## Last updated
 
+**2026-12-19, first build session of version 3: WP0 and WP1 are done, uncommitted on branch `v3`; start at WP2 in [[ADLC v3 implementation plan]].** WP0 is 1.3.3: the four defects from [[Upstream ledgers reviewed on 2026-12-19]] (one rule on editing app code in four worker files, the footprint script's false positives and a `diff` command, two writing-checker rules, four rows in `upstream-shipped.md`). WP1 is the `adlc` command: the package `adlc/` at the plugin root, `bin/adlc`, six schemas in `schemas/`, and the subcommands `init`, `profile`, `ready`, `facts` and `work`, with 53 tests. What was built differently from the draft is in [[ADLC v3 spec - the adlc folder, schemas and command]]. The operator commits: two commits, split by path as the plan's "state of the repository" says.
+
 **2026-12-19, end of the design session: start at [[ADLC v3 implementation plan]].** Version 3 of the plugin is designed and planned, not built. The architecture is [[Proposed architecture for project scaffolding and rule enforcement]] (eleven rulings by the operator); four `ADLC v3 spec` pages hold the detail; [[Upstream ledgers reviewed on 2026-12-19]] holds the reports it answers. The next session does WP0 (four defects, as 1.3.3) and WP1 (the `adlc` command, the schemas, the `.adlc` folder). Everything from this session is uncommitted on `release/1.3.2`; the operator commits.
 
 **2026-12-19 (later the same day, no release)**. Two co-located vaults' upstream ledgers were reviewed against 1.3.2 and nothing open in them had reached the plugin. The operator asked for the architecture before any fix: [[Proposed architecture for project scaffolding and rule enforcement]] (open, nothing built). Research then checked it against published practice: [[Research FDE governance and wiki structure]]. `.raw/` is gitignored and untracked in this repo; the pattern spec moved to `skills/wiki/references/`. All of it is uncommitted on `release/1.3.2`.
@@ -41,7 +43,8 @@ What 1.3.1 changed is on four pages: [[Glossary reads story families as id clash
 
 ## Active threads
 
-- **Version 3 build:** [[ADLC v3 implementation plan]], ten work packages, none started. Fourteen decisions carry a proposed default; the operator may rule on any of them before the build reaches it.
+- **Version 3 build:** [[ADLC v3 implementation plan]], ten work packages, WP0 and WP1 done and uncommitted, WP2 next. Fourteen decisions carry a proposed default; D1, D5 and D7 were used as proposed. The operator may rule on any of the others before the build reaches it.
+- **1.3.3 release steps:** the operator reads the diff and commits; the two vaults whose reports it closes update and close their entries; the vault listed as `vault-g` re-keys its ledger.
 - **Release steps left:** the operator reads the 1.3.2 diff; one commit, no co-author trailer; push both branches or merge to main; the vaults update, run `/project-profile tools` at the vault root and per service, add the allow lines `toolset.py allow` lists, and close their upstream entries.
 - **1.3.2 field test:** the first delivery run after the update shows whether a worker calls `wiki-query` and whether a skill load prompts; the open points are on [[Wiki work through skills, Semble search and rules as files]] (Open).
 - **Evals owed for 1.3.1 and 1.3.2:** none run. The case to write first is on [[Loop state read from roll-ups instead of the planning records]] (Open); the backlog is [[Plugin eval suites for claude plugin eval]].

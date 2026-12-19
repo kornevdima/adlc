@@ -21,6 +21,15 @@ Append-only. New entries go at the TOP. Never edit past entries.
 
 Entry format: `## [YYYY-MM-DD] operation | Title`
 
+## [2026-12-19] build | version 3, work packages 0 and 1
+- **Trigger:** the operator asked to check the wiki on branch `v3` and start version 3.
+- **WP0, as 1.3.3:** one rule on editing app code in `feature-reviewer`, `feature-verifier`, `devops` and `scope-analyst` (vault-a/UP-028); `build_snapshot.py` with test-support folders, notes for identical rewrites of files that are not app source, `--builder-paths`, `--source-globs` and a `diff` command, and its first test file (vault-a/UP-029); `tells_check.py` skips a wikilink's target and a top heading equal to the frontmatter title (vault-g/UP-001, vault-g/UP-002); four rows in `upstream-shipped.md`; the four manifests at 1.3.3.
+- **WP1:** the `adlc` package at the plugin root with `bin/adlc`; `schemas/` with six schemas and a validator in the package; `adlc init`, `profile show|set|validate|verify-gates`, `ready`, `facts add|list|check|confirm|expire`, `work path|clean|size|copy`; `templates/gitignore`. Defaults used: D1, D5, D7.
+- **Checked:** 53 tests for the package, 13 for the footprint script, 17 for the writing checker; the other nine script test files still exit 0. `adlc init`, `profile validate` and `ready` run by hand in one empty folder.
+- **Changed in the specification:** [[ADLC v3 spec - the adlc folder, schemas and command]] states `set_by` as one map, the rules for a gate's `verified` date, the gaps that block and the ones that do not, and each subcommand as built.
+- **Not done:** nothing committed; no eval; the readiness line is printed and not yet written on an epic page (WP2); `adlc footprint` still lives in `build_snapshot.py`.
+- **Next session:** WP2, the wiki layout.
+
 ## [2026-12-19] plan | version 3 implementation plan and specifications
 - **Trigger:** the operator accepted the architecture and asked for a full implementation plan with every page the next session needs, since the wiki held less than the design session knew.
 - **Filed:** [[ADLC v3 implementation plan]] (ten work packages, fourteen decisions with a proposed default, the state of the repository); four specification pages (the plugin's folder with its schemas and command; the wiki layout with capability pages and deltas; workflows; the plugin's structure with skills, workers and hooks); [[Upstream ledgers reviewed on 2026-12-19]] (the review's detail, until now only in the local raw folder).

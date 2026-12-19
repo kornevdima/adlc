@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "adlc.fact/1",
+  "title": "A learned fact, one line of .adlc/local/facts.jsonl",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "subject",
+    "fact",
+    "reason",
+    "citations",
+    "stored",
+    "recheck",
+    "scope"
+  ],
+  "properties": {
+    "schema": {
+      "const": "adlc.fact/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^f-\\d{4,}$"
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fact": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "file"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "then": {
+              "additionalProperties": false,
+              "required": [
+                "path"
+              ],
+              "properties": {
+                "type": {},
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "lines": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "page"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "then": {
+              "additionalProperties": false,
+              "required": [
+                "page"
+              ],
+              "properties": {
+                "type": {},
+                "page": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "section": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "session"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "then": {
+              "additionalProperties": false,
+              "required": [
+                "ref"
+              ],
+              "properties": {
+                "type": {},
+                "ref": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "file",
+              "page",
+              "session"
+            ]
+          }
+        }
+      }
+    },
+    "stored": {
+      "type": "string",
+      "format": "date"
+    },
+    "recheck": {
+      "type": "string",
+      "format": "date"
+    },
+    "confirmed": {
+      "type": "string",
+      "format": "date"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^(vault|service:[A-Za-z0-9][A-Za-z0-9_-]*)$"
+    }
+  }
+}

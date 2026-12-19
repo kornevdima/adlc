@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "adlc.workflow/1",
+  "title": "A workflow, shipped in workflows/ or edited in .adlc/workflows/",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "steps"
+  ],
+  "properties": {
+    "schema": {
+      "const": "adlc.workflow/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "description": {
+      "type": "string"
+    },
+    "applies": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "phase": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "qualify",
+              "scope",
+              "discovery",
+              "design",
+              "handoff",
+              "monitoring",
+              "iteration"
+            ]
+          }
+        },
+        "autonomy": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "assisted",
+              "delegated",
+              "rewired",
+              "orchestrated"
+            ]
+          }
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "string",
+              "integer",
+              "boolean"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    }
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "type": {
+          "enum": [
+            "skill",
+            "worker",
+            "script",
+            "gate",
+            "fan-out"
+          ]
+        },
+        "if": {
+          "type": "string",
+          "minLength": 1,
+          "required": [
+            "type"
+          ]
+        },
+        "produces": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "skill"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "skill"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {},
+              "type": {},
+              "if": {
+                "required": [
+                  "type"
+                ]
+              },
+              "produces": {},
+              "description": {},
+              "skill": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fork": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "worker"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "worker"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {},
+              "type": {},
+              "if": {
+                "required": [
+                  "type"
+                ]
+              },
+              "produces": {},
+              "description": {},
+              "worker": {
+                "type": "string",
+                "minLength": 1
+              },
+              "packet": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "script"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "run"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {},
+              "type": {},
+              "if": {
+                "required": [
+                  "type"
+                ]
+              },
+              "produces": {},
+              "description": {},
+              "run": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "gate"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "who",
+              "options"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {},
+              "type": {},
+              "if": {
+                "required": [
+                  "type"
+                ]
+              },
+              "produces": {},
+              "description": {},
+              "who": {
+                "description": "`operator`, `check`, or a `{{profile...}}` reference that resolves to one of them.",
+                "type": "string",
+                "pattern": "^(operator|check|\\{\\{\\s*profile\\.[A-Za-z0-9_.]+\\s*\\}\\})$"
+              },
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "on_reject": {
+                "description": "`abort`, `retry`, or the id of an earlier step to return to.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "max_rounds": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "check": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "fan-out"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "over",
+              "steps"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {},
+              "type": {},
+              "if": {
+                "required": [
+                  "type"
+                ]
+              },
+              "produces": {},
+              "description": {},
+              "over": {
+                "type": "string",
+                "minLength": 1
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/step"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

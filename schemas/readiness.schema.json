@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "adlc.readiness/1",
+  "title": "A readiness verdict, .adlc/local/readiness/<date>-<epic>.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "epic",
+    "date",
+    "verdict",
+    "gaps",
+    "accepted_by"
+  ],
+  "properties": {
+    "schema": {
+      "const": "adlc.readiness/1"
+    },
+    "epic": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "verdict": {
+      "enum": [
+        "yes",
+        "yes-if",
+        "no"
+      ]
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "why",
+          "owner",
+          "blocks"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "blocks": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "accepted_by": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "accepted_on": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "format": "date"
+        }
+      ]
+    },
+    "line": {
+      "description": "The one line the epic page carries.",
+      "type": "string"
+    }
+  }
+}
