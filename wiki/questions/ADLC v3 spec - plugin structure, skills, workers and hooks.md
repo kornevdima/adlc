@@ -123,18 +123,38 @@ Rules shared by all eight, stated once in `references/worker-rules.md` and inclu
 
 ## Hooks
 
-Shipped in `hooks/hooks.json`. Each hook is a small script that reads the event on standard input and the profile from `.adlc/profile.json`. A hook whose script is missing must not block every tool call: the command tests that the file exists first.
+Shipped in `hooks/hooks.json` and built (work package 4 of [[ADLC v3 implementation plan]]). Every hook is one command, `adlc hook <event>`, which reads the event on standard input and the profile from `.adlc/profile.json`; the code is `adlc/hooks.py`. The hook command tests that `bin/adlc` exists first, so a missing script warns and does not block every tool. In a folder with no `.adlc/` only the env guard applies and every other event passes in silence. A fault inside a hook passes with a warning.
+
+The table lists each hook, what it enforces and what it replaces.
 
 | Event | What it enforces | Replaces |
 |---|---|---|
-| `SessionStart` | Prints the run status, the readiness verdict and the open facts due for a re-check | The hot cache print |
-| `PreToolUse` on Bash, Read, Edit, Write | No read of an env file, no command that prints resolved configuration, no command the profile reserves for the operator, no bare `rm`, no write under `.adlc/` except by the `adlc` command | `guard_env.py` and the packet rules |
-| `PreToolUse` on Edit and Write, inside a worker | Only the builder writes outside the test globs and the change folder | The footprint check as the first line of defence; the footprint check stays as the second |
-| `SubagentStop` | `adlc handback check` on the worker's report; a failing report is refused with the reason and the worker continues | The dispatcher's hand-back acceptance in prose |
-| `Stop` | Nothing left listening in the profile's port range; wiki pages changed and not recorded | The wrap-up reminder |
-| `SubagentStart` | The worker's packet context: the toolset and the story's workspace path | The toolset hint |
+| `SessionStart` | Prints each open run with its status and where it stands, the readiness at its start, and how many facts are due. Records which ports of the profile's range already listen | The hot cache print, which stays beside it until the skills are rebuilt |
+| `PreToolUse` on Bash, Read, Edit, Write, NotebookEdit | No read of an env file and no command that prints resolved configuration (the old guard's own code and all its payload cases). No command the profile keeps for the operator (`access.<environment>.operator_commands`, matched by the words a command starts with). No write under `.adlc/` except by the `adlc` command; the workspace `.adlc/local/work/` is open. Every call is refused while `.adlc/local/stop` exists | `guard_env.py` and the packet rules |
+| `PreToolUse` in a worker | A worker does not call `rm`. A worker that is not the builder writes only wiki pages, its workspace and files outside the vault; the tester also writes files that match the service's test globs | The footprint check as the first line of defence; the footprint check stays as the second |
+| `PreToolUse` on the hand-back tool | `adlc handback check` on the worker's report. An incomplete report is refused with what is missing, and the worker hands back again. After three refusals of one worker the hook gives way and the dispatcher's own check takes over | The dispatcher's hand-back acceptance in prose |
+| `SubagentStop` | The same report check, for a host that gives the report at the stop | |
+| `Stop` | Refuses the stop once while a port of the profile's range listens that did not when the session started | The wrap-up reminder, which stays beside it for now |
+| `SubagentStart` | Tells one of the plugin's workers where its workspace is and which lines its report ends with | The toolset hint, which stays beside it for now |
 
-What is not yet verified about the host: whether a `PreToolUse` hook can tell which worker is calling (needed for the third row), and that a refused stop works in practice. Both are checked with a throwaway hook before the design depends on them.
+**A worker's report.** It ends with lines of the form `Field: value`. `adlc handback check --worker <name>` reads them, from a file or standard input.
+
+| Worker | Lines its report must carry |
+|---|---|
+| `builder`, `tester` | `Status`, `Changed`, `Gates`, `Left running` |
+| `reviewer`, `verifier` | `Status`, `Verdict`, `Records`, `Left running` |
+| `design-reviewer` | `Status`, `Verdict`, `Records` |
+| `deployer` | `Status`, `Records`, `Left running` |
+| `census`, `method-worker` | `Status`, `Records` |
+
+- `Status` is `done`, `blocked` or `failed`. `Verdict` is `approved`, `changes-requested`, `pass` or `fail`.
+- Every path under `Records` must be a file in the vault that is not empty. A `done` with no record is refused where the worker must leave one.
+- `Gates` is a list of `<gate> exit <code>`. A gate with no exit code is refused; so is a `done` beside a gate that did not exit 0, and a `done` with changed files and no gate.
+- When one step of the open run waits for that worker, the files the step must leave are checked too.
+
+**What was confirmed in a live session on 2026-12-19, with a throwaway hook.** A tool hook's event carries `agent_id` and `agent_type` when a subagent makes the call, and neither in the main session. A subagent's report goes through a tool named `SubagentHandback` whose input is `message`; a `PreToolUse` hook that refuses that call (exit code 2, the reason on standard error) sends the reason to the subagent, which corrected its report and handed back again. The `SubagentStop` event carried no report text, and refusing it did not keep the subagent working. This is why the report check sits on the hand-back tool, not on the stop.
+
+**Not confirmed.** The probe used a general-purpose subagent. No plugin worker has yet been refused by the shipped hook in a live session, because the workers are not built; what `agent_type` reads for a plugin's own agent is taken from the documentation (`<plugin>:<agent>`), and the hook accepts both that form and the bare name.
 
 ## Prompt sizes
 

@@ -24,7 +24,7 @@ sources:
 
 # ADLC v3 spec - the adlc folder, schemas and command
 
-**What this page is.** The specification of the folder the plugin owns in a vault, the files in it, and the one command that reads and writes them. The folder, the six schemas and the `init`, `profile`, `ready`, `facts` and `work` subcommands are built (work package 1 of [[ADLC v3 implementation plan]]), and so are `index`, `delta` and `lint` (work package 2, specified in [[ADLC v3 spec - wiki layout, capability pages and deltas]]): the package is `adlc/` at the plugin root, the schemas are in `schemas/`, the entry is `bin/adlc`, and the tests are in `adlc/tests/`. `run` and `footprint` are built too (work package 3, specified in [[ADLC v3 spec - workflows]]). `handback` is not built yet. It turns parts 1, 3 and 8 of [[Proposed architecture for project scaffolding and rule enforcement]] into something a session can build. Field names and examples are a first draft: the implementer may rename a field, and must not change the split between committed and local or the rule that scripts are the only writers.
+**What this page is.** The specification of the folder the plugin owns in a vault, the files in it, and the one command that reads and writes them. The folder, the six schemas and the `init`, `profile`, `ready`, `facts` and `work` subcommands are built (work package 1 of [[ADLC v3 implementation plan]]), and so are `index`, `delta` and `lint` (work package 2, specified in [[ADLC v3 spec - wiki layout, capability pages and deltas]]): the package is `adlc/` at the plugin root, the schemas are in `schemas/`, the entry is `bin/adlc`, and the tests are in `adlc/tests/`. `run` and `footprint` are built too (work package 3, specified in [[ADLC v3 spec - workflows]]). `handback` and `hook` are built as well (work package 4, specified in [[ADLC v3 spec - plugin structure, skills, workers and hooks]]). It turns parts 1, 3 and 8 of [[Proposed architecture for project scaffolding and rule enforcement]] into something a session can build. Field names and examples are a first draft: the implementer may rename a field, and must not change the split between committed and local or the rule that scripts are the only writers.
 
 ## Rules that are decided
 
@@ -111,6 +111,10 @@ One object. Only `schema` and `project` are required by the schema, so a new vau
 ```
 
 **A gate's `verified` date** is written only by `adlc profile verify-gates`, when the command exits 0 in the service's folder with the gate's `env`. `adlc profile set` cannot write it, directly or through a parent field, and a gate whose `run` or `env` changes is unverified again. A run that fails removes an earlier date.
+
+**Commands kept for the operator.** An environment under `access` may carry `operator_commands`, a list of the words such a command starts with (`gcloud run deploy`, `git push`). The access hook refuses them for every session and worker. `operator_only` stays as the same thing in words for a person.
+
+**The stop file.** While `.adlc/local/stop` exists the access hook refuses every tool call except a worker's hand-back. The operator creates it to halt a run and removes it by hand. The hooks also keep two small files of their own under `local/`: `ports.json` and `handbacks.json`.
 
 **Names.** A service, a gate and an environment are named with letters, digits, `-` and `_`, because a field is addressed by a dotted path. A service may also carry `runnable` (whether there is an app to start, which the delivery workflow reads). An environment under `access` may carry `tool`.
 
@@ -231,7 +235,8 @@ One command on the path, `adlc`, with subcommands. Each prints plain text for a 
 | `adlc index build`, `resolve <id>`, `register <name>`, `board`, `next <prefix>`, `status <id> <status>` | Build the index; print where an id lives; print a register or the board; print the next free id; set a story's or an epic's status on its page |
 | `adlc delta check`, `merge` | Check a change's requirement delta against its base; merge it into the capability pages |
 | `adlc run start`, `next`, `record`, `exec`, `gate`, `status`, `resume`, `abort`, `list`, `workflow` | Drive a run's state from a workflow |
-| `adlc handback check` | Check a worker's report: fields, record paths, exit codes |
+| `adlc handback check --worker <name>` | Check a worker's report: fields, record paths, exit codes |
+| `adlc hook <event>` | Run one of the plugin's hooks on the event read from standard input: `pre-tool-use`, `subagent-start`, `subagent-stop`, `session-start`, `stop` |
 | `adlc footprint snapshot`, `check`, `diff`, `restore`, `clean` | The build snapshot and footprint check, with the service's folder and test globs taken from the profile. The work is still done by `build_snapshot.py`, loaded from its file |
 | `adlc work path <story>` | Print a story's workspace folder, creating it |
 | `adlc work clean <story>` | Empty a story's folder. `--path` takes a folder inside the workspace, `--all` every story's folder. Any path that resolves outside `.adlc/local/work/` is refused, a link is removed and never followed |

@@ -3,7 +3,7 @@ import argparse
 import json
 import sys
 
-from . import __version__, delta, facts, footprint, index, init, lint, profile, ready, run, vault, work
+from . import __version__, delta, facts, footprint, handback, hooks, index, init, lint, profile, ready, run, vault, work
 from .vault import AdlcError
 
 
@@ -15,13 +15,15 @@ def parser():
                                 "Exit code 0 is success, 1 is a finding, 2 is bad input.")
     p.add_argument("--version", action="version", version=f"adlc {__version__}")
     sub = p.add_subparsers(dest="command", required=True, metavar="<command>")
-    for module in (init, profile, ready, run, index, delta, footprint, lint, facts, work):
+    for module in (init, profile, ready, run, index, delta, footprint, handback, lint, facts, work, hooks):
         module.register(sub, common)
     return p
 
 
 def main(argv=None):
     args = parser().parse_args(argv)  # argparse exits with 2 on bad arguments
+    if not hasattr(args, "json"):
+        args.json = False
     try:
         if hasattr(args, "run_bare"):  # init: the vault does not exist yet
             out = args.run_bare(args)

@@ -21,6 +21,15 @@ Append-only. New entries go at the TOP. Never edit past entries.
 
 Entry format: `## [YYYY-MM-DD] operation | Title`
 
+## [2026-12-19] build | version 3, work package 4
+- **Before it:** WP3 committed on `v3` as the fourth commit, on the operator's word.
+- **Host facts, confirmed with a throwaway hook in this session:** a tool hook's event names the subagent that makes the call (`agent_id`, `agent_type`), and not in the main session; a subagent's report goes through the `SubagentHandback` tool, and refusing that call sends the reason back and the subagent hands back a corrected report; the `SubagentStop` event carried no report and refusing it did not keep the subagent working. The documentation had described the stop as the control point.
+- **Built:** `adlc/hooks.py` behind `adlc hook <event>` and five entries in `hooks/hooks.json`; `adlc/handback.py` behind `adlc handback check`; `access.<environment>.operator_commands` in the profile schema; the stop file.
+- **Checked:** 157 tests for the package, among them every payload case of the old env guard run against the new hook.
+- **Changed in the specifications:** [[ADLC v3 spec - plugin structure, skills, workers and hooks]] (the hooks as built, the report lines per worker, what was confirmed and what was not).
+- **Not done:** WP4 is uncommitted; no plugin worker has been refused by the shipped hook in a live session; no eval. The probe left an empty `.claude/settings.local.json` in this repository, which git ignores.
+- **Next session:** WP5, the workers.
+
 ## [2026-12-19] build | version 3, work package 3
 - **Before it:** the two unpushed commits re-authored with the address this repository's history uses, on the operator's word; WP2 committed as the third.
 - **Built:** four workflow files in `workflows/`; `adlc/expr.py` (conditions and templates); `adlc/run.py` with `adlc run start|next|record|exec|gate|status|resume|abort|list|workflow`; a project's edits in `.adlc/workflows/<id>.json` with their own schema; `adlc footprint` (the profile's folder and globs in front of `build_snapshot.py`); `adlc index status`; `adlc lint --only commercial`; `adlc profile verify-gates` takes several gates and `--skip-missing`.

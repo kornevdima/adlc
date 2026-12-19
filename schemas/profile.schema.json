@@ -336,6 +336,14 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "operator_commands": {
+          "description": "Commands kept for the operator, as the words they start with (`gcloud run deploy`). The access hook refuses them.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     }
