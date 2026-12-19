@@ -11,7 +11,7 @@
       "name": "adlc",
       "source": "./",
       "version": "3.0.0",
-      "description": "Agentic Development Life Cycle harness. Markdown wiki knowledge substrate, role skills, plan-driven delivery loop, and Copilot hooks.",
+      "description": "Agentic Development Life Cycle harness: a project's knowledge in a Markdown wiki, a delivery profile, workflows as data and the adlc command. On this host the skills and workers load and two hooks call the command; the menu split and the blocking hooks are for Claude Code.",
       "author": {
         "name": "dmytro"
       },

@@ -57,7 +57,7 @@
       "produces": [
         "product/prd.md"
       ],
-      "description": "The PRD and the domain pages."
+      "description": "The PRD and the domain pages. The compliance scope of each accepted ruling on a tool (adlc index register approvals) is input: what it requires of the product is named in the PRD."
     },
     {
       "id": "capabilities-draft",

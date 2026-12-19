@@ -12,7 +12,9 @@ from .out import Out
 from .vault import AdlcError
 
 RECORDS = ("contract.md", "review.md", "verification.md")
-REGISTERS = ("requirements", "stories", "bugs", "epics", "decisions", "tests")
+REGISTERS = ("requirements", "stories", "bugs", "epics", "decisions", "approvals", "tests")
+GOVERNANCE = ("tool", "use_case", "expires")  # what a decision record with `scope: governance` also carries
+DEFAULT_WARN_DAYS = 60
 BOARD_ORDER = ("planned", "ready", "in-progress", "review", "blocked", "done")
 
 
@@ -149,8 +151,18 @@ def build(v):
         if not pages.ID.match(str(ident)):
             problems.append(f"decisions/{name}: no id in the frontmatter or the file name")
             continue
-        add(ident, {"kind": "decision", "page": f"decisions/{name}", "title": _name(pages.title(text), ident),
-                    "status": fm.get("status") or "proposed"})
+        entry = {"kind": "decision", "page": f"decisions/{name}", "title": _name(pages.title(text), ident),
+                 "status": fm.get("status") or "proposed"}
+        if fm.get("scope") == "governance":
+            entry["scope"] = "governance"
+            for key in GOVERNANCE:
+                entry[key] = str(fm[key]) if fm.get(key) else None
+            for key in ("tool", "use_case"):
+                if not entry[key]:
+                    problems.append(f"decisions/{name}: a governance record names its {key.replace('_', ' ')} in the frontmatter")
+            if entry["expires"] and _date(entry["expires"]) is None:
+                problems.append(f"decisions/{name}: expires is not a date (YYYY-MM-DD): {entry['expires']}")
+        add(ident, entry)
 
     def of(kind):
         return sorted((i for i, e in ids.items() if e["kind"] == kind), key=_sort_key)
@@ -160,10 +172,46 @@ def build(v):
         "built": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "ids": {i: {k: x for k, x in ids[i].items() if x is not None} for i in sorted(ids, key=_sort_key)},
         "registers": {"requirements": of("requirement"), "stories": of("story"), "bugs": of("bug"),
-                      "epics": of("epic"), "decisions": of("decision"), "tests": []},
+                      "epics": of("epic"), "decisions": of("decision"),
+                      "approvals": [i for i in of("decision") if ids[i].get("scope") == "governance"], "tests": []},
         "capabilities": [{k: x for k, x in c.items() if x is not None} for c in caps],
     }
     return index, problems
+
+
+def _date(text):
+    try:
+        return datetime.date.fromisoformat(str(text))
+    except ValueError:
+        return None
+
+
+def warn_days(v):
+    """How long before its date an approval is listed as due: the profile's `governance.warn_days`, or 60."""
+    try:
+        data = vault.read_json(v.profile)
+    except AdlcError:
+        return DEFAULT_WARN_DAYS
+    days = data.get("governance", {}).get("warn_days") if isinstance(data, dict) else None
+    return days if isinstance(days, int) and days > 0 else DEFAULT_WARN_DAYS
+
+
+def approvals(v, index, tool=None):
+    """The governance records as rows. `due` is `expired` or `soon` on an accepted record, by its date."""
+    today, window = vault.today(), warn_days(v)
+    rows = []
+    for i in index["registers"]["approvals"]:
+        row = dict(index["ids"][i], id=i)
+        if tool and (row.get("tool") or "").lower() != tool.lower():
+            continue
+        date = _date(row["expires"]) if row.get("expires") else None
+        if row.get("status") == "accepted" and date:
+            if date < today:
+                row["due"] = "expired"
+            elif (date - today).days <= window:
+                row["due"] = "soon"
+        rows.append(row)
+    return rows
 
 
 def _sort_key(ident):
@@ -210,9 +258,17 @@ def cmd_resolve(v, a):
 
 def cmd_register(v, a):
     index, _ = refresh(v)
-    rows = [dict(index["ids"][i], id=i) for i in index["registers"][a.name]]
+    if a.tool and a.name != "approvals":
+        raise AdlcError("--tool goes with the approvals register")
+    rows = approvals(v, index, a.tool) if a.name == "approvals" else [dict(index["ids"][i], id=i) for i in index["registers"][a.name]]
     if a.status:
         rows = [r for r in rows if r.get("status") == a.status]
+    if a.name == "approvals":
+        lines = [f"{r['id']}  {r.get('status', '-'):<12} {r.get('expires') or 'no date':<10} {r.get('due', '-'):<8} "
+                 f"{r.get('tool') or '-'}: {r.get('use_case') or '-'}" for r in rows]
+        due = [r["id"] for r in rows if r.get("due")]
+        lines.append(f"{len(rows)} governance record(s), {len(due)} due" + (f" for {a.tool}" if a.tool else ""))
+        return Out(0, {"register": a.name, "rows": rows, "due": due, "warn_days": warn_days(v)}, lines)
     lines = [f"{r['id']}  {r.get('status', '-'):<12} {r.get('capability') or r.get('epic') or '-'}  {r.get('title', '')}"
              for r in rows]
     lines.append(f"{len(rows)} in the {a.name} register")
@@ -358,6 +414,7 @@ def register(sub, common):
     x = s.add_parser("register", parents=[common], help="print a register: " + ", ".join(REGISTERS))
     x.add_argument("name", choices=REGISTERS)
     x.add_argument("--status")
+    x.add_argument("--tool", help="with approvals: the records for one tool or vendor")
     x.set_defaults(run=cmd_register)
     x = s.add_parser("board", parents=[common], help="the stories of each open epic by status")
     x.add_argument("--all", action="store_true", help="include archived epics")

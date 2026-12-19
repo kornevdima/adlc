@@ -23,6 +23,7 @@ import socket
 import sys
 
 from . import facts, handback, vault, work
+from .vault import AdlcError
 
 PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GUARD = os.path.join(PLUGIN, "adlc", "checks", "guard_env.py")
@@ -235,6 +236,14 @@ def session_start(event, v):
     if due or bad:
         lines.append(f"ADLC facts: {len(due)} of {len(stored)} to confirm or expire" + (f", {len(bad)} bad line(s)" if bad else "")
                      + ". See `adlc facts check`.")
+    try:
+        from . import index as indexes
+        expired = [r["id"] for r in indexes.approvals(v, indexes.build(v)[0]) if r.get("due") == "expired"]
+    except Exception:  # a page that does not parse is `adlc index build`'s to report, not this hook's
+        expired = []
+    if expired:
+        lines.append(f"ADLC approvals: {len(expired)} past its review date ({', '.join(expired)}). "
+                     "See `adlc index register approvals`.")
     if os.path.exists(os.path.join(v.local, STOP_FILE)):
         lines.append(f"ADLC: a stop file exists ({v.rel(os.path.join(v.local, STOP_FILE))}); every tool call is refused until the operator removes it.")
     ports = read_profile(v).get("workspace", {}).get("ports")
@@ -301,7 +310,33 @@ def subagent_stop(event, v):
     return report_refusal(v, event, text) if text else None
 
 
-def main(event_name, stream=None):
+# What two other hosts read from a hook: the key for context at a session's start, and the
+# shape of "do not stop yet". Taken from the plugin's version 1 hook files for those hosts.
+HOSTS = {
+    "cursor": {"context": "additional_context", "stop": lambda reason: {"followup_message": reason}},
+    "copilot": {"context": "additionalContext", "stop": lambda reason: {"decision": "block", "reason": reason}},
+}
+
+
+def other_host(event_name, host, event):
+    """The session-start and stop hooks for a host that reads one JSON object. Always prints one."""
+    shape, out = HOSTS[host], {}
+    try:
+        event.setdefault("cwd", os.getcwd())
+        v = find_vault(event)
+        if v is not None and event_name == "session-start":
+            out = {shape["context"]: session_start(event, v)}
+        elif v is not None and event_name == "stop" and not (event.get("stop_hook_active") or event.get("loop_count")):
+            reason = stop(event, v)
+            if reason:
+                out = shape["stop"](reason)
+    except Exception as e:  # a broken check must not block the host
+        print(f"adlc hook {event_name}: skipped, {type(e).__name__}: {e}", file=sys.stderr)
+    print(json.dumps(out))
+    return 0
+
+
+def main(event_name, stream=None, host=None):
     """Run one hook. Returns the exit code; prints what the host reads."""
     try:
         raw = (stream or sys.stdin).read()
@@ -310,6 +345,8 @@ def main(event_name, stream=None):
             event = {}
     except ValueError:
         event = {}
+    if host:
+        return other_host(event_name, host, event)
     try:
         v = find_vault(event)
         if event_name == "pre-tool-use":
@@ -340,10 +377,13 @@ def main(event_name, stream=None):
 
 def cmd_hook(a):
     from .out import Out
-    return Out(main(a.event), {}, [])
+    if a.host and a.event not in ("session-start", "stop"):
+        raise AdlcError(f"--host goes with session-start and stop, not {a.event}")
+    return Out(main(a.event, host=a.host), {}, [])
 
 
 def register(sub, common):
     p = sub.add_parser("hook", help="run one of the plugin's hooks on the event read from standard input")
     p.add_argument("event", choices=EVENTS)
+    p.add_argument("--host", choices=sorted(HOSTS), help="print what that host reads, for session-start and stop")
     p.set_defaults(run_bare=cmd_hook)

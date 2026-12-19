@@ -280,6 +280,9 @@ How the plugin is built, as-built at 1.1.0. Full catalog: [[architecture/_index]
 
 Full catalog, including the resolved plugin fixes above: [[questions/_index]].
 
+- [[Housekeeping plan after the version 3 release]]: eight packages to bring the references, helper scripts and leftovers into line with version 3, fourteen gaps in version 3 itself, the operator's rulings of 2026-12-19, and a test that keeps what version 3 dropped from coming back (status: open)
+- [[References that still describe the version 1 layout]]: the inventory of 68 reference files by who loaded them; 13 deleted and the rest brought to version 3 (status: resolved)
+- [[Govern skill gaps against the skill it replaced]]: what `govern` lost against the old product-management skill, a fix through four fields on a decision record, five decisions taken at their defaults, built into 3.0.0 (status: resolved)
 - [[ADLC v3 implementation plan]]: ten work packages from the four defects to the release; where a session with no memory of the design starts (status: open)
 - [[ADLC v3 spec - the adlc folder, schemas and command]]: the plugin's folder in a vault, the committed and local split, JSON examples for the profile, readiness, run, fact and index, the `adlc` subcommands (status: draft)
 - [[ADLC v3 spec - wiki layout, capability pages and deltas]]: the tree, the capability page with requirements as sections, the change folder, the requirement delta and its merge, links by id, what the reader does (status: draft)

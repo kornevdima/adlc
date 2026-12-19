@@ -8,6 +8,9 @@ LOCAL_DIRS = ("runs", "readiness", "exports", "spikes", "reflection", "work")
 WIKI_DIRS = ("product", "capabilities", "changes", "changes/archive", "decisions", "guides",
              "sources", "meta")
 IGNORE_LINE = ".adlc/local/"
+# One line ending on every machine, so a tree compared across worktrees shows only real changes;
+# and the log, which every session writes at its top, keeps both sides of a merge.
+ATTRIBUTE_LINES = ("* text=auto eol=lf", "wiki/meta/log.md merge=union")
 
 
 class AdlcError(Exception):

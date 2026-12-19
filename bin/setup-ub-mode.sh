@@ -1,6 +1,5 @@
 #!/bin/sh
-# Install the ub-mode engineering method into a vault (Toolset `engineering: ub-mode`,
-# skills/wiki/references/engineering-ub-mode.md):
+# Install the ub-mode engineering method into a vault (references/engineering-ub-mode.md):
 #
 # - the ub-mode skill by Robert C. Martin (MIT) into <vault>/.claude/skills/ub-mode/,
 #   unchanged from upstream at a pinned commit
@@ -54,4 +53,8 @@ echo "scripts/tool.sh written"
 touch "$VAULT/.gitignore"
 grep -qxE '/?tools/?' "$VAULT/.gitignore" || printf '\n# ub-mode quality tools, cloned by setup-ub-mode.sh\n/tools/\n' >> "$VAULT/.gitignore"
 grep -qx '.metrics/' "$VAULT/.gitignore" || printf '.metrics/\n' >> "$VAULT/.gitignore"
-echo "next: add the definition of done to each service's AGENTS.md (engineering-ub-mode.md), then commit .claude/skills/ub-mode, scripts/tool.sh and .gitignore"
+echo "next, per service (references/engineering-ub-mode.md):"
+echo "  1. add the definition of done to the service's AGENTS.md"
+echo "  2. set the tools as gates: adlc profile set services.<service>.gates.<name> '{\"run\": \"sh ../../scripts/tool.sh <tool>\"}'"
+echo "  3. adlc profile verify-gates --service <service>"
+echo "then commit .claude/skills/ub-mode, scripts/tool.sh and .gitignore"

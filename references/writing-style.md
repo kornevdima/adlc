@@ -1,8 +1,8 @@
 # Writing for a human reader
 
-One method for every document a person reads, whoever they are: a client, a user of the app (help pages, tutorials), a reader of BA deliverables (stories, requirements, test plans), or the operator reading a report or a reply in chat. It was written down after two vaults rebuilt the same rules by hand from their operators' corrections. The `technical-writer` skill applies it to documents; `doc-writer` and `ba-suite-subagent` apply it to their pages; the `/adlc` and `wrap-up` reports and every reply to the operator follow it too.
+One method for every document a person reads, whoever they are: a client, a user of the app (help pages, tutorials), a reader of BA deliverables (stories, requirements, test plans), or the operator reading a report or a reply in chat. It was written down after two vaults rebuilt the same rules by hand from their operators' corrections. The `write` skill applies it to documents, the method worker applies it to the pages it writes, and the `deliver` and `close` reports and every reply to the operator follow it too.
 
-The operator profile's **§ Writing** names the vault's reference document (one the operator called good) and any local exceptions. Read it first; it beats this page where they differ.
+A vault may name a reference document of its own (one the operator called good) and local exceptions, as lines in its `AGENTS.md`. Read them first; they beat this page where they differ.
 
 ## Audience
 
@@ -23,13 +23,13 @@ The operator profile's **§ Writing** names the vault's reference document (one 
 
 ## Identifiers and codes
 
-This is the rule that keeps the reader's head free. Stories, sprints, epics, bugs and requirements have IDs so records can link; a reader should never have to translate them.
+This is the rule that keeps the reader's head free. Stories, epics, bugs, requirements and decisions have ids so records can link; a reader should never have to translate them.
 
-- **An identifier never stands alone.** The first time, write what the thing is in plain words, then the id in brackets: "the sprint that closed the permissions work (S26)", "the bug where a removed app still shows in the launcher (BUG-075)". After that, the plain name again, or the id where a table column needs it.
-- **A string of ids is not a sentence.** "S25-S26 of EPIC-005, bug ASD-123" asks the reader to hold three lookups in their head. Say what happened: "In the last two sprints of the permissions epic, one bug was found and fixed."
+- **An identifier never stands alone.** The first time, write what the thing is in plain words, then the id in brackets: "the story that raises the loan limit (US-901)", "the decision that a loan is renewed once (DEC-0007)". After that, the plain name again, or the id where a table column needs it.
+- **A string of ids is not a sentence.** "US-901 and US-902 of EPIC-901, per DEC-0007" asks the reader to hold four lookups in their head. Say what happened: "Both stories of the loan limit epic are built, and a renewal still counts once."
 - **Every code or label is explained where it first appears.** Codes a reader must carry across a document (G1, P5, Q3) get a legend at their first table.
 - **In introductory text, plain words over codes** ("the partner request form", not "G2"). A sentence that needs several codes points to an example instead.
-- **On a wiki page, the first mention of an identifier links to its definition:** `[[glossary#OQ-001|OQ-001]]` for an id defined in a register, `[[FR-012]]` for one that has its own page. See § Pages that stay current for the glossary.
+- **On a wiki page, a link to anything with an id is the id alone:** `[[FR-101]]`, `[[US-901]]`, `[[DEC-0007]]`. It resolves through the index (`adlc index resolve <id>`), to the page and the section.
 
 ## Structure
 
@@ -46,18 +46,18 @@ This is the rule that keeps the reader's head free. Stories, sprints, epics, bug
 - **Links are claims.** Every link points at the thing its text names. Before reporting, open each link target as the reader will (the deployed page, not the source) and confirm the anchor and the named element exist. When a row generalises across pages, check every page it covers and name the exceptions. A statement about what is live ("already on the site") is checked on the live system, with the date.
 - **Scope every statement exactly** and name the exceptions (the field order applies to the three request forms; the contact form has only Email).
 - **Examples must be true for the point they illustrate;** if an example fits only partly, pick another.
-- **Every statement has a source:** the requirements register, a client source, a code read, or an operator statement. Anything else is our inference: mark it as an assumption or leave it out.
+- **Every statement has a source:** a requirement on its capability page, a client source, a code read, or an operator statement. Anything else is our inference: mark it as an assumption or leave it out.
 - **Screenshots of third-party tools:** hide personal names and photos before capturing.
 
 ## Pages that stay current
 
-A wiki page is read for what is true now. History kept inside the page makes every reader do the reconciliation the writer skipped. The operator of one vault put it as: the content of the page should be up to date; dated update blocks look like meta. Checked by `adlc/checks/page_history_check.py`.
+A wiki page is read for what is true now. History kept inside the page makes every reader do the reconciliation the writer skipped. The operator of one vault put it as: the content of the page should be up to date; dated update blocks look like meta. Checked by `adlc lint --only history`.
 
 - **A page holds the current state only.** No "Update YYYY-MM-DD", "Correction", "Revision" or "as filed" sections, no "superseded" sentences, no "was X, now Y" wording, no strikethrough of an old value. When a fact changes, rewrite the page so it reads as if written today.
-- **History goes to the folder's `_changelog.md`:** one table, newest first, columns `Date | Page | Change`, each change as one plain sentence with the pages it touched as wikilinks. Every folder with authored pages has one, linked from the folder's `_index.md`; the scaffold creates both. `sources/` is exempt (a summary describes its source as of its date), as are `log.md` and the ledgers and boards in `meta/`: those are records by design.
-- **The only in-page history is frontmatter:** `status: superseded` with `superseded_by: "[[New page]]"` (or `status: delivered` for a plan that shipped). The body still reads as current, with a changelog row for the flip.
-- **An unresolved conflict is current state**, so a `[!contradiction]` callout stays until it is resolved; then it is removed and the resolution becomes a changelog row.
-- **Every identifier has a glossary entry.** `wiki/glossary.md` holds the project terms by hand and one `### ID` entry per identifier, generated from the registers by `skills/wiki/scripts/glossary.py build`. A new id gets its entry in the same edit that creates it (run `build` after a register changes), and `link --apply` links the first mention of each id on every page (`\|` inside a table cell). Identifiers with their own pages (requirements, features, bugs, stories) link to those pages, not to the glossary.
+- **History is in the change that made it.** Why a requirement reads as it does is on the story that changed it, and a closed epic keeps its stories and records in the archive. Exempt from the check, because they are records by design: `changes/archive/`, `decisions/`, `sources/` (a summary describes its source as of its date), `meta/` and the log.
+- **The only in-page history is a decision's frontmatter:** `status: superseded` with `superseded_by`. An accepted decision is never edited; a change of mind is a new record.
+- **An unresolved conflict is current state.** It is an open question on the page, naming who can answer it, and it stays until it is answered.
+- **A term is defined once.** A project's terms are written on the domain page they belong to, one line each; another page links the domain page and does not define the term again.
 
 ## Questions to the reader
 
@@ -72,7 +72,7 @@ A wiki page is read for what is true now. History kept inside the page makes eve
 
 ## Change reports and replies to the operator
 
-A report after a change, and every reply to the operator, reads like a client brief, not like a board. The reader should understand it without opening the board, the ledger or a ticket.
+A report after a change, and every reply to the operator, reads like a client brief, not like a board. The reader should understand it without opening the board, a ticket or the code.
 
 Shape, in this order, headings optional for a short reply:
 
@@ -86,8 +86,8 @@ Rules: lead with the answer; say what changed and where; no recap of the request
 ## Corrections
 
 - **A correction is a pattern, not a line.** When the operator corrects one spot (a missing link, an unexplained code, a wording), search the whole document, and its translation, for the same pattern and fix every instance in the same edit. Report how many places changed. If an instance needs a judgement call, list it and ask instead of leaving it silently.
-- Log each correction in the operator profile's correction log, classified (the date, the class, what it exposed, the outcome, the session), and write the words as typed to the session's reflection file (`.raw/reflection/<session>.md`, gitignored), never into a committed page. A correction becomes a standing rule in § Writing only when the operator says it is standing, or ratifies a distill proposal after it repeats.
+- The operator's words as typed go to the corrections file on the machine (`.adlc/local/reflection/corrections.md`, written at `close`), never into a committed page. A correction becomes a standing rule only when the operator says it is standing, or accepts it as a line for `AGENTS.md` after it repeats.
 
 ## Translation
 
-Rules for a document kept in two languages are in the `technical-writer` skill, § Translating: source first, both files in one edit, meaning not words, a glossary in the profile, local typography.
+A document kept in two languages: the source language is written first, both files change in the same edit, the meaning is translated and not the words, and the target language keeps its own typography. The `write` skill has the steps.

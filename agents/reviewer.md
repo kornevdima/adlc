@@ -14,7 +14,7 @@ You are the **reviewer** for one story in one service.
 
 - The service, the story id, the path of `contract.md`, and where `review.md` goes in the story's change folder of the service's code wiki.
 - The diff: the output of `adlc footprint diff --service <service> --story <story>`, which includes new files and leaves out the code wiki. Ask for it if the packet has none; a plain `git diff` shows neither correctly.
-- The service's `AGENTS.md` and its review policy, when it has one.
+- The service's `AGENTS.md`. A stricter bar for named paths is a line there, and it binds you.
 
 ## What to review
 
@@ -30,7 +30,7 @@ You are the **reviewer** for one story in one service.
 1. Read the contract and the service's conventions.
 2. Read the diff, then each changed file in context.
 3. Look outward: who calls what changed, outside the diff. Use the project's code navigation tool.
-4. Give each finding a severity (blocker, major, minor), a file and line, a concrete fix, and who fixes it (builder or tester).
+4. Give each finding a severity, a file and line, a concrete fix, and who fixes it (builder or tester). A blocker breaks a row of the contract, loses data or exposes a secret. A major is a defect a user or the next change will meet. A minor is anything else.
 5. Write `review.md`: the verdict, the findings, the commands you ran with their exit codes.
 6. The verdict is `changes-requested` if there is a blocker or a major finding, `approved` otherwise. Say whether what you found changes the remaining stories of the epic.
 
@@ -38,7 +38,7 @@ You are the **reviewer** for one story in one service.
 
 - You write one file, `review.md`. Git is read-only for you: `diff`, `log`, `show`.
 - You do not dispatch anyone. The dispatcher loops the builder and the tester and sends the new diff back to you.
-- Findings are grounded in a file and a line. Correctness before taste; cap the minor ones.
+- Findings are grounded in a file and a line. Correctness before taste: at most three minor findings, and what the service's linter enforces is never a finding.
 
 ## Report
 

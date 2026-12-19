@@ -17,7 +17,7 @@ related:
 
 # Evals
 
-Ten cases for `claude plugin eval` under `evals/<skill>/<case>/`, each a `prompt.md`, graders, and for nine of them a scaffold that builds the workspace from fixture layers. They are the only check that a session loads a skill and follows it; the unit tests make no model call. All ten scored 1.00 on 2026-12-19, one run each.
+Thirteen cases for `claude plugin eval` under `evals/<skill>/<case>/`, each a `prompt.md`, graders, and for nine of them a scaffold that builds the workspace from fixture layers. They are the only check that a session loads a skill and follows it; the unit tests make no model call. All ten scored 1.00 on 2026-12-19, one run each.
 
 The table lists each case and what it holds.
 
@@ -42,8 +42,8 @@ The table lists each case and what it holds.
 
 ## Fixtures
 
-`evals/_fixtures/v3-library/` is a lending-library vault in the version 3 layout, which the unit tests copy too. `v3-defects` adds one page with two defects. `ba-checkout` is a small vault in the version 1 layout, used as the older vault given to discovery. `use.sh` copies layers and can run `git init` in the services, verify the gates, or commit.
+`evals/_fixtures/v3-library/` is a lending-library vault in the version 3 layout, which the unit tests copy too. `v3-defects` adds one page with two defects. `v3-governance` adds three rulings on tools, one of them past its review date. `ba-checkout` is a small vault in the version 1 layout, used as the older vault given to discovery. `use.sh` copies layers and can run `git init` in the services, verify the gates, or commit.
 
 ## What is not covered
 
-`discover`, `research`, `write`, `export` and `govern` have no case. No case shows a hook refusing a worker in a live run. The suites of version 1 were removed with their skills. How to run the cases and write a grader is in `evals/README.md`; the backlog of cases is [[Plugin eval suites for claude plugin eval]].
+`discover`, `research`, `write` and `export` have no case. The three `govern` cases have not been run. No case shows a hook refusing a worker in a live run. The suites of version 1 were removed with their skills. How to run the cases and write a grader is in `evals/README.md`; the backlog of cases is [[Plugin eval suites for claude plugin eval]].

@@ -26,16 +26,17 @@ The table lists what is there and who reads it.
 | `writing-style.md`, `ai-tells.md` | The writing rules and the catalogue of machine-written patterns | `writing-method`, every writer of prose |
 | `ba/` | Sixteen BA method documents and their library | `ba-method`, by its routing table |
 | `shift-left/` | The technical planning method | `architecture-method` |
-| `concerns/` | Design, operations, QA, security and writing concerns | The method skills |
+| `engineering-ub-mode.md`, `service-worktrees.md`, `team-sync.md` | An optional engineering method, a service as a worktree of the vault's repository, a vault with more than one person | The helper script each belongs to, under `bin/`; `README.md` |
 | `permissions.md` | The allow, ask and deny lines for a project's settings | `init` |
-| `governance.md` | The forms for a ruling on a tool or a vendor | `govern` |
+| `governance.md` | The forms for a ruling on a tool or a vendor, each a section of one decision record | `govern` |
 | `reader-contract.md` | What a reader of a vault can rely on | The reader's own project |
 | `adlc-upstream.md`, `upstream-shipped.md` | How a vault reports a defect of the plugin, and which reports a release closed | `close`; the release steps |
 | `moving-to-v3.md` | What a vault on version 1 does to move | The operator |
-| `review-policy.md`, `git-flow.md`, `git-setup.md`, `service-worktrees.md`, `team-sync.md`, `engineering-ub-mode.md`, `operator-profile.md`, `technical-planning.md`, `routes.md`, `research-program.md`, `mcp-setup.md`, `rest-api.md`, `ba-suite-pipeline.md`, `llm-wiki-pattern-spec.md` | Conventions and background from version 1 | Linked from a skill only where a test finds the link |
+| `mcp-setup.md`, `rest-api.md` | Setting up one reader's own tools | `reader-obsidian` |
+| `llm-wiki-pattern-spec.md` | The outside specification the wiki pattern comes from, kept as received | This repository's `AGENTS.md` |
 
 `templates/` holds what a vault is given: `AGENTS.md`, the seven page formats under `pages/`, and the ignore line.
 
 ## What is stale
 
-Most of the documents in the last row, and the sixteen under `ba/`, were written for version 1. They name skills, folders and workers that are gone. Their file paths were corrected when they moved; their prose was not. The method skills say their own formats apply where a document differs.
+Every file here is named by a skill, a worker, a helper script, `README.md` or `AGENTS.md`, and `adlc/checks/references_check.py` fails the release when one is not, or when a relative link in the folder is dead. The thirteen references that nothing loaded were deleted. The method documents under `ba/` and `shift-left/` were written for another layout: their index files and the PRD method describe version 3, and for the other 38 the method skills say that the skill's own formats apply where a document differs.

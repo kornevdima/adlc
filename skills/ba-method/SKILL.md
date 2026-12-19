@@ -24,7 +24,7 @@ Paths that start with `templates/` or `references/` are under `${CLAUDE_PLUGIN_R
 
 Writes `wiki/product/prd.md`, `context.md` and one page per domain. Method document: `references/ba/ba-prd.md`.
 
-1. Read every source page the dispatch names.
+1. Read every source page the dispatch names, and each accepted ruling on a tool (`adlc index register approvals --status accepted`): what its compliance scope requires of the product goes under quality or scope, with the record's id.
 2. Write `prd.md`: frontmatter `type: product`, `title`, `status: draft`, then the sections below.
 3. Write `context.md`: the services, the outside systems, and who depends on whom, as a list or a Mermaid diagram.
 4. Write one page per domain, `wiki/product/<Domain>.md`: what it is responsible for, its terms with one line each, the services that implement it, its relations to the other domains.

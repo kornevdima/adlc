@@ -1,4 +1,4 @@
-"""`adlc init`: the `.adlc/` folder, the ignore line, an empty profile and the wiki tree."""
+"""`adlc init`: the `.adlc/` folder, the ignore line, the git attributes, an empty profile and the wiki tree."""
 import os
 
 from . import profile, vault
@@ -23,6 +23,21 @@ def _ignore(root):
     with open(path, "a", encoding="utf-8") as f:
         f.write(("" if not text or text.endswith("\n") else "\n") + vault.IGNORE_LINE + "\n")
     return True
+
+
+def _attributes(root):
+    """Add the git attribute lines that are missing; the ones added, in order."""
+    path = os.path.join(root, ".gitattributes")
+    text = ""
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+    have = {" ".join(line.split()) for line in text.splitlines()}
+    missing = [line for line in vault.ATTRIBUTE_LINES if line not in have]
+    if missing:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(("" if not text or text.endswith("\n") else "\n") + "\n".join(missing) + "\n")
+    return missing
 
 
 def cmd_init(a):
@@ -58,6 +73,9 @@ def cmd_init(a):
         created.append(f".gitignore line {vault.IGNORE_LINE}")
     else:
         kept.append(f".gitignore line {vault.IGNORE_LINE}")
+    added = _attributes(root)
+    created.extend(f".gitattributes line {line}" for line in added)
+    kept.extend(f".gitattributes line {line}" for line in vault.ATTRIBUTE_LINES if line not in added)
     lines = [f"created {c}" for c in created]
     lines.append(f"{len(created)} created, {len(kept)} already there, in {root}")
     if v.rel(v.profile) in created:

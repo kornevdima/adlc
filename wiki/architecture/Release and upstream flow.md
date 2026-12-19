@@ -30,7 +30,7 @@ How a lesson from a vault becomes a change in the plugin and a version.
 ## Release steps
 
 1. `python3 -m unittest discover -s adlc/tests -t . < /dev/null`
-2. `python3 adlc/checks/budgets.py`
+2. `python3 adlc/checks/budgets.py` and `python3 adlc/checks/references_check.py`
 3. The evals: `evals/README.md`.
 4. The writing check and the redaction check on every changed page.
 5. The version in the four manifests and in `adlc/__init__.py`.

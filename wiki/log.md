@@ -21,6 +21,48 @@ Append-only. New entries go at the TOP. Never edit past entries.
 
 Entry format: `## [YYYY-MM-DD] operation | Title`
 
+## [2026-12-19] build | The clean-up before the first install of 3.0.0
+- **Trigger:** the operator accepted the last decision and asked for the clean-up before the release, at the same version: the plugin was not installed anywhere yet.
+- **Version:** back to 3.0.0 in the three manifests and the package. The governance fix logged below as 3.0.1 is part of 3.0.0.
+- **References:** 13 files that nothing loaded are deleted. `adlc-upstream.md`, `writing-style.md`, `mcp-setup.md`, the two method index files and the PRD method are rewritten for version 3. The folder holds 55 files, each named by something that loads it.
+- **Scripts:** the worktree script no longer seeds a wiki folder nothing reads; the team script writes a short `CONTRIBUTING.md` and the secret scan, and no `CODEOWNERS`; the engineering mode's document says how its tools become gates in the profile; three messages of the graph installer name the current skill. `README.md` no longer claims what no code does.
+- **Moved, after the test:** `adlc init` writes two git attribute lines; `close` keeps the operator's corrections in one local file and offers a repeated one as a rule; the reviewer states its severities and a cap of three minor findings, and no longer expects a policy page.
+- **Also:** `close` checks the upstream ledger against the shipped list; the redaction check reads service names from the profile; the Cursor and Copilot hook files call `adlc hook` with a new `--host` option; `adlc/checks/references_check.py` fails on a reference nothing loads or a dead link, with tests.
+- **Checked:** 202 package tests; the budget script, 39 files; the references check, 55 files; the worktree and team scripts run on a vault made by `adlc init` in a scratch folder.
+- **Not done:** the fourteen gaps in version 3 itself (package H6 of [[Housekeeping plan after the version 3 release]]); the two scripts that install from the network were not run; the other hosts' hooks were not run on their hosts; the three `govern` eval cases were not run; nothing is committed.
+
+## [2026-12-19] ruling | The housekeeping plan, and what stays dropped
+- **Trigger:** the operator read the plan and ruled on three points, accepted the other defaults, and objected to its framing: version 3 was cleaned on purpose, so anything dropped must be shown valid before it returns.
+- **Ruled:** the glossary comes back (it gave a project its taxonomy and one place to read its definitions); the Cursor and Copilot hooks are updated, not removed; an epic is closed when all its stories are closed, by the command.
+- **Changed on the page:** a three-part test for an old rule (version 3 keeps its subject; it is not on a list of things dropped; a check or a scaffold file can hold it, or it finishes a version 3 decision). Of about twenty rules the review wanted moved, four pass. The gaps are restated as gaps in version 3 itself, with the glossary and the closing of an epic designed in the version 3 form, and a spike's missing workflow added as the fourteenth.
+- **Open:** whether the glossary is also written as a page (K11).
+
+## [2026-12-19] plan | Housekeeping after the version 3 release
+- **Trigger:** the operator asked for a plan to fix the old references, aligned with the version 3 architecture, with a review of what is already covered.
+- **Reviewed:** three readers compared 22 references, four helper scripts and three adaptation notes with the version 3 surface, rule by rule. In the 13 files nothing loads: 187 rules, 77 covered, 60 obsolete, 33 covered in part, 17 stated nowhere.
+- **Filed:** [[Housekeeping plan after the version 3 release]]: eight packages across three releases (3.0.1 text fixes, 3.0.2 clean-up, 3.1.0 design gaps), about twenty short rules to move before 13 files are deleted, thirteen design gaps with a default each, ten decisions.
+- **Checked by hand:** four of the readers' claims (no gate on the verifier's or the design review's verdict, the deployer named by nothing, the toolset field read by nothing, a stale phrase in the worker rules).
+- **Not done:** nothing in `references/`, `bin/` or the workflows was changed; the readers' other verdicts are taken as reported.
+
+## [2026-12-19] build | 3.0.1, the govern skill and its register
+- **Trigger:** the operator took the five defaults on [[Govern skill gaps against the skill it replaced]].
+- **Built, on branch `fix/govern-3.0.1`:** a governance ruling is a decision record with `scope: governance`, `tool`, `use_case` and `expires`; `adlc index register approvals` lists them with `soon` and `expired` marks, `--tool` for one vendor; the warning window is the profile's `governance.warn_days`, 60 when absent; the session-start hook names a ruling past its date; `govern` has steps for a vendor event, for a tool in use with no ruling and for a status question; `references/governance.md` is rewritten as five forms that each fill a section of the record; the PRD step of discovery reads accepted rulings; three eval cases and the fixture layer `v3-governance`; the version is 3.0.1 in the three manifests and the package.
+- **Left out, by the defaults:** readiness does not refuse an epic over a tool with no ruling; the asset register and the unused-subscription check are gone from the skill.
+- **Checked:** 200 package tests, four of them new for the register and one extended for the hook line; the budget script; the writing check and the redaction check on the files written; the register, lint and the hook run by hand on a scaffolded eval workspace.
+- **Not done:** the three eval cases were not run against a model; `govern` was not run in a session; nothing is committed.
+
+## [2026-12-19] review | The references against the version 3 layout
+- **Trigger:** the operator asked whether the references point to old wiki structures, after accepting the defaults on the governance page.
+- **Filed:** [[References that still describe the version 1 layout]]: 68 files in five groups (7 current, 41 behind a skill's override, 4 loaded with no override, 3 loaded by a helper script, 13 loaded by nothing), 18 dead links of 39, five decisions with a default each.
+- **Checked:** every mention of a reference path in the live plugin files; a search of each reference for the old folders, skills, workers and scripts; every relative link resolved.
+- **Not done:** nothing changed in `references/` or `bin/`; groups B and E were not read line by line.
+
+## [2026-12-19] review | The govern skill against the skill it replaced
+- **Trigger:** the operator asked how the old product-management work is done in version 3, then for the gaps to be checked.
+- **Filed:** [[Govern skill gaps against the skill it replaced]]: eight findings, a proposal that keeps a ruling as a decision record with four more frontmatter fields and one register, five decisions with a default each.
+- **Checked:** the skill, its reference, the decision template, the index, the readiness check, the four workflows and the profile schema were read; the three commands the skill names were run on a scratch copy of the fixture.
+- **Not done:** nothing built; `govern` was not run in a session; the page is uncommitted.
+
 ## [2026-12-19] release | 3.0.0 on main
 - **Trigger:** the operator, "i think we can make a release now".
 - **Done:** `main` moved to the head of `v3` (the 1.3.1 to 1.3.3 commits and the ten version 3 commits) and pushed. The install line in `README.md` names the repository address; the marketplace description states version 3 (twelve skills, eight workers) where it still said 20 skills and 16 subagents.

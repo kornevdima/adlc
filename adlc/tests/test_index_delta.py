@@ -14,7 +14,7 @@ class Index(FixtureCase):
     def test_build_lists_every_requirement_with_its_page_and_section(self):
         code, data = self.json("index", "build")
         self.assertEqual((code, data["problems"]), (0, []))
-        self.assertEqual(data["counts"], {"requirements": 7, "stories": 3, "bugs": 0, "epics": 2, "decisions": 2, "tests": 0})
+        self.assertEqual(data["counts"], {"requirements": 7, "stories": 3, "bugs": 0, "epics": 2, "decisions": 2, "approvals": 0, "tests": 0})
         with open(self.path(".adlc", "local", "index.json")) as f:
             index = json.load(f)
         self.assertEqual(schema.check(index, "index"), [])
@@ -233,3 +233,69 @@ class Delta(FixtureCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+RULING = """---
+type: decision
+id: {id}
+status: {status}
+decided_by: "the head librarian"
+decided_on: 2026-06-01
+scope: governance
+tool: {tool}
+use_case: {use}
+expires: {expires}
+---
+
+# {id} {title}
+
+## Decision
+
+Approved for this purpose.
+"""
+
+
+class Approvals(FixtureCase):
+    def ruling(self, ident, title, tool="Shelfmark", use="Print the overdue letters", expires="2027-06-01", status="accepted"):
+        self.write(f"wiki/decisions/{ident} {title}.md",
+                   RULING.format(id=ident, title=title, tool=tool, use=use, expires=expires, status=status))
+
+    def test_a_governance_record_is_in_the_approvals_register_with_its_tool_use_and_date(self):
+        self.ruling("DEC-0008", "Shelfmark prints the overdue letters")
+        code, data = self.json("index", "build")
+        self.assertEqual((code, data["problems"], data["counts"]["approvals"], data["counts"]["decisions"]), (0, [], 1, 3))
+        with open(self.path(".adlc", "local", "index.json")) as f:
+            index = json.load(f)
+        self.assertEqual(schema.check(index, "index"), [])
+        self.assertEqual({k: index["ids"]["DEC-0008"].get(k) for k in ("scope", "tool", "use_case", "expires")},
+                         {"scope": "governance", "tool": "Shelfmark", "use_case": "Print the overdue letters", "expires": "2027-06-01"})
+        self.assertNotIn("scope", index["ids"]["DEC-0001"])
+        code, data = self.json("index", "register", "approvals")
+        self.assertEqual(([r["id"] for r in data["rows"]], data["due"], data["warn_days"]), (["DEC-0008"], [], 60))
+        self.assertIn("Shelfmark: Print the overdue letters", self.ok("index", "register", "approvals"))
+
+    def test_an_accepted_ruling_is_due_when_its_date_is_near_or_past_and_a_proposed_one_is_not(self):
+        self.ruling("DEC-0008", "Shelfmark prints the overdue letters", expires="2026-12-01")
+        self.ruling("DEC-0009", "Shelfmark sends the reminders", use="Send the reminders", expires="2027-02-01")
+        self.ruling("DEC-0010", "Shelfmark keeps the member list", use="Keep the member list", expires="2026-12-01", status="proposed")
+        self.ruling("DEC-0011", "Cardex scans the cards", tool="Cardex", use="Scan the cards", expires="2027-12-01")
+        rows = {r["id"]: r.get("due") for r in self.json("index", "register", "approvals")[1]["rows"]}
+        self.assertEqual(rows, {"DEC-0008": "expired", "DEC-0009": "soon", "DEC-0010": None, "DEC-0011": None})
+        self.ok("profile", "set", "governance.warn_days", "30")
+        code, data = self.json("index", "register", "approvals")
+        self.assertEqual((data["due"], data["warn_days"]), (["DEC-0008"], 30))
+
+    def test_one_tool_for_two_purposes_is_two_records_and_the_tool_filter_lists_both(self):
+        self.ruling("DEC-0008", "Shelfmark prints the overdue letters")
+        self.ruling("DEC-0009", "Shelfmark sends the reminders", use="Send the reminders")
+        self.ruling("DEC-0010", "Cardex scans the cards", tool="Cardex", use="Scan the cards")
+        code, data = self.json("index", "register", "approvals", "--tool", "shelfmark")
+        self.assertEqual([(r["id"], r["use_case"]) for r in data["rows"]],
+                         [("DEC-0008", "Print the overdue letters"), ("DEC-0009", "Send the reminders")])
+        self.assertEqual(self.adlc("index", "register", "decisions", "--tool", "Shelfmark")[0], 2)
+
+    def test_a_governance_record_without_a_tool_or_with_a_bad_date_is_a_problem(self):
+        self.ruling("DEC-0008", "A ruling with holes", tool="", expires="next spring")
+        code, data = self.json("index", "build")
+        self.assertEqual(code, 1)
+        self.assertEqual(len([p for p in data["problems"] if "DEC-0008" in p]), 2, data["problems"])

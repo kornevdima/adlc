@@ -11,7 +11,7 @@
     {
       "name": "adlc",
       "source": "./",
-      "description": "Agentic Development Life Cycle harness. Markdown wiki, role skills, and the plan-driven delivery loop."
+      "description": "Agentic Development Life Cycle harness: a Markdown wiki, a delivery profile, workflows as data and the adlc command."
     }
   ]
 }

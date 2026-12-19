@@ -1,202 +1,103 @@
-# Product Management Layer — Artifact Templates
+# Governance forms
 
-Canonical formats for every Gate 0 artifact. Copy the relevant block, fill it in, present it, and on approval write it to the `governance/` registry (see SKILL.md → Registry & Persistence). Keep IDs stable (SKILL.md → ID Scheme).
+The forms the `govern` skill fills. Each one goes into a section of one decision record under `wiki/decisions/`; no form is a page or a file of its own. A ruling covers one tool for one purpose. The list of rulings is not kept by hand: `adlc index register approvals` prints it from the records.
 
----
+## The record's frontmatter
 
-## 1. Intake Form (INTAKE mode)
+A governance record is a decision record with four more lines:
 
-```markdown
-### Intake — <UC-id>: <use case name>
-
-- **Use case:** <one sentence — what job is being done>
-- **Requested tool / vendor:** <name>  (<TL-id>)
-- **Requested by / owner:** <name>
-- **Risk class:** low | medium | high            <!-- data sensitivity + blast radius -->
-- **Data policy touched:** <e.g. customer PII, none, internal only>  [TBD]
-- **Alternatives already considered:** <list or "none yet">
-- **Target decision date:** <YYYY-MM-DD>
+```yaml
+scope: governance
+tool: Shelfmark
+use_case: Print the overdue letters
+expires: 2027-06-01
 ```
 
-On approval, open an ApprovalEntry (§2, status `proposed`) and a compliance stub (§5, class `[TBD]`).
+- `tool` is the tool's or the vendor's name, spelled the same in every record, because `--tool` matches on it.
+- `use_case` is the one purpose, in a few words a newcomer understands.
+- `expires` is the date the ruling is reviewed by. Nothing happens by itself on that date: the session-start hook names the record, and the register marks it `soon` inside the warning window (60 days, or the profile's `governance.warn_days`) and `expired` after it.
 
----
+The status values are the decision record's own: `proposed`, `accepted`, `superseded`, `rejected`. Only the operator sets `accepted`.
 
-## 2. Approval Registry (INTAKE mode → `approval-registry.md`)
+## Intake
 
-One row per **use case × tool** pair. An entry never transfers to another pair.
-
-```markdown
-| AP-id | UC-id | Tool (TL-id) | Use case | Status | Compliance (CC-id) | Reviewer | Approved | Expires |
-|-------|-------|--------------|----------|--------|--------------------|----------|----------|---------|
-| AP-UC001-TL003 | UC-001 | Arize (TL-003) | LLM eval dashboards | approved | CC-002 | <owner> | 2026-07-03 | 2027-07-03 |
-```
-
-**Status values:** `proposed` → `approved` → `under-review` → `expired` / `retired`.
-- `under-review` is set **by the VENDOR-REVIEW gate** when it records an acquisition/sunset ReviewTrigger (§7) — a named step, not a background job. Attach a Migration Checklist (§7a).
-- An approval within 60 days of `Expires` shows in STATUS as "near expiry".
-
----
-
-## 3. Vendor Viability Scorecard (VENDOR-REVIEW mode → `vendor-scorecards/<tool>.md`)
+Goes into **Context**. Leave a line as an open question when the sources do not settle it; never fill it with a guess.
 
 ```markdown
-### <TL-id> <tool> — viability <score>/100 · lifecycle: <active|at-risk|sunset|acquired>
-
-| Dimension | Weight | Score (1-5) | Notes |
-|-----------|--------|-------------|-------|
-| Financial stability / funding runway | 20% | | |
-| Adoption & community / customer base | 15% | | |
-| Roadmap & release cadence | 15% | | |
-| Support & SLA quality | 15% | | |
-| Data portability / exit difficulty | 20% | | |
-| Security & compliance posture | 15% | | |
-
-- **Weighted viability score:** <0-100>
-- **Lifecycle status:** active | at-risk | acquired | sunset
-- **Exit plan (exitPlanRef):** <link or "none — [TBD]">  <!-- how we leave, and cost to leave -->
-- **Re-review cadence:** <e.g. every 6 months>  ·  **Next review:** <YYYY-MM-DD> (owner: <name>)
+- Use: <one sentence, the job being done>
+- Tool or vendor: <name>
+- Asked by, and who owns the use: <roles>
+- Data it touches: <for example members' contact details, or none>
+- Risk: low | medium | high, with the reason (the profile's risk tier is the starting point)
+- Already in use: no | yes, since <when>, with no ruling
+- Alternatives known so far: <list, or none yet>
+- Decision wanted by: <date>
 ```
 
-Anti-Magic: "next review" is a dated, owned reminder — not automatic.
+## Compliance scope
 
----
-
-## 4. Buy-vs-Build TCO Comparison (BUY-VS-BUILD mode → `buy-vs-build/<BB-id>.md`)
-
-Always include a **Do-Nothing** baseline and any **already-owned** asset as options.
+Goes into **Context**, under the intake. It is written for this tool and this purpose and is never copied from another record, even one for the same tool.
 
 ```markdown
-### <BB-id> — Buy vs Build: <capability> for <UC-id>
-
-| Option | Type | Yr-1 cost | 3-yr TCO | Time to value | Key risk | Exit difficulty |
-|--------|------|-----------|----------|---------------|----------|-----------------|
-| Do nothing | baseline | 0 | 0 | n/a | gap persists | n/a |
-| Use <owned tool> | adopt-owned | <sunk> | <sunk+ops> | days | feature fit | low |
-| Buy <vendor> | buy | | | weeks | lock-in | med/high |
-| Build in-house | build | | | months | maintenance load | low |
-
-**TCO includes:** license/subscription + implementation + integration + ongoing ops/maintenance + exit/migration.
-
-- **Recommendation:** <option> — <one-paragraph why, referencing the numbers>
-- **If architectural,** the decision needs a shift-left **ADR** (route down; do not write it here). ADR ref: <ADR-NNN or [TBD]>
-- **Owner decision:** <requested / <name> chose <option> on <YYYY-MM-DD>>
+- Class of the data: public | internal | confidential | regulated
+- Kinds of data: <personal, health, payment, credentials, none>
+- Where it may be stored, and for how long: <stated, or an open question>
+- Does the vendor process the data, and where: <from the vendor's terms, cited>
+- Controls required before use: <for example a signed data processing agreement, single sign-on, an audit log>
 ```
 
-End by asking the owner to decide.
+What this section requires of the product becomes requirements in discovery; say so in the record's Consequences.
 
----
+## Vendor review
 
-## 5. Compliance Classification Sheet (COMPLIANCE-SCOPE mode → `compliance/<UC-id>.md`)
+Goes into **Context** when the question is whether the vendor is sound. Score each line from 1 to 5 with one sentence of evidence and its source. A line with no evidence is an open question, not a middle score.
 
-One sheet **per use case × tool pair**. Two use cases on the same tool get two sheets.
+| Dimension | Weight |
+|---|---|
+| Finances and funding | 20% |
+| Adoption and customer base | 15% |
+| Roadmap and release cadence | 15% |
+| Support and service terms | 15% |
+| Getting the data out, and the cost of leaving | 20% |
+| Security and compliance | 15% |
+
+Under the table, state the weighted score out of 100, the vendor's state (`active`, `at risk`, `acquired`, `closing`), how the project would leave, and what would force a review before the `expires` date: an acquisition, an end-of-life notice, a change of terms or price, a new purpose.
+
+## Buy or build
+
+Goes into **Alternatives considered**. Always include doing nothing and anything the project already has.
+
+| Option | First year | Three years | Time to first use | Main risk | Cost of leaving |
+|---|---|---|---|---|---|
+| Do nothing | | | | the gap stays | |
+| Use what we have: `<tool>` | | | | | |
+| Buy `<vendor>` | | | | | |
+| Build it | | | | | |
+
+- A cost covers the licence, setting it up, connecting it, running it and leaving it.
+- Every figure has a source beside it. A figure with none is labelled an estimate.
+- Present the table before the recommendation. The recommendation is one paragraph that refers to the numbers; the operator chooses.
+- When the choice changes a service's design, name the architecture decision it needs in the Consequences. Do not write that decision here.
+
+## Migration checklist
+
+Goes into **Consequences** of the record that supersedes a ruling after a vendor event.
 
 ```markdown
-### <CC-id> — Compliance scope: <UC-id> × <TL-id>
-
-- **Compliance class:** public | internal | confidential | regulated
-- **Data-policy flags:** [ ] PII  [ ] PHI  [ ] payment  [ ] source-secrets  [ ] none
-- **Residency / retention constraints:** <e.g. EU-only, 30-day retention> [TBD]
-- **Sub-processor / data-sharing note:** <does the vendor process our data? where?>
-- **Controls required before approval:** <e.g. DPA signed, SSO, audit log>
-- **Scoped by:** <name> on <YYYY-MM-DD>
+- [ ] The uses and the rulings affected: <ids from `adlc index register approvals --tool "<vendor>"`>
+- [ ] Our data exported and checked
+- [ ] Replacements compared (buy or build, above)
+- [ ] A new ruling for the replacement. The old ruling does not carry over
+- [ ] A compliance scope for the replacement
+- [ ] The cutover plan and its last possible date
+- [ ] The old subscription ended
 ```
 
-Never inherit a class across use cases — re-scope each pair.
+## Rules section
 
----
-
-## 6. Asset Register (REGISTRY-STATUS / INTAKE → `asset-register.md`)
+Every governance record ends with rules an agent can follow, for example:
 
 ```markdown
-| AS-id | Subscription / license | Owner | Annual cost | Renews | Utilization | Approval (AP-id) | Flag |
-|-------|------------------------|-------|-------------|--------|-------------|------------------|------|
-| AS-004 | Arize seat ×5 | <owner> | $X | 2027-01-15 | 1/5 used | AP-UC001-TL003 | underused |
-| AS-005 | <tool> | <owner> | $Y | <date> | none 90d | — | SHELFWARE |
+- Overdue letters MUST be printed through Shelfmark and no other service.
+- Members' phone numbers MUST NOT be sent to Shelfmark.
 ```
-
-**Rule:** an AssetRecord with no linked ApprovalEntry, or 0 utilization, is **shelfware** — attach a renewal or cancel action and surface it in STATUS.
-
----
-
-## 7. Review Trigger Log (VENDOR-REVIEW mode → `review-triggers.md`)
-
-```markdown
-| RT-id | Tool (TL-id) | Type | Fired | Detail | Dependent approvals | Action |
-|-------|--------------|------|-------|--------|---------------------|--------|
-| RT-002 | TL-007 | sunset | 2026-07-03 | vendor EOL announced for 2026-12 | AP-UC004-TL007 | migrate before EOL |
-```
-
-**Trigger types:** `acquisition` · `sunset` · `newUseCase` · `expiry`.
-- `acquisition` / `sunset` → set every dependent ApprovalEntry to `under-review` (§2) and attach a Migration Checklist (§7a). If the tool is **in use but ungoverned** (no ApprovalEntry), open a retroactive intake (§1) first so the migration is tracked — never no-op.
-- `newUseCase` → open a fresh intake (a new use case × tool pair is not covered by an existing approval).
-- `expiry` → the approval must be re-reviewed before its `Expires` date.
-
-### 7a. Migration Checklist (attached when acquisition/sunset fires)
-
-```markdown
-### Migration — <RT-id>: off <tool> for <UC-id>
-
-- [ ] Confirm affected use cases and approvals (<AP-ids>)
-- [ ] Export / secure our data (portability check from §3 exit plan)
-- [ ] Shortlist replacements → run BUY-VS-BUILD (§4)
-- [ ] **Open a NEW ApprovalEntry for the chosen replacement — do not reuse the old approval** (approvals never transfer between tools)
-- [ ] Compliance re-scope for the replacement (§5)
-- [ ] Cutover plan + drop-dead date <YYYY-MM-DD>
-- [ ] Retire old subscription (update §6, cancel to avoid shelfware)
-```
-
----
-
-## 8. Decision Log (all modes → `decision-log.md`, append-only)
-
-New entries at the **top**. Never edit past entries.
-
-```markdown
-## [YYYY-MM-DD] <DL-id> — <decision title>
-- **Decision:** <what was decided>
-- **Mode / trace:** <mode> · <AP/BB/CC/RT ids>
-- **Owner:** <name>
-- **Rationale:** <one or two sentences>
-- **Follow-up:** <handoff to shift-left Gate 1 / migration / renewal / none>
-```
-
----
-
-## 9. Portfolio STATUS Report (REGISTRY-STATUS mode)
-
-```markdown
-### Governance portfolio status — <YYYY-MM-DD>
-
-**Approvals near expiry (≤60d):**
-| AP-id | Tool | Use case | Expires | Action |
-
-**Open review triggers:**
-| RT-id | Tool | Type | Fired | Action |
-
-**Shelfware / underused assets:**
-| AS-id | Subscription | Annual cost | Why flagged | Action |
-
-**Recent decisions:** <last 3 DL-ids>
-
-**Next best action:** <the single most important thing to do now>
-```
-
----
-
-## 10. Handoff Packet (down to shift-left Gate 1)
-
-Produced when a use case × tool is approved. Give it to the shift-left advisor as a Gate 1 input.
-
-```markdown
-### Handoff → shift-left Gate 1
-
-- **Use case (UC-id):** <name + one sentence>
-- **Approved tool (TL-id):** <name>
-- **Approval (AP-id):** <status approved, expires YYYY-MM-DD>
-- **Compliance class (CC-id):** <class + data-policy flags that become security requirements>
-- **Constraints to carry into requirements:** <residency, retention, controls>
-- **Ask:** "Write Gate 1 requirements for <use case> using <tool>; treat the compliance controls as SRs; trace back to <AP-id>."
-```
-
-Keep the packet's language governance-side; shift-left turns it into FRs/NFRs/SRs.

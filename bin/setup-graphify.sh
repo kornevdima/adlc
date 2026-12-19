@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # adlc: graphify installer
 #
-# Installs graphifyy (the Python library powering the graphify-ingest and
-# graphify-update skills) into a compatible Python interpreter and pins
+# Installs graphifyy (the Python library behind the code-graph skill) into a compatible Python interpreter and pins
 # the path so subsequent skill invocations skip the install/detect step.
 #
 # graphifyy requires Python >=3.10,<3.14.
@@ -112,7 +111,7 @@ if [ -n "$PROJECT" ]; then
     PIN_PATH="$PROJECT/graphify-out/.graphify_python"
     echo "$PYTHON" > "$PIN_PATH"
     echo -e "${GREEN}✓${NC} Pinned interpreter to $PIN_PATH"
-    echo "   The graphify-ingest and graphify-update skills will now use this Python directly."
+    echo "   The code-graph skill will now use this Python directly."
 else
     echo
     echo -e "${GRAY}Tip:${NC} pass a project path to pin the interpreter for that project:"
@@ -121,4 +120,4 @@ fi
 
 echo
 echo -e "${GREEN}Done.${NC}"
-echo "Next: run /graphify-ingest in a code project to build its first graph."
+echo "Next: in a code project, ask for the code graph to be built (the code-graph skill)."

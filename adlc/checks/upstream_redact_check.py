@@ -10,7 +10,7 @@ so this check runs on the export before it is sent and on the plugin pages befor
 committed.
 
     # in the vault, before sending: names and the key come from the vault itself
-    python3 upstream_redact_check.py --vault . .raw/exports/upstream/*.md
+    python3 upstream_redact_check.py --vault . .adlc/local/exports/upstream/*.md
     python3 upstream_redact_check.py --vault . --key-only
     # in the plugin repo, before committing a page filed from a report
     python3 upstream_redact_check.py --names "<vault dir>,<product>" wiki/questions/<page>.md
@@ -21,8 +21,9 @@ Rules (each hit is printed as `file:line: RULE: match`):
   ID        a tracker id (US-179, EPIC-002, BUG-018, TC-120, BR-019, Q-005, Q-S4-1), except
             UP-nnn and a few technical acronyms (ISO-8601, SHA-256, RFC-7231, UTF-8, HTTP-2)
   SPRINT    a sprint token (S07, S8, Q-S4, "sprint 7", "wave 5")
-  LEDGER    a run-ledger or as-built page name, or a page reference with a line number
-            (`_run EPIC-002.md:130`, `As-built.md`, `file.ts:344`)
+  LEDGER    a run-ledger or as-built page name of an older vault, or a page reference with a
+            line number (`_run EPIC-002.md:130`, `As-built.md`, `file.ts:344`). A run id
+            (`2026-12-19-US-901-1`) is caught by ID
   HASH      a commit hash: 7 to 40 hex characters with at least one letter and one digit
   URL       a URL or a bare domain
   PATH      a concrete source path (`src/db/invites.ts`, `services/web/`); `src/db/<module>.ts`
@@ -35,8 +36,9 @@ Rules (each hit is printed as `file:line: RULE: match`):
 What it cannot see: product and feature nouns, and people's names inside quoted
 corrections. Those stay a reading rule (adlc-upstream.md § Sending it upstream).
 
---vault ROOT     the reporting vault's root. Its name, its first-level directories and
-                 services/* give the NAME list, and its wiki/meta/adlc-upstream.md gives the
+--vault ROOT     the reporting vault's root. Its name, its first-level directories, services/*
+                 and the services of its profile (.adlc/profile.json: each name and the last
+                 part of each path) give the NAME list, and its wiki/meta/adlc-upstream.md gives the
                  key when --key is not passed. Without it, NAME uses only --names and KEY only
                  --key (the plugin repo is not a vault; never point --vault at it)
 --key KEY        the vault key to check instead of reading the ledger
@@ -47,6 +49,7 @@ corrections. Those stay a reading rule (adlc-upstream.md § Sending it upstream)
 Exit code: 0 clean, 1 hits, 2 bad input. Stdlib only.
 """
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -95,6 +98,15 @@ def vault_names(root: Path) -> set[str]:
                     names.add(p.name)
     except OSError:
         pass
+    try:
+        services = json.loads((root / ".adlc" / "profile.json").read_text(encoding="utf-8")).get("services", {})
+    except (OSError, ValueError, AttributeError):
+        services = {}
+    for name, entry in services.items() if isinstance(services, dict) else ():
+        last = Path(str(entry.get("path", ""))).name if isinstance(entry, dict) else ""
+        for candidate in (name, last):
+            if candidate and candidate.lower() not in GENERIC_DIRS:
+                names.add(candidate)
     return names
 
 

@@ -26,7 +26,7 @@ How the plugin is built at version 3.0.0: the parts, what each one owns, and how
 - [[Scripts]]: the `adlc` command, its subcommands, the check scripts and the schemas (status: active)
 - [[Hooks and host adapters]]: the five hooks and what was learned about the host (status: active)
 - [[Shared references]]: the method documents and templates, and which of them are stale (status: active)
-- [[Evals]]: the ten cases and the fixtures (status: active)
+- [[Evals]]: the thirteen cases and the fixtures (status: active)
 - [[Use cases and modes]]: the delivery profile and the four workflows, which replace modes (status: active)
 - [[Release and upstream flow]]: how a vault's lesson becomes a change and a version (status: active)
 

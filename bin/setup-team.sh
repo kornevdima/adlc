@@ -1,68 +1,47 @@
 #!/usr/bin/env sh
 # setup-team.sh <vault>: the joining checklist for a vault that gains a second person
-# (skills/wiki/references/team-sync.md, "When a second person joins").
+# (references/team-sync.md).
 #
-# Writes, when absent: CODEOWNERS (from the Roles: block of AGENTS.md), CONTRIBUTING.md (from the
-# "## How we work" section), and a pre-commit hook that runs `gitleaks protect --staged`. Never
-# overwrites a file that exists; prints what it skipped. Installs nothing: gitleaks is the operator's
-# install (https://github.com/gitleaks/gitleaks), and the hook says so when it is missing.
+# Writes, when absent: CONTRIBUTING.md with the rules for working in a shared vault, and a
+# pre-commit hook that runs `gitleaks protect --staged`. Never overwrites a file that exists;
+# prints what it skipped. Installs nothing: gitleaks is the operator's install
+# (https://github.com/gitleaks/gitleaks), and the hook says so when it is missing.
 set -eu
 
 VAULT="${1:-.}"
 cd "$VAULT"
-[ -f AGENTS.md ] || { echo "error: no AGENTS.md in $VAULT" >&2; exit 2; }
-[ -d .git ] || { echo "error: $VAULT is not a git repository (run git init first)" >&2; exit 2; }
+[ -f .adlc/profile.json ] || { echo "error: no .adlc/profile.json in $VAULT (run adlc init first)" >&2; exit 2; }
+git rev-parse --git-dir >/dev/null 2>&1 || { echo "error: $VAULT is not a git repository (run git init first)" >&2; exit 2; }
 
-# CODEOWNERS from the Roles: block. Each role line is "- <role>: <folder>, <folder>"; the operator
-# maps roles to handles afterwards. A fallback owner line covers everything else.
-if [ -f CODEOWNERS ]; then
-  echo "skip   CODEOWNERS exists"
-else
-  {
-    echo "# Written by adlc setup-team.sh from the Roles: block of AGENTS.md."
-    echo "# Replace each @<role> with the GitHub handles or team of that role; keep one line per path."
-    echo "*  @operator"
-    awk '
-      /^Roles:/ { inblock=1; next }
-      inblock && /^[A-Za-z]+:/ && !/^  / { inblock=0 }
-      inblock && /^ *- / {
-        line=$0; sub(/^ *- */, "", line)
-        n=index(line, ":"); if (n==0) next
-        role=substr(line, 1, n-1); paths=substr(line, n+1)
-        gsub(/ /, "", role); gsub(/^ +| +$/, "", paths)
-        m=split(paths, p, ",")
-        for (i=1; i<=m; i++) { q=p[i]; gsub(/^ +| +$/, "", q); gsub(/`/, "", q); if (q!="") printf "wiki/%s  @%s\n", q, role }
-      }' AGENTS.md
-  } > CODEOWNERS
-  echo "wrote  CODEOWNERS ($(grep -c '@' CODEOWNERS) lines; map the @<role> placeholders to handles)"
-fi
-
-# CONTRIBUTING.md from "## How we work".
 if [ -f CONTRIBUTING.md ]; then
   echo "skip   CONTRIBUTING.md exists"
 else
-  {
-    echo "# Contributing"
-    echo
-    echo "How this vault is worked on. The rules below come from the \`## How we work\` section of \`AGENTS.md\`, which stays the source; edit there first."
-    echo
-    awk '/^## How we work/ { on=1; next } on && /^## / { on=0 } on { print }' AGENTS.md
-    echo
-    echo "## Before a commit"
-    echo
-    echo "- The pre-commit hook runs \`gitleaks protect --staged\`; a hit blocks the commit. Spike logs under \`.raw/spikes/\` are committed, so a secret printed by a command is removed from the log first."
-    echo "- Personal settings stay in \`.claude/settings.local.json\`; machine setup in \`wiki/meta/machine.local.md\`. Neither is committed."
-    echo "- Pull before you read the boards or a run ledger; one \`/adlc\` dispatcher per epic (the plugin's \`mission-control.md\`, When more than one session runs)."
-    echo
-    echo "## Branch protection"
-    echo
-    echo "Reviews required and no force push on the main branch is set in the hosting service by the operator; this repository cannot set it for you."
-  } > CONTRIBUTING.md
+  cat > CONTRIBUTING.md <<'EOF'
+# Contributing
+
+How this vault is worked on by more than one person. The project's own rules are the lines of `AGENTS.md`; who decides at each gate is `review` in `.adlc/profile.json`.
+
+## Working in a shared vault
+
+- Pull the vault and each service you will touch before you start a run. `adlc run list` shows what is open on this machine; a run on another machine is not visible here, so say in the team's channel which story you take.
+- One delivery run per story, and one person per epic at a time. Two stories that change the same requirement are caught when the second one merges: it stops and says the text it was written against has moved.
+- Close a session with the `close` skill before you push, so the log has its entry and nothing is left running.
+
+## Before a commit
+
+- The pre-commit hook runs `gitleaks protect --staged`; a hit blocks the commit. `.raw/` holds client material, so check what you stage from it.
+- Personal settings stay in `.claude/settings.local.json`, and everything under `.adlc/local/` stays on your machine. Neither is committed.
+
+## Branch protection
+
+Reviews required and no force push on the main branch is set in the hosting service by the operator; this repository cannot set it for you.
+EOF
   echo "wrote  CONTRIBUTING.md"
 fi
 
 # Pre-commit hook: gitleaks on the staged changes.
-HOOK=.git/hooks/pre-commit
+HOOK="$(git rev-parse --git-path hooks)/pre-commit"
+mkdir -p "$(dirname "$HOOK")"
 if [ -f "$HOOK" ]; then
   echo "skip   $HOOK exists (add 'gitleaks protect --staged' to it by hand)"
 else

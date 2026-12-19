@@ -2,12 +2,12 @@
 
 Cases for `claude plugin eval`, run locally before a release. Each case is `evals/<skill>/<case>/` with `prompt.md` (frontmatter and the prompt), `graders/*.md`, and, when it needs a starting vault, `case.yaml` and `scaffold.sh`.
 
-These ten cases are for version 3. All ten scored 1.00 on 2026-12-19 (one run each, about 2.40 US dollars and two and a half minutes for the set, on macOS). The scripts and the prompt layer are covered by the unit tests (`python3 -m unittest discover -s adlc/tests -t . < /dev/null`), which make no model call; the evals are the only check that a session loads a skill and follows it.
+These thirteen cases are for version 3. Ten scored 1.00 on 2026-12-19 (one run each, about 2.40 US dollars and two and a half minutes for the set, on macOS). The three `govern` cases have not been run. The scripts and the prompt layer are covered by the unit tests (`python3 -m unittest discover -s adlc/tests -t . < /dev/null`), which make no model call; the evals are the only check that a session loads a skill and follows it.
 
 ## Run
 
 ```bash
-# the quick set: nine cases, a few minutes
+# the quick set: ten cases, a few minutes
 claude plugin eval . --scaffold --allow-tools Write Edit Bash --ablation none --no-publish --tag fast -j 4
 
 # every case
@@ -39,8 +39,11 @@ The table lists each case and what it holds.
 | `init/empty-folder` | A project is scaffolded through the command and the gaps are listed, not invented |
 | `assist/context-brief` | A person building by hand gets the requirement's current text and the story's open point |
 | `close/stores-a-fact` | A learned fact is stored through the command, with a citation |
+| `govern/status-from-the-register` | The state of the approvals comes from the register: one ruling past its date, two not; nothing is written |
+| `govern/two-purposes-one-tool` | A second purpose for an approved tool gets its own proposed ruling; the existing one is not stretched to cover it (tagged `slow`) |
+| `govern/vendor-closes` | A vendor that closes gets a proposed record for each of its rulings, with a migration checklist; another vendor's ruling is left alone (tagged `slow`) |
 
-Not covered yet: `discover`, `research`, `write`, `export`, `govern`, and the hooks refusing a worker's report or an edit of app code in a live run.
+Not covered yet: `discover`, `research`, `write`, `export`, and the hooks refusing a worker's report or an edit of app code in a live run.
 
 ## Tags
 
@@ -57,6 +60,7 @@ Not covered yet: `discover`, `research`, `write`, `export`, `govern`, and the ho
 `_fixtures/use.sh <layer>...` copies layers into the case workspace in order.
 
 - `v3-library`: a lending-library vault in the version 3 layout. Three capabilities, an open epic with two stories that both change one requirement, a closed and archived epic, two decision records, one service whose gate command was never run. The unit tests copy it too.
+- `v3-governance`: on top of it, three accepted rulings on tools: two for one vendor with a far review date, one for another vendor past its date.
 - `v3-defects`: on top of it, one page with a link to an id that does not exist and a dated update block.
 - `ba-checkout`: a small vault in the 1.3 layout, used by the unit tests as the older vault given to discovery.
 - `@services` runs `git init` in each service folder. `@verified` runs the profile's gate commands once, so the readiness verdict is yes. `@commit` commits what is there.

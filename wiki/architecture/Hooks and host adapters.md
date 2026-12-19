@@ -30,7 +30,7 @@ The table lists each hook and what it does.
 | `PreToolUse` on the hand-back tool | Runs the hand-back check on a worker's report and refuses an incomplete one with what is missing; gives way after three refusals of one worker |
 | `SubagentStart` | Tells a worker where its workspace is and which lines its report ends with |
 | `SubagentStop` | The same report check, for a host that gives the report at the stop |
-| `SessionStart` | Adds the plugin's `bin/` to the shell path through the host's environment file, and prints the command's full path. Prints each open run and where it stands, the readiness at its start and the facts due; notes which ports of the profile's range already listen |
+| `SessionStart` | Adds the plugin's `bin/` to the shell path through the host's environment file, and prints the command's full path. Prints each open run and where it stands, the readiness at its start, the facts due and the rulings on tools past their review date; notes which ports of the profile's range already listen |
 | `Stop` | Refuses the stop once while a port of the range listens that did not when the session started |
 
 ## What was learned about the host
@@ -39,7 +39,7 @@ A probe in a live session on 2026-12-19 showed that a tool hook's event names th
 
 ## Other hosts
 
-Version 3 targets one host. `.cursor-plugin/` and `.github/plugin/` still carry manifests and hook files from version 1, which print a hot cache a version 3 vault does not have. The `adlc` command, the schemas and the page formats are host-neutral: another host would get the same checks by calling `adlc hook` from its own hook file. That is not built.
+Version 3 targets one host. Two others get the part a hook file can carry: `hooks/cursor-hooks.json` and `hooks/copilot-hooks.json` call `adlc hook session-start --host <name>` and `adlc hook stop --host <name>`, which print one JSON object in the shape that host reads. They find the command through the host's plugin folder variable or on the shell path, and print an empty object when they find neither. The access hook, the hand-back check and the split of the menu are not available there.
 
 ## Not verified
 

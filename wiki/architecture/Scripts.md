@@ -41,7 +41,7 @@ The table lists each subcommand, its module and what it does.
 
 ## The check scripts
 
-`adlc/checks/` holds the scripts that also run on their own, each with its own test file: `tells_check.py`, `page_history_check.py`, `commercial_check.py`, `upstream_redact_check.py`, `build_snapshot.py`, `guard_env.py`, `relink.py`, and `budgets.py` for the prompt budgets. `adlc lint`, `adlc footprint` and the access hook load them, so each rule has one copy.
+`adlc/checks/` holds the scripts that also run on their own, each with its own test file: `tells_check.py`, `page_history_check.py`, `commercial_check.py`, `upstream_redact_check.py`, `build_snapshot.py`, `guard_env.py`, `relink.py`, `budgets.py` for the prompt budgets, and `references_check.py`, which fails when a reference is loaded by nothing or holds a dead link. `adlc lint`, `adlc footprint` and the access hook load them, so each rule has one copy.
 
 ## The schemas
 
@@ -51,7 +51,7 @@ Nine JSON Schema files in `schemas/`, checked by a validator in the package (`sc
 
 - `skills/code-graph/scripts/`: the graph tool's build, update and lint scripts. They still write three files of the version 1 layout.
 - `skills/close/scripts/usage_report.py`: token usage per session.
-- `bin/`: five shell scripts for setting up the graph tool, a team, the engineering mode and service worktrees.
+- `bin/`: five shell scripts for setting up the graph tool, a team, the engineering mode and service worktrees. The worktree and team scripts were run on a vault made by `adlc init`; the two that install from the network were not.
 
 ## Tests
 

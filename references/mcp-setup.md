@@ -2,7 +2,7 @@
 
 MCP lets a coding agent read and write vault notes directly without copy-paste. Four options ordered from simplest to most featureful.
 
-This page applies when the vault's `Toolset:` block has `reader: obsidian` ([`toolset.md`](toolset.md)). With `reader: wiki-renderer` or `none` there is nothing to set up: the agent writes the Markdown files and the renderer re-reads the folder on its recheck interval (`WIKI_RECHECK_MS`, default 1000 ms). The skills themselves never need an MCP server for the vault.
+This page applies when the project's profile names Obsidian as its reader (`adlc profile show toolset.reader`). With any other reader there is nothing to set up: the agent writes the Markdown files and the reader shows them. The skills themselves never need an MCP server for the vault.
 
 > [!tip] Recommendation
 > If you have **Obsidian v1.12 or newer**, start with **Option D: Obsidian CLI**. It needs no MCP server, no plugins, and no TLS workarounds. Use Options A or B only if you need persistent MCP integration or are on an older Obsidian version.
@@ -98,10 +98,10 @@ flatpak run md.obsidian.Obsidian --cli --version
 obsidian-cli list /path/to/vault wiki/
 
 # Read a note
-obsidian-cli read /path/to/vault wiki/index.md
+obsidian-cli read /path/to/vault wiki/meta/log.md
 
 # Create or update a note
-obsidian-cli write /path/to/vault wiki/new-note.md < content.md
+obsidian-cli write /path/to/vault wiki/guides/new-note.md < content.md
 
 # Search notes by content
 obsidian-cli search /path/to/vault "query term"
@@ -141,21 +141,15 @@ Other hosts (Cursor, Codex, OpenCode, …) register the same JSON via their own 
 
 ---
 
-## ADLC MCP toolset
+## Other servers the workers use
 
-Mode ADLC uses MCP for ingest sources, export, diagrams, and verification. The vault MCP options above still apply for note read / write. Add the servers the team uses:
+The vault options above are for reading and writing notes. Two other servers matter to a delivery run:
 
-| MCP | Role in ADLC | Tools (examples) |
+| Server | Used by | For |
 |---|---|---|
-| ClickUp | Export deliverables to the tracker | `mcp__clickup__get_task`, `mcp__clickup__create_task` |
-| Atlassian (Jira / Confluence) | Ingest source context; alternative tracker | `getConfluencePage`, `searchJiraIssuesUsingJql`, `createJiraIssue` |
-| chrome-devtools | E2E verification of features | `navigate_page`, `evaluate_script`, `take_screenshot`, `list_console_messages`, `list_network_requests` |
-| PlantUML | Formal export diagrams (rendered with the ba-suite Office docs) | `render_plantuml` |
+| chrome-devtools | the `verifier` and the `design-reviewer` | Opening the running app, reading the page, the console and the network, taking screenshots |
+| PlantUML | the `export` skill, only when the `plantuml` command is not installed | Rendering a diagram for an office file |
 
-Pick the tracker per team: ClickUp or Jira, not both. Register each server with your host's MCP config (Claude Code: `claude mcp add-json <name> '<json>' --scope user`, then `/mcp` to check). Keep tokens out of committed files; use env vars or the host keychain.
+Register a server with your host's MCP configuration (Claude Code: `claude mcp add-json <name> '<json>' --scope user`, then `/mcp` to check). Keep tokens out of committed files; use environment variables or the host keychain. Which tools a session may call without asking is in [`permissions.md`](permissions.md).
 
-Diagrams: tech documentation uses **Mermaid** (Markdown-native, no MCP) and HTML-exports to `.raw/exports/`. **PlantUML** (the MCP above) is reserved for the formal export bundle that ships with `ba-suite` Office docs.
-
-ClickUp mapping (export): Project to Space, Objective to Folder, Deliverable to List, Epic to Task, Story to Subtask, Task to Checklist Item. Maintain a `clickup-manifest.json` mapping wiki pages to task IDs for idempotent re-export.
-
-Allow the MCP tools you use in `.claude/settings.json` (see [`permissions.md`](permissions.md)): reads and local verification pre-allowed, outward-facing tracker writes gated.
+The plugin sends nothing to a tracker: an export is a file under `.adlc/local/exports/`, and passing it on is the operator's act.

@@ -41,6 +41,17 @@ class Init(VaultCase):
             self.assertEqual(code, 2)
             self.assertIn("hides the committed profile", err)
 
+    def test_init_writes_the_git_attributes_once_and_keeps_what_is_there(self):
+        with open(self.path(".gitattributes")) as f:
+            self.assertEqual(f.read(), "* text=auto eol=lf\nwiki/meta/log.md merge=union\n")
+        self.assertEqual(json.loads(run("init", "--vault", self.root, "--json")[1])["created"], [])
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, ".gitattributes"), "w") as f:
+                f.write("*.png binary\n*   text=auto  eol=lf")
+            self.assertEqual(run("init", "--vault", d, "--no-wiki")[0], 0)
+            with open(os.path.join(d, ".gitattributes")) as f:
+                self.assertEqual(f.read(), "*.png binary\n*   text=auto  eol=lf\nwiki/meta/log.md merge=union\n")
+
     def test_the_vault_is_found_from_a_folder_below_it_and_missing_one_is_bad_input(self):
         os.makedirs(self.path("services", "desk", "src"))
         code, out, _ = run("profile", "show", "project", cwd=self.path("services", "desk", "src"))

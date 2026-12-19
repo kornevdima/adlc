@@ -12,7 +12,8 @@ class CheckScripts(unittest.TestCase):
     def test_every_test_file_beside_a_check_script_passes(self):
         files = sorted(n for n in os.listdir(CHECKS) if n.startswith("test_") and n.endswith(".py"))
         self.assertEqual(files, ["test_build_snapshot.py", "test_commercial_check.py", "test_guard_env.py",
-                                 "test_relink.py", "test_tells_check.py"])
+                                 "test_references_check.py", "test_relink.py", "test_tells_check.py",
+                                 "test_upstream_redact_check.py"])
         for name in files:
             r = subprocess.run([sys.executable, os.path.join(CHECKS, name)], capture_output=True, text=True,
                                stdin=subprocess.DEVNULL)

@@ -138,7 +138,7 @@ Copy `${CLAUDE_PLUGIN_ROOT}/templates/pages/decision.md` for each decision. It h
 - One service per dispatch. What you see in another service goes in your report.
 - No requirement, no story, no contract, no feature code, no test.
 - No design for something no requirement asks for.
-- The service's review policy, when it has one, is the operator's. Propose a stricter bar for named paths in your report; do not edit the policy.
+- A stricter review bar for named paths is a line in the service's `AGENTS.md`, and the operator's to add. Propose it in your report.
 - No commercial terms from a statement of work: effort, team size and shape, hiring, rates, budgets.
 
 ## Report

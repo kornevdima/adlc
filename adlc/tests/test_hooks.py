@@ -249,6 +249,33 @@ class Session(HookCase):
         self.assertIn(f"ADLC run {TODAY}-US-901-1: delivery@1.0.0, running at open.", out)
         self.assertIn("readiness at its start: yes", out)
         self.assertIn("ADLC facts: 1 of 1 to confirm or expire", out)
+        self.assertNotIn("ADLC approvals", out)
+        self.write("wiki/decisions/DEC-0008 Shelfmark prints the overdue letters.md",
+                   "---\ntype: decision\nid: DEC-0008\nstatus: accepted\nscope: governance\ntool: Shelfmark\n"
+                   "use_case: Print the overdue letters\nexpires: 2027-03-01\n---\n\n# DEC-0008 Shelfmark prints the overdue letters\n")
+        out = fire("session-start", cwd=self.root, session_id="s1")[1]
+        self.assertIn("ADLC approvals: 1 past its review date (DEC-0008). See `adlc index register approvals`.", out)
+
+    def test_another_host_gets_one_json_object_in_its_own_shape(self):
+        def other(event_name, host, **event):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = hooks.main(event_name, io.StringIO(json.dumps(event)), host=host)
+            return code, json.loads(out.getvalue())
+        code, data = other("session-start", "cursor", cwd=self.root)
+        self.assertEqual((code, list(data)), (0, ["additional_context"]))
+        self.assertIn("ADLC: no run is open.", data["additional_context"])
+        self.assertEqual(list(other("session-start", "copilot", cwd=self.root)[1]), ["additionalContext"])
+        self.assertEqual(other("stop", "cursor", cwd=self.root), (0, {}))
+        with tempfile.TemporaryDirectory() as nowhere:
+            self.assertEqual(other("session-start", "copilot", cwd=nowhere), (0, {}))
+        for name in ("cursor-hooks.json", "copilot-hooks.json"):
+            with open(os.path.join(os.path.dirname(HOOKS_JSON), name)) as f:
+                text = f.read()
+            self.assertNotIn("hot.md", text)
+            self.assertEqual(text.count(" hook session-start --host "), 2, name)
+            self.assertEqual(text.count(" hook stop --host "), 2, name)
+        self.assertEqual(run("hook", "pre-tool-use", "--host", "cursor", cwd=self.root)[0], 2)
 
     def test_stop_is_refused_once_for_a_port_that_opened_during_the_session(self):
         with socket.socket() as probe:

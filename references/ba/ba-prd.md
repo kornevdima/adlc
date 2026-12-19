@@ -1,52 +1,45 @@
 ---
 name: ba-prd
 description: >
-  Writes and maintains the product requirements document (PRD) of a Mode ADLC vault at
-  wiki/product/prd.md: purpose, users, what the user can do when the work is done, scope and
-  non-goals, the feature list with links, open questions. Keeps the document at the why and the
-  what; the how belongs to the architecture artifacts in the code wikis. Trigger this method
-  when the user says "write the PRD", "product requirements", "what are we building", "update
-  the PRD", "the PRD is stale", or after the requirements register exists and no PRD does. Runs
-  after ba-elicitation-synthesizer and ba-requirements-lifecycle; feeds ba-user-story-factory
-  (the feature list is the epic list) and the architecture worker (the quality requirements it
-  turns into drivers).
+  Writes the product requirements document of a vault at wiki/product/prd.md, with the context
+  page and one page per domain: purpose, users, what a user can do when the work is done, scope,
+  non-goals, quality, open questions. Keeps the document at the why and the what; the how belongs
+  to each service's architecture pages. It is the first step of discovery, written from the
+  source pages, and it feeds the capability list.
 ---
 
 # BA PRD
 
-Writes the one page that says what the product is for and what it will do, for a reader who decides or builds. It sits above the requirements register (which lists every requirement with an id) and below nothing: a vault has one PRD.
+Writes the one page that says what the product is for and what it will do, for a reader who decides or builds. It comes first: the capability list, the capability pages with their requirements and the backlog are all drawn from it. A vault has one PRD.
 
 ## Reference files
 
 Read before processing input:
-- `references/ba/ba-suite-orientation.md` for the id schemes and the writing standards
-- `references/ba/ba-elicitation-synthesizer.md` for where the requirements register and its sources live
+- `references/ba/ba-suite-orientation.md` for the shared conventions
 - `references/writing-style.md` for the sentences; the PRD is read by people who did not write it
 
 ## Scope boundaries
 
-**This method covers:** `wiki/product/prd.md`, created in the initial ADLC pass after the requirements register and kept current by `wrap-up` as features ship.
+**This method covers:** `wiki/product/prd.md`, `wiki/product/context.md` and one page per domain, `wiki/product/<Domain>.md`, written in the product step of discovery.
 
 **This method does not cover:**
-- the requirements register and the RTM (ba-requirements-lifecycle)
-- epics and stories (ba-user-story-factory; the PRD's feature list is the input to its Step 1)
-- the C4 context and the team dependencies (`wiki/product/context.md`, from the records reference)
-- architecture: drivers, domain model, ADRs (the architecture worker, in each service's code wiki)
-- business cases and solution assessments (`deliverables/`)
+- the capability list and the capability pages with their requirements (the next discovery steps)
+- epics and stories (ba-user-story-factory, from the capability pages)
+- architecture: drivers, domain model, decision records (the architecture method, in each service's code wiki)
+- business cases and solution assessments (each a proposed decision record)
 
 ## Input handling
 
-Minimum viable input: the requirements register (`wiki/requirements/`) with stable ids, or the sources in `wiki/sources/` when the register does not exist yet (then the PRD's open questions list what the register will need).
+Input: the source pages under `wiki/sources/` that the dispatch names, never the raw files, and each accepted ruling on a tool (`adlc index register approvals --status accepted`), whose compliance scope may require something of the product.
 
-Optimal input, and what each adds:
+What each kind of source adds:
 
-| Input | Effect |
+| Source | Effect |
 |---|---|
-| Requirements register with MoSCoW | Scope and non-goals come from the Must / Won't split, not from guessing |
-| Stakeholder analysis | The users section names roles, not an undifferentiated "user" |
-| Feature notes (`wiki/features/`) | The feature list links instead of describing |
-| Gap register | Open questions include what is known to be missing |
-| Intake notes (`.raw/intake/`) | Purpose and outcome in the product owner's words, cited |
+| Interviews and intake notes | Purpose and outcome in the product owner's words, cited |
+| A stakeholder analysis | The users section names roles, not an undifferentiated "user" |
+| A statement of work or a proposal | Scope and non-goals; its effort, staffing and price figures are left out |
+| An older vault given as a source | What was already decided, with its ids kept |
 
 Clarification rule: if the sources disagree on who the product is for, ask one question naming the two readings; otherwise proceed and list the disagreement under open questions.
 
@@ -54,31 +47,35 @@ Clarification rule: if the sources disagree on who the product is for, ask one q
 
 ### Step 1: Purpose
 
-One paragraph: the problem, for whom, and how one would notice it is solved. Every sentence cites a source or a requirement id. No mechanism, no technology.
+One paragraph: the problem, for whom, and how one would notice it is solved. Every sentence cites a source page. No mechanism, no technology.
 
 ### Step 2: Users
 
-One line per role: who they are, what they come to the product for, roughly how many when a source says. Roles, never names. Link the stakeholder page when one exists.
+One line per role: who they are, what they come to the product for, roughly how many when a source says. Roles, never names.
 
-### Step 3: What the user can do when the work is done
+### Step 3: What a user can do when the work is done
 
-The outcomes, in the user's terms, one line each, grouped by role. Each line traces to one or more requirement ids in brackets. This section is what a release record's "What the user gets" is cut from later.
+The outcomes, in the user's words, one line each, grouped by role. Each line cites its source page. The capability list is drawn from this section: every outcome must land in exactly one capability.
 
-### Step 4: Scope and non-goals
+### Step 4: Scope
 
-Scope: the Must and Should requirements, named in plain words with the ids. Non-goals: the Won't requirements and anything a source asked for that the product will not do, each with the reason in one line. A non-goal with no reason is a question, not a non-goal.
+What the product covers, in plain words.
 
-### Step 5: Feature list
+### Step 5: Non-goals
 
-One row per feature, linking the feature page in `wiki/features/` and the epic in `wiki/epics/` when they exist, with the release it is planned for. This list is the input to the story factory's epic step; the two must agree, so when the factory names an epic the PRD lacks, the PRD gets the row.
+What a source asked for, or a reader might expect, that the product will not do, each with the reason in one line. A non-goal with no reason is an open question, not a non-goal.
 
-### Step 6: Open questions
+### Step 6: Quality
 
-What the sources do not settle, one per line, each naming who can answer it and what it blocks. Answers land on the requirement pages, and the question is removed from the PRD; the removal is a changelog row.
+The thresholds the sources state: how fast, how many, how available, what must be protected. Only what a source states; a number nobody gave is an open question. These become `NFR` and `SR` sections on the capability pages.
 
-### Step 7: Quality requirements for the architecture worker
+### Step 7: Open questions
 
-A short table of the non-functional requirements by id with the measurable threshold each carries. The architecture worker restates these as quality attribute scenarios in `architecture-drivers.md`; the PRD only lists them so the worker and the reader see the same set.
+What the sources do not settle, one per line, each naming who can answer it and what it blocks. Two sources that disagree are an open question.
+
+### Step 8: The context page and the domain pages
+
+`context.md`: the services, the outside systems, and who depends on whom, as a list or a Mermaid diagram. One page per domain: what it is responsible for, its terms with one line each, the services that implement it, its relations to the other domains.
 
 ## Output specification
 
@@ -86,42 +83,34 @@ The page `wiki/product/prd.md`:
 
 ```markdown
 ---
-type: prd
+type: product
 title: "Product requirements"
-status: developing          # developing | current | delivered
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
-produced_by: ba-prd
-sources:
-  - "[[<source page>]]"
-tags:
-  - product
-  - prd
+status: draft
 ---
 
 # Product requirements
 
 ## Purpose
 ## Users
-## What the user can do when the work is done
-## Scope and non-goals
-## Features
+## What a user can do
+## Scope
+## Non-goals
+## Quality
 ## Open questions
-## Quality requirements
 ```
 
 Rules:
-- The page holds the current state only. When a feature ships, `wrap-up` rewrites its row (status, the release it shipped in) and adds a row to `product/_changelog.md`; no dated update blocks.
-- The how stays out: no component names, no technology choices, no data model. A reader who wants the how follows the links to the code wikis.
-- Every id links on first mention (`glossary.py link --apply` does the mechanical part); every table has a lead-in; totals as numbers.
-- Office export (`ba-export`) renders the page as the BRD's product section; the wiki page is the source of truth.
+- The page holds the current state only; no dated update blocks.
+- The how stays out: no component names, no technology choices, no data model.
+- A link to anything with an id is the id alone; every table has a lead-in; totals as numbers.
+- No office file is written here. The `export` skill renders one from the page on request.
 
 ## Quality checklist
 
-- [ ] Every sentence in Purpose and Outcomes cites a source or a requirement id
+- [ ] Every sentence in Purpose and in the outcomes cites a source page
 - [ ] Users are roles; no person is named
 - [ ] Each non-goal has a reason
-- [ ] The feature list and the epics in `wiki/epics/` name the same set
-- [ ] No mechanism, component or technology appears outside the links
+- [ ] No mechanism, component or technology appears
 - [ ] Open questions name who answers and what each blocks
-- [ ] The page passes `tells_check.py` with no `fix` finding
+- [ ] No effort, staffing, rate or budget figure from a statement of work
+- [ ] `adlc lint wiki/product/prd.md` reports no finding to fix

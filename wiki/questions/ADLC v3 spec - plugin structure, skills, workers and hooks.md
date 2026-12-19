@@ -139,7 +139,7 @@ The shared rules, in two groups.
 | The engineering mode's extra gates | Dropped from the definitions; they are gate commands in the profile |
 | The assertion-coverage ledger the tester kept | Dropped: a register is a view of the index, and the test register is not built yet |
 | The verifier bumping a date in the contract, and filing a bug page on a failure | Dropped: the run records the verdict, and a defect story is the dispatcher's to file |
-| The reviewer's passes for another review policy and for the engineering mode | The review policy stays as an input when the service has one; the rest is dropped |
+| The reviewer's passes for another review policy and for the engineering mode | Dropped. There is no policy page: the severities and the cap on minor findings are in the reviewer, and a stricter bar for named paths is a line in the service's `AGENTS.md` |
 | The scope analyst's reconcile mode, the designer's brief mode, the BA worker, the architecture worker, the doc writer and the spike worker | One `method-worker`, which loads the method named in its dispatch |
 | The six workers that only kept a large read out of the main context | No definition; they become skills that fork, in the next package |
 
@@ -197,9 +197,9 @@ Beside the budgets: every skill and worker a workflow or a worker definition nam
 
 ## What is not done in the prompt layer
 
-- **The method documents still describe version 1 in their prose.** 18 files under `references/` (among them the 16 BA documents) name the old skills, folders and workers. Their file paths were corrected. The method skills say that their own formats apply where a document differs.
+- **38 method documents still describe another layout in their prose.** The index files of `ba/` and `shift-left/` and the PRD method were rewritten for version 3; the rest stay behind the sentence in the method skills that the skill's own formats apply where a document differs. Every other reference was brought to version 3 or deleted, and `adlc/checks/references_check.py` holds that.
 - **The graph scripts still write version 1 files.** `regenerate.py` rewrites the hot cache, appends to the log and writes a folder index, and several scripts print the old skill names.
-- **The hook files and manifests for two other hosts** are from version 1.
+- **Two other hosts get two hooks.** Their hook files call `adlc hook session-start` and `adlc hook stop` with `--host`; the blocking hooks and the menu split are not available there. Neither was run on its host.
 - **A spike has no workflow.** `deliver` sends a story with `kind: spike` to the method worker with `spike-method`.
 - **A service's decision records are outside the index,** and `adlc lint` does not check links on a code wiki page. Two services planned at once can take the same decision number.
 - **No page template** for a source page, a design brief, a spike's findings, the PRD or a service's architecture pages; the skills that write them carry the format.

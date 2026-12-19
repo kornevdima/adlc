@@ -52,7 +52,7 @@ sources:
     └── work/<story>/
 ```
 
-The scaffold writes `.adlc/local/` into the vault's `.gitignore`.
+The scaffold writes `.adlc/local/` into the vault's `.gitignore`, and two lines into `.gitattributes`: one line ending on every machine, and a union merge for `wiki/meta/log.md`, which every session writes at its top.
 
 ## profile.json
 
@@ -100,7 +100,8 @@ One object. Only `schema` and `project` are required by the schema, so a new vau
   "stop": { "conditions": ["three failed fix rounds", "a secret printed"], "how": "the operator stops the run; the hook refuses further tool calls when a stop file exists", "tell": "the operator" },
   "records": { "retention_days": 365 },
   "models": { "builder": "sonnet", "reviewer": "sonnet", "default": "inherit" },
-  "facts": { "recheck_days": 90 }
+  "facts": { "recheck_days": 90 },
+  "governance": { "warn_days": 60 }
 }
 ```
 
@@ -219,7 +220,7 @@ A citation is a file with a line range, a wiki page with an optional section, or
     "FR-101": { "kind": "requirement", "page": "capabilities/Borrow a book.md", "section": "FR-101 Borrow an available book", "title": "Borrow an available book", "status": "implemented", "capability": "Borrow a book", "since": "EPIC-901", "base": "3f9a1c" },
     "US-901": { "kind": "story", "page": "changes/EPIC-901/US-901/US-901.md", "title": "Let a member hold up to five loans", "epic": "EPIC-901", "status": "in-progress", "services": ["web"], "records": ["contract.md"], "service_records": { "web": ["services/web/wiki/changes/EPIC-901/US-901/review.md"] }, "changes": [{ "op": "MODIFIED", "id": "FR-101", "capability": "Borrow a book" }] }
   },
-  "registers": { "requirements": ["FR-101"], "stories": ["US-901"], "bugs": [], "epics": [], "decisions": [], "tests": [] },
+  "registers": { "requirements": ["FR-101"], "stories": ["US-901"], "bugs": [], "epics": [], "decisions": [], "approvals": [], "tests": [] },
   "capabilities": [{ "title": "Borrow a book", "page": "capabilities/Borrow a book.md", "status": "live", "domain": "Lending", "requirements": ["FR-101"] }]
 }
 ```
@@ -238,7 +239,7 @@ One command on the path, `adlc`, with subcommands. Each prints plain text for a 
 
 | Subcommand | What it does |
 |---|---|
-| `adlc init` | Create `.adlc/`, the ignore line, an empty profile and the wiki tree. Safe to run again: it keeps what exists. It refuses a `.gitignore` that ignores all of `.adlc/` |
+| `adlc init` | Create `.adlc/`, the ignore line, the git attribute lines, an empty profile and the wiki tree. Safe to run again: it keeps what exists. It refuses a `.gitignore` that ignores all of `.adlc/` |
 | `adlc profile show [<path>]` | Print the profile with who gave each value, or one field |
 | `adlc profile set <path> <value> ...` | Set fields by dotted path, several pairs in one call; a value is JSON or a bare word; `--by measured` for a value a script measured; `--unset <path>`. Nothing is written when the result would not fit the schema |
 | `adlc profile validate` | Check the profile against its schema |
@@ -260,9 +261,10 @@ One command on the path, `adlc`, with subcommands. Each prints plain text for a 
 
 A subcommand finds the vault as the nearest folder upward that holds `.adlc/`, or takes `--vault`. The schemas are checked by a validator in the package that supports the keywords the schemas use and stops on any other keyword, so a schema cannot ask for a check that is not made.
 
+**The operator's corrections** are one file, `local/reflection/corrections.md`, written by the `close` skill: a line per correction with the date, what happened, their words and a session reference. A correction that is in the file twice is offered as a line for `AGENTS.md`. Ruled on 2026-12-19.
+
 ## Not decided here
 
-- Whether the operator profile moves under `local/` (architecture page, open question 9).
 - Whether the ingest manifest is rebuilt from the source pages for a second operator.
 - The exact required-field list and the readiness rules are proposed defaults, built as written above.
 - A fact's id is the highest id in the file plus one, so the id of a dropped last fact is used again. Whether that matters waits for a use that keeps ids outside the file.

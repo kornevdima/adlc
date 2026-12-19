@@ -17,7 +17,7 @@ Levels: "fix" (a delivery-team figure: remove it, keep the phase or the dependen
 a price the product shows: read it in context). Exit code 1 when any "fix" finding exists
 (or any finding with --strict), 2 on bad input.
 
-Skips YAML frontmatter (`effort_estimate:` is the plugin's own metrics field), fenced code
+Skips YAML frontmatter, fenced code
 and inline code. English patterns only; a vault that writes in another language adds its
 own terms with --pattern. Writes nothing. Standard library only.
 """

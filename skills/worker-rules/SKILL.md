@@ -34,7 +34,7 @@ These are checked by the plugin's hooks. A refused call tells you why; do not lo
 - A service's gate commands are in the profile: `adlc profile show services.<service>.gates`. Use them as written.
 - A record goes where the dispatcher's packet says, in the story's change folder. Before you hand back, run `adlc lint <the page>` on a page you wrote and fix what it reports.
 - A page says what is true now. No dated update blocks, no "was X, now Y".
-- You never write the log, the index or the hot cache, and you never commit.
+- You never write the log or the index, and you never commit.
 
 ## The report
 

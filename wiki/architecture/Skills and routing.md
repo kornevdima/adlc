@@ -35,7 +35,7 @@ The table lists each operator skill and what it does.
 | `research` | Questions, source pages read in full, a synthesis | The research workflow |
 | `close` | Runs reconciled, facts stored, the workspace emptied, nothing left running | `adlc facts`, `adlc work` |
 | `export` | A page as an office document | `render-export` |
-| `govern` | A ruling on a tool or a vendor, as a decision record | `references/governance.md` |
+| `govern` | A ruling on one tool for one purpose, as a decision record with a review date; the review a vendor event forces; the state of the approvals from `adlc index register approvals` | `references/governance.md` |
 | `check` | The health report | `adlc lint`, `adlc index build`, `lint-vault` |
 | `help` | Where to start | |
 

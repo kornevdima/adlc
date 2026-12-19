@@ -85,9 +85,10 @@ What stays in a prompt is judgment: how a contract row is worded, how a question
 
 ## Optional tools
 
-- **A code graph:** `bash bin/setup-graphify.sh /path/to/your-app` (Python 3.10 to 3.13). The `code-graph` skill loads when the profile's `toolset` names it.
-- **Service worktrees:** `sh bin/add-service-worktree.sh /path/to/vault <service>`.
-- **An engineering mode with extra gates:** `sh bin/setup-ub-mode.sh /path/to/vault`. Its commands become gate commands in the profile.
+- **A code graph:** `bash bin/setup-graphify.sh /path/to/your-app` (Python 3.10 to 3.13). Record it in the profile (`adlc profile set toolset.graph true`); the `code-graph` skill builds and reads the graph when asked.
+- **Service worktrees:** `sh bin/add-service-worktree.sh /path/to/vault <service>`: a service's code on its own branch of the vault's repository.
+- **A second person in the vault:** `sh bin/setup-team.sh /path/to/vault`: a secret scan before each commit and the rules for a shared vault.
+- **An engineering mode with extra gates:** `sh bin/setup-ub-mode.sh /path/to/vault`. It installs the tools; you set their commands as gates in the profile, as the script's last lines say.
 - **A reader:** any Markdown editor. For Obsidian, the `reader-obsidian` skill.
 
 ## Reporting back to the plugin

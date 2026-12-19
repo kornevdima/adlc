@@ -6,6 +6,11 @@ decided_by:
 decided_on:
 evidence:
 superseded_by:
+# A ruling on a tool or a vendor adds the four lines below, without the "#":
+# scope: governance
+# tool: <the tool or vendor>
+# use_case: <the one purpose this ruling covers>
+# expires: YYYY-MM-DD
 ---
 
 # DEC-0000 <the decision in a few words>

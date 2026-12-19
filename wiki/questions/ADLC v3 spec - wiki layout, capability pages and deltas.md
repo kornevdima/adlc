@@ -164,7 +164,7 @@ Delta rules.
 
 ## A decision record
 
-Numbered, append only, one folder for product decisions. A service's architecture decisions live in its code wiki's `architecture/` in the same form.
+Numbered, append only, one folder for product decisions. A service's architecture decisions live in its code wiki's `architecture/` in the same form. A ruling on a tool or a vendor is a decision record with four more frontmatter lines: `scope: governance`, `tool`, `use_case` and `expires`. The index reports a governance record that names no tool or purpose, or whose date does not parse.
 
 ```markdown
 ---
@@ -204,7 +204,7 @@ A link to a page without an id is an ordinary wikilink to its file name.
 - **An entry** has the kind (`requirement`, `epic`, `story`, `bug`, `decision`), the page, the title and the status. A requirement adds its section, capability, `since` and `base`. A story adds its epic, services, the records present in its folder, its changes and its merge date. An archived epic or story is marked.
 - **A story's status** is whatever its frontmatter says. The board orders the columns `planned`, `ready`, `in-progress`, `review`, `blocked`, `done`, then any other status by name. A story with `kind: bug` is in the bug register.
 - **`adlc index build` reports and exits 1 on:** an id on two pages, an epic folder with no epic page, a story folder with no story page, a story whose frontmatter names another epic than its folder, a capability page with no requirements section, a heading that does not parse.
-- **`adlc index register <name>`** prints `requirements`, `stories`, `bugs`, `epics`, `decisions` or `tests`. The test register is empty until a later package fills it.
+- **`adlc index register <name>`** prints `requirements`, `stories`, `bugs`, `epics`, `decisions`, `approvals` or `tests`. `approvals` is the decision records with `scope: governance`, each with its tool, purpose and review date, marked `soon` or `expired`; `--tool <name>` narrows it to one vendor. The test register is empty until a later package fills it.
 - **`adlc index board`** prints the stories of each open epic by status; `--all` adds archived epics.
 
 `adlc lint` runs three checks over the wiki, or over the files and folders it is given.
@@ -239,8 +239,9 @@ There is no migration. A version 3 vault is scaffolded empty, the old vault's ra
 
 Built (work package 7 of [[ADLC v3 implementation plan]]): `adlc sources vault <folder>` lists what the old vault holds by id, the discovery workflow takes the old vault as its `old_vault` input, and its `ids-kept` gate stops the run while a requirement id of the old vault is neither in the new wiki nor dropped by a person's word. Nothing copies a page: the BA pass writes each one in the new layout.
 
+A service's records stay in the service's code wiki, and are committed with its code, also when the service is a worktree of the vault's repository. Ruled on 2026-12-19.
+
 ## Not decided here
 
-- Whether a service's records stay in the service's code wiki (proposed, and written above) or move to the product wiki.
 - Whether a decision record's `Rules` section is required.
 - The names of the top-level folders are proposals.

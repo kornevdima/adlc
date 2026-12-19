@@ -63,6 +63,25 @@
                 "type": "string"
               }
             }
+          },
+          "scope": {
+            "const": "governance",
+            "description": "On a decision record that rules on a tool or a vendor."
+          },
+          "tool": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The tool or vendor a governance record rules on."
+          },
+          "use_case": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The one purpose the ruling covers."
+          },
+          "expires": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The date (YYYY-MM-DD) the ruling is reviewed by."
           }
         }
       }
